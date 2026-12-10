@@ -124,7 +124,30 @@ public final class SimStore {
      * shifts the anchor forward by the paused wall span first, so the
      * paused span is never caught up.
      */
+    /** True while a long catch-up is running; lets the main thread avoid waiting on LOCK. */
+    public static volatile boolean catchingUp;
+
     public static void advanceToNow() {
+        // v2.0: at ten island days per real day a long absence is a lot
+        // of simulating. Do it one island day per lock hold, so the main
+        // thread (screen, service start) never waits more than a moment.
+        // Holding the lock for the whole catch-up froze the app and got
+        // the background service killed after a few weeks away.
+        final long dayMs = Sim.DAY_MINUTES * Sim.WALL_MS_PER_SIM_MINUTE;
+        long target = System.currentTimeMillis();
+        for (int guard = 0; guard < 366; guard++) {
+            long upTo;
+            synchronized (LOCK) {
+                Sim s = simLocked();
+                if (appContext != null && CodexPrefs.isPaused(appContext)) break;
+                if (target - s.speedAnchorWallMillis <= 2 * dayMs) break;
+                catchingUp = true;
+                upTo = s.speedAnchorWallMillis + dayMs;
+                s.advanceToNow(upTo);
+            }
+            Thread.yield();
+        }
+        catchingUp = false;
         synchronized (LOCK) {
             Sim s = simLocked();
             long now = System.currentTimeMillis();

@@ -229,6 +229,15 @@ public class SimService extends Service {
      * build, so a rebuild after a restart still names the right person.
      */
     private Notification buildNotification() {
+        if (SimStore.catchingUp) {
+            // v2.0: never wait on the sim while it is catching up.
+            return new Notification.Builder(this, CHANNEL_ID)
+                    .setContentTitle("Castaway")
+                    .setContentText("Catching up on the days you missed.")
+                    .setSmallIcon(R.mipmap.ic_launcher)
+                    .setOngoing(true)
+                    .build();
+        }
         int day;
         int hour;
         int minute;
