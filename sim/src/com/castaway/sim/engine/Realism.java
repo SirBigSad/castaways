@@ -190,6 +190,16 @@ public final class Realism {
         return false;
     }
 
+    /** The first day on which anyone would think of doing this. */
+    static int earliestDay(Types.Activity a) {
+        switch (a) {
+            case MAKE_CLOTHES: case MAKE_SALT: case TEACH: case TEND_FARM: return 10;
+            case DRY_FOOD: case PLANT_TREE: case LEAD: return 6;
+            case MAKE_TOOL: case BUILD_COLLECTOR: case HUNT: case SWIM: return 2;
+            default: return 0;
+        }
+    }
+
     /** Things that are done at camp, by the fire and the shelter. */
     static boolean campActivity(Types.Activity a) {
         switch (a) {

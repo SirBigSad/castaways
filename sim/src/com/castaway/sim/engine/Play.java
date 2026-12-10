@@ -253,6 +253,10 @@ public final class Play {
     public void tickDaily(Sim sim) {
         if (sim.aliveCount() < 3) return;
         double moraleFactor = averageMorale(sim) < 30 ? LOW_MORALE_FACTOR : 1.0;
+        // v2.0: nobody plays pranks on an empty stomach, or in the first
+        // shocked week after the wreck.
+        if (Realism.campInNeed(sim)) moraleFactor *= 0.1;
+        if (sim.dayNumber() < 7) moraleFactor = 0;
         if (sim.playRng.chance(INVENT_CHANCE * moraleFactor)) maybeInventGame(sim);
         if (sim.playRng.chance(CONTEST_CHANCE * moraleFactor)) maybeContest(sim);
         if (sim.playRng.chance(PRANK_CHANCE * moraleFactor)) maybePrank(sim);

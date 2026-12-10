@@ -44,7 +44,7 @@ final class Extras {
     /** Keeps a short record of the island that is about to be replaced. */
     static void rememberIsland(Context c, Sim sim) {
         try {
-            if (sim == null || sim.dayNumber() < 3) return;
+            if (sim == null || Facts.today(sim) < 3) return;
             Facts.noteFaces(sim);
             JSONObject o = new JSONObject();
             int alive = 0, died = 0, born = 0;
@@ -53,7 +53,7 @@ final class Extras {
                 if (!p.alive) died++;
                 if (p.motherId >= 0) born++;
             }
-            o.put("days", sim.dayNumber() + 1);
+            o.put("days", Facts.today(sim) + 1);
             o.put("alive", alive);
             o.put("died", died);
             o.put("born", born);
@@ -63,7 +63,7 @@ final class Extras {
             for (int i = all.size() - 1; i >= 0 && moments.length() < 40; i--) {
                 EventLog.Entry e = all.get(i);
                 if (Facts.weightOf(e) >= 70) {
-                    moments.put("Day " + (e.minute / Sim.DAY_MINUTES + 1) + ": " + Facts.split(e.text)[0]);
+                    moments.put("Day " + (Facts.day(e.minute) + 1) + ": " + Facts.split(e.text)[0]);
                 }
             }
             o.put("moments", moments);
@@ -104,7 +104,7 @@ final class Extras {
             }
         }));
         set.addView(rule(c));
-        set.addView(menuRow(c, "Start a new island", "Day " + (sim.dayNumber() + 1) + " of this one. "
+        set.addView(menuRow(c, "Start a new island", "Day " + (Facts.today(sim) + 1) + " of this one. "
                 + "Its story is kept under Past islands.", "Start", Ui.CORAL, new View.OnClickListener() {
             @Override public void onClick(View v) {
                 new AlertDialog.Builder(c)
@@ -309,7 +309,7 @@ final class Extras {
                 EventLog.Entry e = hits.get(i);
                 LinearLayout r = Ui.col(c);
                 r.setPadding(0, Ui.dp(c, 10), 0, Ui.dp(c, 10));
-                r.addView(Ui.text(c, "Day " + (e.minute / Sim.DAY_MINUTES + 1) + " · " + Facts.clock(sim, e.minute),
+                r.addView(Ui.text(c, "Day " + (Facts.day(e.minute) + 1) + " · " + Facts.clock(sim, e.minute),
                         12, Ui.SUB, Ui.W_SEMI));
                 LinearLayout.LayoutParams tp = Ui.fill();
                 tp.topMargin = Ui.dp(c, 2);

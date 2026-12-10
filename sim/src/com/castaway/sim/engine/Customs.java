@@ -798,13 +798,23 @@ public final class Customs {
                 continue;
             }
             // Solo survival: they find food and water for themself, or not.
-            if (sim.rng.chance(0.55)) {
+            // v2.0 realism: living apart is hard, not a coin toss. An exile
+            // eats as well as they can forage and fish, and there is fresh
+            // water on the island for anyone who can walk to it -- thirst
+            // only bites in a real dry spell. Before, a third of all days
+            // went without water whatever the weather, and exiles died of
+            // thirst beside a running stream.
+            double eats = Math.min(0.80, 0.42 + Math.max(p.skill(Types.Skill.FORAGING),
+                    p.skill(Types.Skill.FISHING)) * 0.004);
+            if (p.body.overallHealth() < 50) eats -= 0.15;
+            double drinks = sim.water.collectChance(sim) < 0.8 ? 0.60 : 0.92;
+            if (sim.rng.chance(eats)) {
                 p.body.hunger = Body.clamp(p.body.hunger + 25, 0, 100);
             } else {
                 p.body.hunger = Body.clamp(p.body.hunger - 15, 0, 100);
             }
-            if (sim.rng.chance(0.70)) {
-                p.body.thirst = Body.clamp(p.body.thirst + 20, 0, 100);
+            if (sim.rng.chance(drinks)) {
+                p.body.thirst = Body.clamp(p.body.thirst + 30, 0, 100);
             } else {
                 p.body.thirst = Body.clamp(p.body.thirst - 15, 0, 100);
             }

@@ -167,7 +167,8 @@ public final class FireKeeping {
         // …and the plain "no fire at all" line, once per loss. No
         // day-1 guard: on the first night the camp truly has no fire
         // and no embers, and the line says exactly that, once.
-        if (!sim.island.fireLit && bankedEmbers <= 0 && !fireLossNoted) {
+        // v2.0: "cold camp tonight" is said at nightfall, not at midday.
+        if (!sim.island.fireLit && bankedEmbers <= 0 && !fireLossNoted && sim.hourOfDay() >= 18) {
             fireLossNoted = true;
             if (now - lastKeepLogMinute > 3 * Sim.DAY_MINUTES) {
                 lastKeepLogMinute = now;

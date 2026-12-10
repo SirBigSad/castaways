@@ -633,6 +633,7 @@ public final class FaithArt {
     }
 
     private void maybeSong(Sim sim) {
+        if (sim.dayNumber() < 5) return; // v2.0 first days: nobody is singing yet
         int alive = sim.aliveCount();
         if (alive < 3) return;
         double chance = hasDrum() ? 0.22 : 0.15;

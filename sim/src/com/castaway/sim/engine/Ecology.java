@@ -709,7 +709,7 @@ public final class Ecology {
         sim.soil.addCompost(sim, Types.Place.BEACH, GUANO_BEACH * guanoColonies / 2.0);
         sim.soil.addCompost(sim, Types.Place.JUNGLE, GUANO_JUNGLE * guanoColonies / 2.0);
         guanoCompostGiven += given;
-        if (sim.elapsedMinutes - lastGuanoLogMinute > 14 * Sim.DAY_MINUTES) {
+        if (sim.dayNumber() >= 60 && sim.elapsedMinutes - lastGuanoLogMinute > 14 * Sim.DAY_MINUTES) { // v2.0: not news on day one
             lastGuanoLogMinute = sim.elapsedMinutes;
             sim.log(sim.elapsedMinutes, EventLog.DAILY, -1, Phrasing.pick(sim,
                     "The seabird colonies are thick on the cliffs, and their guano is rich in the soil below. The ground there grows well.",

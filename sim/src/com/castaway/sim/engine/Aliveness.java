@@ -1312,6 +1312,10 @@ public final class Aliveness {
             String[] g = Talk.grounded(sim, a, b);
             if (g != null) { lastDialogueTopic = Talk.lastTopic; return g; }
         }
+        // v2.0 first days: the old small-talk (shells, log counts) waits
+        // until people have settled; early on they talk about what is
+        // in front of them or say nothing.
+        if (sim.dayNumber() < 7) return null;
         String topic = pickTopic(sim, a, b);
         // v1.8.12 W4 (audit-1 gap 9): a "people" exchange needs its
         // third person; without one (the event aged out between the
@@ -1538,7 +1542,7 @@ public final class Aliveness {
             case "work": return new String[][]{
                 {"Is the fire hot enough for the pot yet?", "Almost. Another handful of wood and it will be."},
                 {"How many logs is that now?", "Lost count after twenty. The pile speaks for itself."},
-                {"Whose turn is it to watch the fire tonight?", "Yours, I think. I took last night."}};
+                {"Whose turn is it to watch the fire tonight?", "Yours, I think."}};
             case "food": return new String[][]{
                 {"Is there any fruit left?", "A little. Save some for Hannah — she needs it most."},
                 {"That smells good. What is in the pot?", "Fish, and whatever Grace said was safe to add."},

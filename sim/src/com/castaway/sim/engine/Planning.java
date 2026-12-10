@@ -124,6 +124,7 @@ public final class Planning {
     /** True when this person is below their reserve and could stash. */
     public static boolean shouldStash(Sim sim, Person p) {
         if (!p.alive || p.ageYears == 0) return false;
+        if (sim.dayNumber() < 10) return false; // v2.0 first days: strangers on a beach share; hoarding comes later
         if (p.body.hunger < 55) return false; // do not starve yourself to stash
         if (personalMealsOf(sim, p) >= reserveTarget(sim, p)) return false;
         return sim.island.totalMeals(sim.elapsedMinutes) > 6;
@@ -206,10 +207,9 @@ public final class Planning {
         if (sim.rng.chance(0.5)) {
             sim.log(sim.elapsedMinutes, EventLog.FOOD, p.id,
                     Phrasing.pick(sim,
-                            p.firstName + " ate from the little store " + Phrasing.subj(p) + " had set aside. It is a good thing it was there.",
-                            p.firstName + " went to " + Phrasing.poss(p) + " private store and ate. Good thing " + Phrasing.subj(p) + " had put it by.",
-                            p.firstName + " ate the meal " + Phrasing.subj(p) + " had saved for a day like this. The stash earned its keep.",
-                            "The stores were empty, so " + p.firstName + " ate from " + Phrasing.poss(p) + " own reserve. That is what it is for."));
+                            // v2.0: plain, no moral tacked on; LogQuiet tells it once a day for the camp.
+                            "The stores were empty. " + p.firstName + " ate from what " + Phrasing.subj(p) + " had put by.",
+                            "Nothing in the stores. " + p.firstName + " ate from what " + Phrasing.subj(p) + " had put by."));
         }
         return true;
     }

@@ -513,11 +513,13 @@ final class Talk {
         }
         if (!sim.island.fireLit) {
             subjects.add(new Subject("work", sim.isNight() ? 3.0 : 2.0,
-                    s("Any luck with the fire?", "We need that fire back before dark.", "No fire again. I am sick of eating everything cold.",
+                    sim.dayNumber() < 2
+                            ? s("Any luck with the fire?", "We need a fire before dark.", "Who is trying the fire?")
+                            : s("Any luck with the fire?", "We need that fire back before dark.", "No fire again. I am sick of eating everything cold.",
                             "Who is trying the fire today?", "Another night without a fire. We cannot keep doing this."),
                     fireReplies,
                     bTriedFire ? s("I will look for dry tinder.", "Let me have a go after you.", "Keep at it. We need it.", null)
-                               : s("I will look for dry tinder.", "Then one of us had better, before dark.", "We cannot go another night like this.", null)));
+                               : s("I will look for dry tinder.", "Then one of us had better, before dark.", "We cannot go a night like this.", null)));
         }
         if (meals * 2 < alive) {
             subjects.add(new Subject("food", 2.6,

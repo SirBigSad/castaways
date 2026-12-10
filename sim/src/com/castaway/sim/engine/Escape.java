@@ -876,6 +876,8 @@ public final class Escape {
         long now = sim.elapsedMinutes;
         p.location = signalPlace(sim);
         if (!e.signalBuilt) {
+            // v2.0: a signal fire is lit from the camp's fire -- no camp fire, no signal fire.
+            if (!sim.island.fireLit) return;
             if (sim.island.resource(Types.Resource.FIREWOOD) < 8) return;
             sim.island.addResource(Types.Resource.FIREWOOD, -8);
             e.signalBuilt = true;

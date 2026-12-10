@@ -733,7 +733,7 @@ public final class Agent {
             if (c == null) {
                 b.addCondition(new BodyCondition(Types.ConditionType.NICOTINE_WITHDRAWAL, null, 40, now,
                         "no cigarettes left"));
-                sim.log(now, EventLog.HEALTH, p.id, p.firstName + " has smoked her last cigarette.");
+                // (v2.0: the moment itself is logged once, where the last one is smoked.)
             } else if (now - c.onsetMinute > 14 * 1440) {
                 b.removeCondition(Types.ConditionType.NICOTINE_WITHDRAWAL);
                 sim.log(now, EventLog.HEALTH, p.id, p.firstName + " seems to have come through the worst of the cravings.");
@@ -1237,7 +1237,7 @@ public final class Agent {
                 options.add(new Object[]{Types.Activity.BUILD_COLLECTOR, 60, 12, "rigs a rain collector."});
             }
             // v1.5 H5: no latrine yet, and the camp is getting foul.
-            if (!sim.sanitation.hasLatrine) {
+            if (!sim.sanitation.hasLatrine && sim.dayNumber() >= 3) { // v2.0: not in the first hours ashore
                 options.add(new Object[]{Types.Activity.DIG_LATRINE, 60, 12, "digs a latrine."});
             }
             if (sim.hasUndiscoveredPlace() && m.openness > 50) {
@@ -1282,7 +1282,9 @@ public final class Agent {
             // raft; people who think it is a waste of time simply do
             // not pick it up, and say so elsewhere.
             if (!sim.isNight()) {
-                if (Escape.raftCanWork(sim, p)) {
+                // v2.0 first days: nobody starts a raft in the first fortnight --
+                // there is water, food, fire and shelter to find first.
+                if (sim.dayNumber() >= 14 && Escape.raftCanWork(sim, p)) {
                     options.add(new Object[]{Types.Activity.BUILD_RAFT, 360,
                             (int) Math.round(10 * Escape.raftEnthusiasm(sim, p)), "works on the raft."});
                 }
@@ -1572,6 +1574,15 @@ public final class Agent {
         // The barred start becomes a visible limp/rest instead — the
         // person stays in camp, and the log says why. Deterministic on
         // state; the limp line is picked on aliveRng (display-only).
+        // v2.0 first days: the first week is water, food, fire and shelter.
+        // Hats, salt pans, drying racks, planting and teaching come once
+        // people have found their feet.
+        if (sim.dayNumber() < Realism.earliestDay(a)) {
+            boolean day = !sim.isNight();
+            a = day ? Types.Activity.COLLECT_FIREWOOD : Types.Activity.REST;
+            minutes = 60;
+            detail = day ? "gathers firewood." : "sits by the others, too wound up to sleep.";
+        }
         // v2.0 interaction realism: a body that cannot do the job does not
         // do it. Measured before this, people with a fever or a gut
         // illness spent a third of their sick hours on hard work, and
@@ -2046,6 +2057,8 @@ public final class Agent {
             // handed a meal in camp.
             if (Escape.isAway(sim, q.id)) continue;
             if (q.location != p.location) continue;
+            // v2.0: nobody hands a meal straight back to the person who just gave them theirs.
+            if (Phrasing.usedWithin(sim, "meal given " + q.id + " to " + p.id, 360)) continue;
             if (q.body.hunger < p.body.hunger - 15
                     && (hungrier == null || q.body.hunger < hungrier.body.hunger)) hungrier = q;
         }
@@ -2059,6 +2072,7 @@ public final class Agent {
                 hungrier.body.hunger = Body.clamp(hungrier.body.hunger + 50, 0, 100);
                 hungrier.lastAteMinute = now;
                 shareMealLog(sim, p, hungrier);
+                Phrasing.markUsed(sim, now, "meal given " + p.id + " to " + hungrier.id);
                 return;
             }
             FoodItem shared = sim.takeMeal(hungrier);
@@ -2066,6 +2080,7 @@ public final class Agent {
                 hungrier.body.hunger = Body.clamp(hungrier.body.hunger + 40, 0, 100);
                 hungrier.lastAteMinute = now;
                 shareMealLog(sim, p, hungrier);
+                Phrasing.markUsed(sim, now, "meal given " + p.id + " to " + hungrier.id);
                 if (shared.kind == Types.FoodKind.MEAT) porkMealLog(sim, hungrier);
                 return;
             }
@@ -2245,7 +2260,7 @@ public final class Agent {
                 }
                 // v1.5 M3: sometimes a forager plants a seed from a
                 // fruit they ate, there in the jungle.
-                if (sim.rng.chance(0.10)) sim.forest.plantTree(sim, p, Types.Place.JUNGLE);
+                if (sim.rng.chance(0.10) && sim.dayNumber() >= 6) sim.forest.plantTree(sim, p, Types.Place.JUNGLE);
             }
             if (sim.rng.chance(0.10)) { // herbs along the way
                 sim.island.addResource(Types.Resource.HERBS, 1);

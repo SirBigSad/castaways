@@ -333,7 +333,7 @@ public final class Treatment {
             } else if (sickest != null && sickest.id != healer.id) {
                 long now = sim.elapsedMinutes;
                 BodyCondition worst = worstTreatable(sickest);
-                String what = worst == null ? "the sick" : worst.type.name().toLowerCase().replace('_', ' ');
+                String what = worst == null ? "illness" : worst.type.name().toLowerCase().replace('_', ' ');
                 sim.log(now, EventLog.HEALTH, healer.id, dayTag(sim, Phrasing.pick(sim, sim.treatmentRng,
                         healer.firstName + " spent the day tending the sick — cool cloths and poultices, and "
                                 + sickest.firstName + "'s " + what + " most of all. " + Phrasing.subjCap(sickest)

@@ -80,7 +80,7 @@ final class Screens {
         // Header
         LinearLayout head = Ui.row(c);
         LinearLayout titles = Ui.col(c);
-        TextView day = Ui.text(c, "Day " + (sim.dayNumber() + 1), 34, Ui.TEXT, Ui.W_BOLD);
+        TextView day = Ui.text(c, "Day " + (Facts.today(sim) + 1), 34, Ui.TEXT, Ui.W_BOLD);
         day.setLetterSpacing(-0.02f);
         titles.addView(day);
         LinearLayout.LayoutParams sp = Ui.wrap();
@@ -171,10 +171,13 @@ final class Screens {
         if (big != null) Ui.add(page, bigCard(c, nav, sim, big, grieving), 22, true);
 
         // Today
-        long dayStart = now - (now % Sim.DAY_MINUTES);
+        long dayStart = now - sim.minuteOfDay();   // the island's midnight
         List<EventLog.Entry> feed = varied(sim, Facts.highlights(sim, dayStart, 60, 35, -1), 6);
-        if (feed.size() < 3) feed = varied(sim, Facts.highlights(sim, now - Sim.DAY_MINUTES, 60, 25, -1), 6);
-        Ui.add(page, Ui.heading(c, feed.isEmpty() ? "A quiet day so far" : "Today", "History",
+        // "Today" means the island's today. Early in the day, with little to
+        // show yet, the heading says so and yesterday fills the gap.
+        boolean sinceYesterday = feed.size() < 3;
+        if (sinceYesterday) feed = varied(sim, Facts.highlights(sim, now - Sim.DAY_MINUTES, 60, 25, -1), 6);
+        Ui.add(page, Ui.heading(c, feed.isEmpty() ? "A quiet day so far" : sinceYesterday ? "Since yesterday" : "Today", "History",
                 go(nav, CodexNav.PAGE_LOG, 0)), 22, true);
         if (!feed.isEmpty()) {
             LinearLayout list = Ui.card(c, 20, 0);
@@ -239,7 +242,7 @@ final class Screens {
             }
             if (Facts.fireWentOut(e)) fireOut++;
             if (EventLog.WEATHER.equals(e.category) && e.text.toLowerCase().contains("storm")) {
-                stormDays.add(e.minute / Sim.DAY_MINUTES);
+                stormDays.add(Facts.day(e.minute));
             }
             if (w >= 25) quiet++;
         }
@@ -371,7 +374,7 @@ final class Screens {
         LinearLayout body = Ui.col(c);
         int pad = Ui.dp(c, 16);
         body.setPadding(pad, pad, pad, pad);
-        long days = sim.dayNumber() - e.minute / Sim.DAY_MINUTES;
+        long days = Facts.today(sim) - Facts.day(e.minute);
         String when = days <= 0 ? "Today" : days == 1 ? "Yesterday" : days + " days ago";
         body.addView(Ui.chip(c, when, death ? Ui.VIOLET_TEXT : Ui.GREEN, death ? Ui.VIOLET_BG : Ui.GREEN_BG), Ui.wrap());
         Person who = Facts.byId(sim, e.personId);
@@ -579,7 +582,7 @@ final class Screens {
         Ui.add(page, Ui.text(c, line, 15, Ui.SUB, Ui.W_REGULAR), 8, true);
 
         List<View> chips = new ArrayList<>();
-        if (!p.alive) chips.add(bigChip(c, "Died day " + (p.deathMinute / Sim.DAY_MINUTES + 1), Ui.SUB, Ui.RAISED));
+        if (!p.alive) chips.add(bigChip(c, "Died day " + (Facts.day(p.deathMinute) + 1), Ui.SUB, Ui.RAISED));
         else if (p.departed) chips.add(bigChip(c, "Left the island", Ui.SUB, Ui.RAISED));
         if (here) {
             Person m = Facts.mourned(sim, p);
@@ -727,7 +730,7 @@ final class Screens {
                 two.addView(Ui.space(c, 12, 1));
             }
             if (p.motherId < 0 && p.id < 10) {
-                two.addView(numberTile(c, String.valueOf(sim.dayNumber() + 1), "days on the island"), Ui.weight());
+                two.addView(numberTile(c, String.valueOf(Facts.today(sim) + 1), "days on the island"), Ui.weight());
             } else {
                 two.addView(numberTile(c, Facts.age(p), p.ageYears >= 1 ? "years old" : "old, and counting"), Ui.weight());
             }
@@ -1086,7 +1089,7 @@ final class Screens {
             head.addView(Ui.lines(Ui.text(c, p.firstName + "'s story", 26, Ui.TEXT, Ui.W_BOLD), 1), tp);
             Ui.add(page, head, 16, true);
         } else {
-            Ui.add(page, Ui.title(c, "History", "Day " + (sim.dayNumber() + 1)), 16, true);
+            Ui.add(page, Ui.title(c, "History", "Day " + (Facts.today(sim) + 1)), 16, true);
         }
 
         LinearLayout seg = Ui.row(c);
@@ -1117,7 +1120,7 @@ final class Screens {
             LinearLayout card = null;
             for (int i = 0; i < list.size(); i++) {
                 Facts.Row r = list.get(i);
-                long d = r.e.minute / Sim.DAY_MINUTES;
+                long d = Facts.day(r.e.minute);
                 if (d != day) {
                     day = d;
                     Ui.add(page, Ui.text(c, dayLabel(sim, d), 15, Ui.SUB, Ui.W_SEMI), 22, true);
@@ -1125,18 +1128,18 @@ final class Screens {
                     card.setPadding(Ui.dp(c, 16), Ui.dp(c, 4), Ui.dp(c, 16), Ui.dp(c, 4));
                     Ui.add(page, card, 10, true);
                 }
-                boolean last = i == list.size() - 1 || list.get(i + 1).e.minute / Sim.DAY_MINUTES != d;
+                boolean last = i == list.size() - 1 || Facts.day(list.get(i + 1).e.minute) != d;
                 card.addView(Facts.feedRow(c, sim, r, last));
             }
         } else {
             // One small card per day: the big moments, then the rest as counts.
             List<EventLog.Entry> all = Facts.highlights(sim, now - span, 100000, 25, personId);
-            long firstDay = Math.max(0, (now - span) / Sim.DAY_MINUTES);
-            long seenDay = seenUpTo(sim) < 0 ? Long.MAX_VALUE : seenUpTo(sim) / Sim.DAY_MINUTES;
+            long firstDay = Facts.day(Math.max(0, now - span));
+            long seenDay = seenUpTo(sim) < 0 ? Long.MAX_VALUE : Facts.day(seenUpTo(sim));
             boolean any = false;
-            for (long d = sim.dayNumber(); d >= firstDay; d--) {
+            for (long d = Facts.today(sim); d >= firstDay; d--) {
                 List<EventLog.Entry> day = new ArrayList<>();
-                for (EventLog.Entry e : all) if (e.minute / Sim.DAY_MINUTES == d) day.add(e);
+                for (EventLog.Entry e : all) if (Facts.day(e.minute) == d) day.add(e);
                 if (day.isEmpty() && personId >= 0) continue;
                 any = true;
                 Ui.add(page, dayCard(nav, sim, d, day, d >= seenDay), 12, true);
@@ -1152,7 +1155,7 @@ final class Screens {
     }
 
     private static String dayLabel(Sim sim, long d) {
-        long ago = sim.dayNumber() - d;
+        long ago = Facts.today(sim) - d;
         return "Day " + (d + 1) + (ago == 0 ? " \u00b7 today" : ago == 1 ? " \u00b7 yesterday" : "");
     }
 
@@ -1374,7 +1377,7 @@ final class Screens {
         title.setLetterSpacing(-0.02f);
         Ui.add(page, title, 20, true);
         long found = sim.island.discoveredMinute[pl.ordinal()];
-        Ui.add(page, Ui.text(c, found > 0 ? "Found on day " + (found / Sim.DAY_MINUTES + 1) : "Known since day 1",
+        Ui.add(page, Ui.text(c, found > 0 ? "Found on day " + (Facts.day(found) + 1) : "Known since day 1",
                 15, Ui.SUB, Ui.W_REGULAR), 8, true);
 
         String about = CodexPagesA.placeDescription(pl);

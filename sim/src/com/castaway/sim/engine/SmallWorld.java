@@ -422,6 +422,7 @@ public final class SmallWorld {
         for (Pig p : pigs) if (!p.isNamed()) unnamed.add(p);
         if (unnamed.isEmpty()) return;
         if (!sim.smallWorldRng.chance(0.06)) return;
+        if (sim.dayNumber() < 20) return; // v2.0 first days: nobody is naming the wildlife yet
         Person namer = randomAliveAdult(sim);
         if (namer == null) return;
         Pig pig = unnamed.get(sim.smallWorldRng.nextInt(unnamed.size()));
@@ -715,6 +716,7 @@ public final class SmallWorld {
             // Only the reef fish is where the lines are: fishing happens
             // at the beach. The cove-pool fish is never caught.
             if (f.caught || f.place != Types.Place.BEACH) continue;
+            if (f.timesSpotted < 2) continue; // v2.0: "the one they had all seen" has to have been seen
             if (!sim.smallWorldRng.chance(0.03 * n)) continue;
             f.caught = true;
             f.caughtMinute = sim.elapsedMinutes;

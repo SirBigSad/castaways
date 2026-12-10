@@ -50,8 +50,21 @@ final class Facts {
 
     static boolean walking(Person p) { return p.alive && !p.departed && now < p.walkingUntil; }
 
+    /**
+     * Minutes to add to an island minute so that days turn over at the
+     * island's midnight. The engine counts its days from the moment of
+     * the wreck, so its "day" changed in the middle of the morning; on
+     * screen a day now runs midnight to midnight like anyone's.
+     */
+    static long dayShift = 0;
+
+    static long day(long minute) { return (minute + dayShift) / Sim.DAY_MINUTES; }
+
+    static long today(Sim sim) { return day(sim.elapsedMinutes); }
+
     static void noteFaces(Sim sim) {
         now = sim.elapsedMinutes;
+        dayShift = ((sim.minuteOfDay() - now % Sim.DAY_MINUTES) % Sim.DAY_MINUTES + Sim.DAY_MINUTES) % Sim.DAY_MINUTES;
         PLACE_FOUND.clear();
         for (long m : sim.island.discoveredMinute) if (m > 0) PLACE_FOUND.add(m);
         for (Person p : sim.people) Ui.HINTS.put(p.firstName, new int[]{p.female ? 1 : 0, p.ageYears});
@@ -180,7 +193,7 @@ final class Facts {
 
     /** {text, foreground, background} for the one status a person card shows. */
     static Object[] status(Sim sim, Person p) {
-        if (!p.alive) return new Object[]{"Died day " + (p.deathMinute / Sim.DAY_MINUTES + 1), Ui.SUB, Ui.RAISED};
+        if (!p.alive) return new Object[]{"Died day " + (Facts.day(p.deathMinute) + 1), Ui.SUB, Ui.RAISED};
         if (p.departed) return new Object[]{"Left the island", Ui.SUB, Ui.RAISED};
         BodyCondition c = worst(p);
         if (c != null) {
@@ -257,7 +270,7 @@ final class Facts {
     static Object[] badge(String c) {
         if (EventLog.DEATH.equals(c)) return new Object[]{"LOSS", Ui.VIOLET_TEXT, Ui.VIOLET_BG};
         if (EventLog.BIRTH.equals(c)) return new Object[]{"BORN", Ui.GREEN, Ui.GREEN_BG};
-        if (EventLog.HEALTH.equals(c)) return new Object[]{"CARE", Ui.GREEN, Ui.GREEN_BG};
+        if (EventLog.HEALTH.equals(c)) return new Object[]{"HEALTH", Ui.GREEN, Ui.GREEN_BG};
         if (EventLog.FIRE.equals(c)) return new Object[]{"FIRE", Ui.AMBER, Ui.AMBER_BG};
         if (EventLog.FOOD.equals(c)) return new Object[]{"FOOD", Ui.CORAL, Ui.CORAL_BG};
         if (EventLog.WATER.equals(c)) return new Object[]{"WATER", Ui.BLUE, Ui.BLUE_BG};
@@ -323,7 +336,7 @@ final class Facts {
             String t = e.text;
             for (String n : names) if (t.contains(n)) t = t.replace(n, "{p}");
             t = t.replaceAll("\\d+", "#");
-            String key = e.category + "|" + (e.minute / Sim.DAY_MINUTES) + "|" + t;
+            String key = e.category + "|" + (Facts.day(e.minute)) + "|" + t;
             Row r = seen.get(key);
             if (r == null || weightOf(e) >= 80) {
                 r = new Row(e);
@@ -366,7 +379,7 @@ final class Facts {
             parts[1] = also != null && !also.isEmpty()
                     ? "Also " + join(also) + "." : "Happened " + count + " times that day.";
         }
-        mid.addView(Ui.lines(Ui.text(c, parts[0], 15, Ui.TEXT, Ui.W_SEMI), parts[1] == null ? 3 : 2));
+        mid.addView(Ui.lines(Ui.text(c, parts[0], 15, Ui.TEXT, Ui.W_SEMI), 4));
         if (parts[1] != null) {
             LinearLayout.LayoutParams p = Ui.fill();
             p.topMargin = Ui.dp(c, 2);
@@ -454,7 +467,9 @@ final class Facts {
             card.addView(r, rp);
         }
         String who = names.size() >= 2 ? names.get(0) + " and " + names.get(1) : names.get(0);
-        TextView foot = Ui.text(c, who + " · " + clock(sim, e.minute), 12, Ui.SUB, Ui.W_REGULAR);
+        long ago = Facts.today(sim) - Facts.day(e.minute);
+        TextView foot = Ui.text(c, who + " \u00b7 " + (ago == 1 ? "yesterday, " : ago > 1 ? ago + " days ago, " : "")
+                + clock(sim, e.minute), 12, Ui.SUB, Ui.W_REGULAR);
         foot.setGravity(Gravity.CENTER);
         LinearLayout.LayoutParams fp = Ui.fill();
         fp.topMargin = Ui.dp(c, 10);
