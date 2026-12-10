@@ -16,7 +16,11 @@ public final class Types {
         // v2.0 Phase 1: appended at the end only, never inserted or
         // reordered — old saves index discovered[] by ordinal.
         CRATER, FAR_BEACH, MANGROVE, VALLEY, OLD_SETTLEMENT, FALLS,
-        SIGNAL_POINT, DEEP_JUNGLE
+        SIGNAL_POINT, DEEP_JUNGLE,
+        // v2.0 "a real island": appended at the end only. LAGOON is the
+        // reef-sheltered water east of the cove (fishable in any sea);
+        // BIRD_ROCKS is the seabird colony on the north shore (eggs in season).
+        LAGOON, BIRD_ROCKS
     }
 
     /** Tracked island resources (quantities in Island). */

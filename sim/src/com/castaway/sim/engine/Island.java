@@ -128,6 +128,8 @@ public final class Island {
         setPlaceResources(Types.Place.DEEP_JUNGLE, Types.Resource.FRUIT, 90);
         setPlaceResources(Types.Place.DEEP_JUNGLE, Types.Resource.HERBS, 45);
         setPlaceResources(Types.Place.DEEP_JUNGLE, Types.Resource.FIREWOOD, 70);
+        setPlaceResources(Types.Place.LAGOON, Types.Resource.FISH, 80);
+        setPlaceResources(Types.Place.LAGOON, Types.Resource.SHELLFISH, 90);
     }
 
     private void setPlaceResources(Types.Place place, Types.Resource resource, double qty) {

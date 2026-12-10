@@ -39,6 +39,8 @@ public final class Geography {
             case FALLS: return new double[]{1.4, 2.6};
             case SIGNAL_POINT: return new double[]{4.4, 2.0};
             case DEEP_JUNGLE: return new double[]{2.0, 2.0};
+            case LAGOON: return new double[]{3.95, 0.8};
+            case BIRD_ROCKS: return new double[]{1.9, 4.0};
             default: return new double[]{2.0, 0.3};
         }
     }
@@ -46,9 +48,9 @@ public final class Geography {
     /** Walking speed toward a place, km/h: open sand is fast, steep ground slow. */
     static double speed(Types.Place p) {
         switch (p) {
-            case BEACH: case COVE: case FAR_BEACH: return 4.0;
+            case BEACH: case COVE: case FAR_BEACH: case LAGOON: return 4.0;
             case JUNGLE: case STREAM: case MANGROVE: case VALLEY: return 3.0;
-            case HILLTOP: case CLIFFS: case CRATER: case SIGNAL_POINT: return 2.0;
+            case HILLTOP: case CLIFFS: case CRATER: case SIGNAL_POINT: case BIRD_ROCKS: return 2.0;
             default: return 2.5;
         }
     }

@@ -630,6 +630,8 @@ public final class PictureBook {
             case FALLS: return "Falls";
             case SIGNAL_POINT: return "Signal point";
             case DEEP_JUNGLE: return "Deep jungle";
+            case LAGOON: return "Lagoon";
+            case BIRD_ROCKS: return "Bird rocks";
             default: return "";
         }
     }

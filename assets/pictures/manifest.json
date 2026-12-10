@@ -275,6 +275,18 @@
    "depicts": "Wide landscape of the deep jungle interior, tall trunks, hanging vines and wild bananas.",
    "file": "places/deep-jungle.webp",
    "subject": "Deep jungle"
+  },
+  {
+   "category": "place",
+   "depicts": "Wide landscape of a calm lagoon behind a reef, pale shallows and a sandy shore.",
+   "file": "places/lagoon.webp",
+   "subject": "Lagoon"
+  },
+  {
+   "category": "place",
+   "depicts": "Wide landscape of tall sea stacks white with nesting seabirds, birds wheeling above.",
+   "file": "places/bird-rocks.webp",
+   "subject": "Bird rocks"
   }
  ],
  "style": "Flat-vector illustration, warm muted palette, soft rounded shapes. No text in any image."

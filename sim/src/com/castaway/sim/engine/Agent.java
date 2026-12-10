@@ -2134,6 +2134,12 @@ public final class Agent {
         return line.replace("the jungle", name);
     }
 
+    /** Seabirds nest for about a hundred days of the year. */
+    static boolean eggSeason(Sim sim) {
+        int d = Calendar.dayOfYear(sim);
+        return d >= 60 && d < 160;
+    }
+
     private static void resolveForage(Sim sim, Person p) {
         long now = sim.elapsedMinutes;
         p.location = Types.Place.JUNGLE;
@@ -2151,6 +2157,18 @@ public final class Agent {
             sim.nightSenses.maybeWorkMistake(sim, p);
         }
         ToolWear.wearTool(sim, p, Types.ToolType.BASKET, 0.5); // v1.5 H18: carrying the haul wears the basket
+        if (ok && sim.island.isDiscovered(Types.Place.BIRD_ROCKS) && eggSeason(sim)
+                && sim.forest.bestGround(sim, p) == null && !sim.isNight()) {
+            // v2.0: no fruit hanging anywhere, but the seabirds are nesting.
+            p.location = Types.Place.BIRD_ROCKS;
+            int eggs = 1 + (int) (IllnessToll.roll(sim, p, now, 91) * 2.99);
+            sim.island.foodStores.add(new FoodItem(Types.FoodKind.MEAT, eggs, now + 3 * 1440));
+            InjuryEvents.maybeFall(sim, p, Types.Activity.CLIMB);
+            sim.log(now, EventLog.FOOD, p.id, p.firstName + " climbed the bird rocks and came back with eggs — "
+                    + eggs + " meal" + (eggs > 1 ? "s" : "") + " worth, carried in a shirt.");
+            p.body.energy = Body.clamp(p.body.energy - 10, 0, 100);
+            return;
+        }
         if (ok) {
             // v1.5 M3/I10: fruit comes off a real tree, and what the
             // forager can carry comes home — the rest stays as a cache
@@ -2292,11 +2310,14 @@ public final class Agent {
         }
         Types.Wildlife stock = fishingStock(sim);
         p.location = fishingShore(stock);
+        // v2.0: the lagoon is fishable when the open shore is not.
+        boolean lagoon = sim.island.isDiscovered(Types.Place.LAGOON) && Ocean.fishingMultiplier(sim) < 0.9;
+        if (lagoon) p.location = Types.Place.LAGOON;
         boolean hasLine = sim.hasTool(Types.ToolType.FISHING_LINE);
         // v1.5 I1/I6: the tide and the sea state move the fishing — a
         // turning tide on a calm sea fishes best, a rough sea worst.
         double chance = successChance(sim, p, Types.Skill.FISHING, 0.26, hasLine ? 0.20 : 0) // v1.6 integration: was 0.20 — same food-economy reason as the forage change above (whole colonies starving in year 2 once 6-8 people survived year 1)
-                * Tides.fishingMultiplier(sim) * Ocean.fishingMultiplier(sim)
+                * Tides.fishingMultiplier(sim) * (lagoon ? 0.9 : Ocean.fishingMultiplier(sim))
                 // v1.6 knowledge: a lost fishing craft fishes worse.
                 * Knowledge.successFactor(sim, p, Knowledge.Craft.FISHING);
         // v1.5 I9: scarce fish are hard to find, and the catch comes
@@ -2323,7 +2344,10 @@ public final class Agent {
             sim.island.addResource(Types.Resource.FISH, -caught * 2);
             sim.island.foodStores.add(new FoodItem(Types.FoodKind.FISH_RAW, caught, now + 1440));
             if (sim.rng.chance(0.4)) {
-                if (stock == Types.Wildlife.FISH) {
+                if (lagoon) {
+                    sim.log(now, EventLog.FOOD, p.id, p.firstName + " fished the lagoon while the sea was rough outside the reef, and brought back "
+                            + (caught == 1 ? "a fish" : caught + " fish") + ".");
+                } else if (stock == Types.Wildlife.FISH) {
                     // v1.6.2 uniqueness: size language stays honest — the
                     // sim does not model fish size, so no "big fish" is ever
                     // claimed here; the picture mapping relies on that.
@@ -2752,7 +2776,23 @@ public final class Agent {
         }
         if (hidden.isEmpty()) return;
         if (sim.rng.chance(0.45)) {
-            Types.Place found = hidden.get(sim.rng.nextInt(hidden.size()));
+            // v2.0 geography: the island is found from the camp outward --
+            // only the three nearest unknown places are within reach of a
+            // day's exploring, far ones take luck and an early start, and
+            // nobody discovers anything in the dark.
+            final Types.Place from = Types.Place.BEACH;
+            java.util.Collections.sort(hidden, new java.util.Comparator<Types.Place>() {
+                @Override public int compare(Types.Place x, Types.Place y) {
+                    return Geography.walkMinutes(from, x) - Geography.walkMinutes(from, y);
+                }
+            });
+            Types.Place found = hidden.get(Math.min(2, sim.rng.nextInt(hidden.size())));
+            int walk = Geography.walkMinutes(from, found);
+            if (sim.isNight()) return;
+            if (walk > 90 && sim.hourOfDay() >= 14) return;
+            double reach = walk > 120 ? 0.35 : walk > 60 ? 0.6 : 1.0;
+            if (IllnessToll.roll(sim, p, now, 97) >= reach) return;
+            p.location = found;
             sim.island.discovered[found.ordinal()] = true;
             sim.island.discoveredMinute[found.ordinal()] = now;
             sim.log(now, EventLog.DISCOVERY, p.id, p.firstName + " found " + describePlace(found) + ".");
@@ -2778,6 +2818,8 @@ public final class Agent {
             case FALLS: return "a waterfall, and the upper stream above it";
             case SIGNAL_POINT: return "a far headland, high enough to watch for ships";
             case DEEP_JUNGLE: return "the deep jungle, the forest's heart";
+            case LAGOON: return "a lagoon behind the reef, flat calm even when the sea is not";
+            case BIRD_ROCKS: return "the bird rocks on the north shore, white with nesting seabirds";
             default: return "a new part of the island";
         }
     }

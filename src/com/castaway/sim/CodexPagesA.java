@@ -1531,6 +1531,12 @@ public final class CodexPagesA {
                 return "The far headland, high above the sea. From here you can see a "
                         + "ship a long way off — the natural place for a signal fire, "
                         + "and the loneliest watch on the island.";
+            case LAGOON:
+                return "Flat, clear water behind the reef. When the sea is too rough to fish the open "
+                        + "shore, the lagoon still gives.";
+            case BIRD_ROCKS:
+                return "Sea stacks off the north shore, white with seabirds. For a hundred days of the "
+                        + "year there are eggs for anyone willing to make the climb.";
             case DEEP_JUNGLE:
                 return "The forest's heart. Bigger fruit, thicker cover, more snakes — "
                         + "a foraging frontier for anyone skilled enough to work it, and "
