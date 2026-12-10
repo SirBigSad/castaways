@@ -45,7 +45,13 @@ final class Facts {
     /** Minutes at which a new place was found (set on each render). */
     static final java.util.Set<Long> PLACE_FOUND = new java.util.HashSet<>();
 
+    /** The island minute of the current render, for "is walking" checks. */
+    static long now = 0;
+
+    static boolean walking(Person p) { return p.alive && !p.departed && now < p.walkingUntil; }
+
     static void noteFaces(Sim sim) {
+        now = sim.elapsedMinutes;
         PLACE_FOUND.clear();
         for (long m : sim.island.discoveredMinute) if (m > 0) PLACE_FOUND.add(m);
         for (Person p : sim.people) Ui.HINTS.put(p.firstName, new int[]{p.female ? 1 : 0, p.ageYears});
@@ -69,6 +75,7 @@ final class Facts {
     }
 
     static String at(Person p) {
+        if (walking(p)) return "On the way to the " + place(p.location).toLowerCase();
         if (p.activity == Types.Activity.TEND_FIRE || p.activity == Types.Activity.MAKE_FIRE
                 || p.activity == Types.Activity.COOK) return "At the fire";
         String n = place(p.location).toLowerCase();
@@ -76,6 +83,7 @@ final class Facts {
     }
 
     static String doing(Person p) {
+        if (walking(p) && p.activity != Types.Activity.SLEEP) return "Walking";
         switch (p.activity) {
             case SLEEP: return "Asleep";
             case REST: return "Resting";

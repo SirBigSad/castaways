@@ -848,6 +848,9 @@ final class Screens {
             one[p.location.ordinal()] = p;
         }
 
+        // Map
+        Ui.add(page, islandMap(nav, sim, counts), 18, true);
+
         // Camp
         LinearLayout camp = Ui.card(c, 24, 0);
         FrameLayout top = new FrameLayout(c);
@@ -939,6 +942,99 @@ final class Screens {
         buttons.addView(Ui.button(c, "Search", go(nav, CodexNav.PAGE_SEARCH, 0)), Ui.weight());
         Ui.add(page, buttons, 22, true);
         page.addView(Ui.space(c, 1, 16));
+    }
+
+    /** The island from above: coast, high ground, paths from camp, every found place and who is there. */
+    private static View islandMap(final CodexNav nav, final Sim sim, final int[] counts) {
+        final Context c = nav.context();
+        final float[][] coast = {{0.1f,0.9f},{0.3f,1.6f},{0.55f,2.6f},{0.6f,3.6f},{0.9f,4.15f},{1.6f,4.2f},{2.4f,3.9f},
+                {3.2f,3.7f},{3.8f,3.1f},{4.5f,2.5f},{4.75f,1.9f},{4.4f,1.3f},{4.0f,0.9f},{3.7f,0.25f},{3.0f,0.08f},
+                {2.2f,0.05f},{1.3f,0.2f},{0.6f,0.5f}};
+        final float[][] high = {{2.0f,2.2f},{2.2f,2.9f},{2.6f,3.4f},{3.1f,3.3f},{3.5f,2.7f},{3.3f,2.1f},{2.7f,1.9f}};
+        final float kmW = 4.9f, kmH = 4.3f;
+        final android.graphics.Typeface tf = Ui.text(c, "", 11, Ui.TEXT, Ui.W_SEMI).getTypeface();
+        View v = new View(c) {
+            final android.graphics.Paint p = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+            float sx(float km) { return getWidth() * (0.04f + 0.92f * km / kmW); }
+            float sy(float km) { return getHeight() * (0.96f - 0.92f * km / kmH); }
+            android.graphics.Path blob(float[][] pts) {
+                android.graphics.Path path = new android.graphics.Path();
+                int n = pts.length;
+                for (int i = 0; i <= n; i++) {
+                    float[] a = pts[i % n], b = pts[(i + 1) % n];
+                    float mx = (sx(a[0]) + sx(b[0])) / 2, my = (sy(a[1]) + sy(b[1])) / 2;
+                    if (i == 0) path.moveTo(mx, my); else path.quadTo(sx(a[0]), sy(a[1]), mx, my);
+                }
+                path.close();
+                return path;
+            }
+            @Override protected void onDraw(android.graphics.Canvas cv) {
+                float u = getWidth() / 350f;
+                cv.drawColor(0xFF11202B);
+                p.setStyle(android.graphics.Paint.Style.FILL);
+                p.setColor(0xFF2D2A22);                       // shallows / sand rim
+                cv.save(); cv.scale(1.05f, 1.05f, getWidth() / 2f, getHeight() / 2f); cv.drawPath(blob(coast), p); cv.restore();
+                p.setColor(0xFF1F3327);                       // lowland green
+                cv.drawPath(blob(coast), p);
+                p.setColor(0xFF2B3A2C);                       // high ground
+                cv.drawPath(blob(high), p);
+                // Paths from camp to every found place
+                double[] camp = com.castaway.sim.engine.Geography.at(Types.Place.BEACH);
+                p.setStyle(android.graphics.Paint.Style.STROKE);
+                p.setStrokeWidth(1.3f * u);
+                p.setColor(0x55F4F4F5);
+                p.setPathEffect(new android.graphics.DashPathEffect(new float[]{4 * u, 4 * u}, 0));
+                for (Types.Place pl : Types.Place.values()) {
+                    if (pl == Types.Place.BEACH || !sim.island.isDiscovered(pl)) continue;
+                    double[] q = com.castaway.sim.engine.Geography.at(pl);
+                    cv.drawLine(sx((float) camp[0]), sy((float) camp[1]), sx((float) q[0]), sy((float) q[1]), p);
+                }
+                p.setPathEffect(null);
+                p.setTypeface(tf);
+                for (Types.Place pl : Types.Place.values()) {
+                    if (!sim.island.isDiscovered(pl)) continue;
+                    double[] q = com.castaway.sim.engine.Geography.at(pl);
+                    float x = sx((float) q[0]), y = sy((float) q[1]);
+                    int n = counts[pl.ordinal()];
+                    boolean campHere = pl == Types.Place.BEACH;
+                    p.setStyle(android.graphics.Paint.Style.FILL);
+                    p.setColor(campHere ? Ui.CORAL : n > 0 ? Ui.TEXT : 0xFF8E8E96);
+                    cv.drawCircle(x, y, (campHere ? 7 : n > 0 ? 5.5f : 4) * u, p);
+                    if (n > 0) {
+                        p.setColor(Ui.BG);
+                        p.setTextAlign(android.graphics.Paint.Align.CENTER);
+                        p.setTextSize((campHere ? 9 : 7.5f) * u);
+                        p.setFakeBoldText(true);
+                        cv.drawText(String.valueOf(n), x, y + 3 * u, p);
+                        p.setFakeBoldText(false);
+                    }
+                    p.setColor(n > 0 || campHere ? Ui.TEXT : Ui.SUB);
+                    p.setTextSize(9.5f * u);
+                    boolean left = q[0] > 3.6;
+                    p.setTextAlign(left ? android.graphics.Paint.Align.RIGHT : android.graphics.Paint.Align.LEFT);
+                    cv.drawText(campHere ? "Camp" : Facts.place(pl), x + (left ? -9 : 9) * u, y + 3.5f * u, p);
+                }
+            }
+            @Override public boolean onTouchEvent(android.view.MotionEvent e) {
+                if (e.getAction() == android.view.MotionEvent.ACTION_DOWN) return true;
+                if (e.getAction() != android.view.MotionEvent.ACTION_UP) return false;
+                Types.Place best = null;
+                float bestD = Ui.dp(c, 30);
+                for (Types.Place pl : Types.Place.values()) {
+                    if (!sim.island.isDiscovered(pl)) continue;
+                    double[] q = com.castaway.sim.engine.Geography.at(pl);
+                    float d = (float) Math.hypot(e.getX() - sx((float) q[0]), e.getY() - sy((float) q[1]));
+                    if (d < bestD) { bestD = d; best = pl; }
+                }
+                if (best != null) nav.goPlace(best);
+                return true;
+            }
+        };
+        android.widget.FrameLayout box = Ui.ratioBox(c, kmH / kmW);
+        box.addView(v, new android.widget.FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.MATCH_PARENT));
+        Ui.clip(box, 24);
+        return box;
     }
 
     private static View statTile(Context c, String value, String label, int color) {
@@ -1293,7 +1389,9 @@ final class Screens {
         two.setGravity(Gravity.TOP);
         two.addView(numberTile(c, danger >= 60 ? "High" : danger >= 30 ? "Some" : "Low", "danger here"), Ui.weight());
         two.addView(Ui.space(c, 12, 1));
-        two.addView(numberTile(c, String.valueOf(res == null ? 0 : res.length), "kinds of thing to gather"), Ui.weight());
+        int walk = com.castaway.sim.engine.Geography.walkMinutes(Types.Place.BEACH, pl);
+        two.addView(numberTile(c, pl == Types.Place.BEACH ? "Camp" : walk >= 90 ? String.format("%.1f h", walk / 60.0)
+                : walk + " min", pl == Types.Place.BEACH ? "where they live" : "walk from camp"), Ui.weight());
         Ui.add(page, two, 20, true);
 
         if (res != null && res.length > 0) {

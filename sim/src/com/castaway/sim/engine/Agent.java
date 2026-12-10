@@ -47,6 +47,9 @@ public final class Agent {
             tickInfant(sim, p);
             return;
         }
+        // v2.0 geography: turning up somewhere new means having walked there.
+        if (p.lastPlace != null && p.lastPlace != p.location) Geography.moved(sim, p, p.lastPlace, p.location);
+        p.lastPlace = p.location;
         decayNeeds(sim, p);
         // v1.8.2 survival instincts (Pedro): when a vital need goes
         // critical mid-activity, the person drops the non-essential
@@ -1582,6 +1585,12 @@ public final class Agent {
                     "sits this one out. The baby is too heavy for hauling and hunting now.",
                     "stays near camp — heavy work is past " + Phrasing.obj(p) + " at this stage.");
             return;
+        }
+        // v2.0 geography: any walking still owed comes first.
+        if (p.walkDebt > 0) {
+            p.walkingUntil = sim.elapsedMinutes + p.walkDebt;
+            minutes += p.walkDebt;
+            p.walkDebt = 0;
         }
         p.activity = a;
         p.activityMinutesLeft = minutes;

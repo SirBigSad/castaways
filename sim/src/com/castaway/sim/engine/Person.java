@@ -174,6 +174,13 @@ public final class Person {
     public int intentStaleDecisions = 0;
     // v2.0 behaviour pass: something this person said they would do, out
     // loud, to someone. Not persisted — a promise lives for hours.
+    // v2.0 geography: walking still owed for the last trip, where it
+    // started, and until when the person is on the path.
+    public int walkDebt = 0;
+    public long walkingUntil = -1;
+    public Types.Place walkFrom = null;
+    /** Where the person was last minute (not saved; set on first tick). */
+    public Types.Place lastPlace = null;
     public Types.Activity promiseActivity = null;
     public long promiseMinute = -1;
     public int promiseToId = -1;
@@ -313,6 +320,9 @@ public final class Person {
         m.put("intentActivity", intentActivity);
         m.put("promiseActivity", promiseActivity == null ? null : promiseActivity.name());
         m.put("promiseMinute", promiseMinute);
+        m.put("walkDebt", walkDebt);
+        m.put("walkingUntil", walkingUntil);
+        m.put("walkFrom", walkFrom == null ? null : walkFrom.name());
         m.put("promiseToId", promiseToId);
         m.put("intentLabel", intentLabel);
         m.put("intentSetMinute", intentSetMinute);
@@ -443,6 +453,10 @@ public final class Person {
         String pa = Json.str(m, "promiseActivity", null);
         if (pa != null) { try { p.promiseActivity = Types.Activity.valueOf(pa); } catch (IllegalArgumentException ignored) {} }
         p.promiseMinute = Json.lng(m, "promiseMinute", -1);
+        p.walkDebt = Json.integer(m, "walkDebt", 0);
+        p.walkingUntil = Json.lng(m, "walkingUntil", -1);
+        String wf = Json.str(m, "walkFrom", null);
+        if (wf != null) { try { p.walkFrom = Types.Place.valueOf(wf); } catch (IllegalArgumentException ignored) {} }
         p.promiseToId = Json.integer(m, "promiseToId", -1);
         p.intentLabel = Json.str(m, "intentLabel", "");
         p.intentSetMinute = Json.lng(m, "intentSetMinute", -1);
