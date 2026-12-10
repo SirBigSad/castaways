@@ -30,12 +30,11 @@ if [ -n "${KEYSTORE_BASE64:-}" ] && [ -n "${KEYSTORE_PASSWORD:-}" ]; then
   rm -f build/release.keystore
   echo "signed with the release key"
 else
-  keytool -genkeypair -keystore build/debug.keystore -storepass android -keypass android -alias debug \
-    -dname "CN=Castaway Debug" -keyalg RSA -keysize 2048 -validity 10000 >/dev/null 2>&1
-  OUT="Castaway_v${VERSION}-debug.apk"
-  "$BT/apksigner" sign --ks build/debug.keystore --ks-pass pass:android --key-pass pass:android \
-    --ks-key-alias debug --out "$OUT" build/apk/aligned.apk
-  echo "signed with a throwaway debug key (no release secrets set)"
+  # No release secrets: sign with the fixed sideload key kept in the repo,
+  # so each build installs over the previous one.
+  "$BT/apksigner" sign --ks signing/sideload.keystore --ks-pass pass:castaway --key-pass pass:castaway \
+    --ks-key-alias castaway --out "$OUT" build/apk/aligned.apk
+  echo "signed with the repo's sideload key"
 fi
 "$BT/apksigner" verify --print-certs "$OUT"
 ls -la "$OUT"
