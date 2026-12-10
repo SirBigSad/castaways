@@ -33,13 +33,13 @@ public final class CodexIntro {
 
     private CodexIntro() {}
 
-    private static final int SCREEN_COUNT = 3;
+    private static final int SCREEN_COUNT = 1;
 
     /** About text, verbatim (MainActivity.showAboutDialog). */
     private static final String ABOUT_TEXT =
-            "Castaway is a living wiki over a real-time island simulation. "
-            + "One day of yours is ten days on the island, even while the app "
-            + "is closed. Tap any name to open that page.";
+            "Ten people are stranded on an island, and they live their lives "
+            + "whether you are watching or not. One day of yours is ten days "
+            + "for them. Tap anyone to see how they are doing.";
 
     /** Show the intro. Callers (the shell chunk) show it when the
      *  intro has not been seen yet. */

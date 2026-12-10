@@ -107,13 +107,21 @@ final class Screens {
 
         // While you were away
         if (awaySummary != null && !awaySummary.trim().isEmpty()) {
-            LinearLayout away = Ui.card(c, 20, 16);
-            away.addView(Ui.text(c, "WHILE YOU WERE AWAY", 12, Ui.CORAL, Ui.W_BOLD));
-            LinearLayout.LayoutParams ap = Ui.fill();
-            ap.topMargin = Ui.dp(c, 6);
-            away.addView(Ui.lines(Ui.text(c, awaySummary.trim().replaceAll("\\n{2,}", "\n"), 14, Ui.SUB,
-                    Ui.W_REGULAR), 7), ap);
-            Ui.add(page, away, 22, true);
+            List<EventLog.Entry> missed = Facts.highlights(sim, now - 30L * Sim.DAY_MINUTES, 4, 65, -1);
+            if (!missed.isEmpty()) {
+                LinearLayout away = Ui.card(c, 20, 16);
+                away.addView(Ui.text(c, "WHILE YOU WERE AWAY", 12, Ui.CORAL, Ui.W_BOLD));
+                for (EventLog.Entry e : missed) {
+                    LinearLayout.LayoutParams ap = Ui.fill();
+                    ap.topMargin = Ui.dp(c, 8);
+                    long ago = sim.dayNumber() - e.minute / Sim.DAY_MINUTES;
+                    String when = ago <= 0 ? "Today" : ago == 1 ? "Yesterday" : ago + " days ago";
+                    away.addView(Ui.lines(Ui.text(c, when + " \u00b7 " + Facts.split(e.text)[0], 14, Ui.SUB,
+                            Ui.W_REGULAR), 2), ap);
+                }
+                away.setOnClickListener(go(nav, CodexNav.PAGE_LOG, 0));
+                Ui.add(page, away, 22, true);
+            }
         }
 
         // Awake now
@@ -160,8 +168,8 @@ final class Screens {
 
         // Today
         long dayStart = now - (now % Sim.DAY_MINUTES);
-        List<EventLog.Entry> feed = Facts.highlights(sim, dayStart, 6, 35, -1);
-        if (feed.size() < 3) feed = Facts.highlights(sim, now - Sim.DAY_MINUTES, 6, 25, -1);
+        List<EventLog.Entry> feed = varied(Facts.highlights(sim, dayStart, 30, 35, -1), 6);
+        if (feed.size() < 3) feed = varied(Facts.highlights(sim, now - Sim.DAY_MINUTES, 30, 25, -1), 6);
         Ui.add(page, Ui.heading(c, feed.isEmpty() ? "A quiet day so far" : "Today", "History",
                 go(nav, CodexNav.PAGE_LOG, 0)), 22, true);
         if (!feed.isEmpty()) {
@@ -175,6 +183,20 @@ final class Screens {
         EventLog.Entry talk = Facts.lastTalk(sim, now - Sim.DAY_MINUTES, null);
         if (talk != null) Ui.add(page, Facts.talkCard(c, nav, sim, talk, null), 12, true);
         page.addView(Ui.space(c, 1, 16));
+    }
+
+    /** Keeps a feed from being all one kind of news: at most two per category. */
+    private static List<EventLog.Entry> varied(List<EventLog.Entry> in, int max) {
+        List<EventLog.Entry> out = new ArrayList<>();
+        java.util.Map<String, Integer> seen = new java.util.HashMap<>();
+        for (EventLog.Entry e : in) {
+            if (out.size() >= max) break;
+            Integer n = seen.get(e.category);
+            if (n != null && n >= 2) continue;
+            seen.put(e.category, n == null ? 1 : n + 1);
+            out.add(e);
+        }
+        return out;
     }
 
     private static TextView tag(Context c, String s, int color) {

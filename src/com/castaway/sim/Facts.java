@@ -202,7 +202,15 @@ final class Facts {
         if (EventLog.DEATH.equals(c) || EventLog.BIRTH.equals(c)) return 100;
         if (EventLog.MILESTONE.equals(c) || EventLog.DEPARTURE.equals(c)) return 80;
         if (EventLog.DISCOVERY.equals(c) || EventLog.FACTION.equals(c)) return 70;
-        if (EventLog.HEALTH.equals(c)) return e.text.contains("insect") || e.text.contains("bites") ? 0 : 60;
+        if (EventLog.HEALTH.equals(c)) {
+            String t = e.text;
+            if (t.contains("insect") || t.contains("bites")) return 0;
+            boolean grave = t.contains("broke") || t.contains("fracture") || t.contains("fever")
+                    || t.contains("collapsed") || t.contains("infect") || t.contains("unconscious")
+                    || t.contains("labour") || t.contains("attack") || t.contains("poison")
+                    || t.contains("bitten by") || t.contains("nearly drowned") || t.contains("dying");
+            return grave ? 65 : 45;
+        }
         if (EventLog.FIRE.equals(c)) return 55;
         if (EventLog.MORAL.equals(c)) return 55;
         if (EventLog.SHELTER.equals(c)) return 50;
@@ -270,7 +278,7 @@ final class Facts {
         r.addView(badge, Ui.lp(Ui.dp(c, 40), Ui.dp(c, 40)));
         LinearLayout mid = Ui.col(c);
         String[] parts = split(e.text);
-        mid.addView(Ui.lines(Ui.text(c, parts[0], 15, Ui.TEXT, Ui.W_SEMI), 2));
+        mid.addView(Ui.lines(Ui.text(c, parts[0], 15, Ui.TEXT, Ui.W_SEMI), parts[1] == null ? 3 : 2));
         if (parts[1] != null) {
             LinearLayout.LayoutParams p = Ui.fill();
             p.topMargin = Ui.dp(c, 2);

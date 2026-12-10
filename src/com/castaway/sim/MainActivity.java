@@ -137,6 +137,8 @@ public class MainActivity extends Activity {
     private static final class Page {
         final int kind;
         final int id;          // person id / faction id / tool index
+        /** Where this page was scrolled to when the user left it. */
+        int savedScroll;
         final Types.Place place;
         Page(int kind) { this(kind, -1, null); }
         Page(int kind, int id) { this(kind, id, null); }
@@ -320,6 +322,7 @@ public class MainActivity extends Activity {
         }
         if (stack.size() > 1) {
             stack.remove(stack.size() - 1);
+            pendingScroll = stack.get(stack.size() - 1).savedScroll;
             renderCurrent();
             return;
         }
@@ -507,8 +510,8 @@ public class MainActivity extends Activity {
                 stack.clear();
                 stack.add(new Page(HOME));
                 stack.add(target);
+                pendingScroll = 0;
                 renderCurrent();
-                mainScroll.scrollTo(0, 0);
             }
         });
         tabBar.setPadding(0, 0, 0, insetBottom);
@@ -763,10 +766,17 @@ public class MainActivity extends Activity {
             renderCurrent();
             return;
         }
+        if (!stack.isEmpty() && mainScroll != null) {
+            stack.get(stack.size() - 1).savedScroll = mainScroll.getScrollY();
+        }
         stack.add(page);
+        pendingScroll = 0;
         renderCurrent();
-        mainScroll.scrollTo(0, 0);
     }
+
+    /** Scroll position the next render should land on (-1 = stay put).
+     *  A new page opens at the top; Back returns to where you were. */
+    private int pendingScroll = -1;
 
     /** The five bottom-tab pages (doc 4). New pages (Replay, Stats,
      *  Compare, Relationships, Gallery, Plants, Animals, Weather)
@@ -787,8 +797,8 @@ public class MainActivity extends Activity {
         }
         stack.clear();
         stack.add(new Page(HOME));
+        pendingScroll = 0;
         renderCurrent();
-        mainScroll.scrollTo(0, 0);
     }
 
     private void hideKeyboard() {
@@ -806,7 +816,8 @@ public class MainActivity extends Activity {
     private void renderCurrent() {
         if (stack.isEmpty() || !ready) return;
         refreshDriveLinkState(false);
-        final int scrollY = mainScroll.getScrollY();
+        final int scrollY = pendingScroll >= 0 ? pendingScroll : mainScroll.getScrollY();
+        pendingScroll = -1;
         Page page = stack.get(stack.size() - 1);
         content.removeAllViews();
         applyContentPadding(page.kind);
