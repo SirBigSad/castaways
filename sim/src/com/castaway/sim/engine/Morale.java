@@ -97,6 +97,16 @@ public final class Morale {
         if (Faction.of(sim, p) != null) drift -= 0.02;
         if (p.mind.personality.faith > 60) drift -= 0.01;
         if (m.homesickness > 85 && drift > 0) drift += 0.01;
+        // v2.0: roots dull the ache but never erase it. Someone who had a
+        // life elsewhere keeps a floor that fades over the years; only the
+        // island-born have nothing to be homesick for.
+        double rest = 0;
+        if (p.motherId < 0) {
+            double years = sim.dayNumber() / 365.0;
+            rest = Math.max(8, 34 - years * 1.5) + ((p.id * 29) % 11 - 5)
+                    + (strongestBond(sim, p) >= 50 ? 0 : 8);
+        }
+        if (m.homesickness <= rest) drift = m.homesickness < rest - 1 ? 0.03 : 0;
         m.homesickness = Mind.clamp(m.homesickness + drift);
     }
 

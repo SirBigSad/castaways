@@ -144,25 +144,60 @@ public final class Realism {
         for (Person p : sim.people) {
             if (!p.alive || p.departed || p.ageYears < 4) continue;
             Mind m = p.mind;
-            double base = 48 + (sim.island.fireLit ? 6 : -6) + (fed ? 6 : -8) + (sim.island.hasShelter() ? 4 : -4);
+            double base = 36 + (sim.island.fireLit ? 6 : -6) + (fed ? 6 : -8) + (sim.island.hasShelter() ? 4 : -4);
             Person lost = mourned(sim, p);
-            double stressBase = 18;
             if (lost != null) {
                 long days = (sim.elapsedMinutes - lost.deathMinute) / 1440;
                 boolean kin = lost.id == p.partnerId || lost.motherId == p.id || lost.fatherId == p.id
                         || p.motherId == lost.id || p.fatherId == lost.id;
-                double weight = (kin ? 34 : 16) * Math.max(0.2, 1 - days / 21.0);
-                base -= weight; stressBase += weight * 0.7;
+                base -= (kin ? 34 : 16) * Math.max(0.2, 1 - days / 21.0);
             }
-            if (p.body.overallHealth() < 60 || Pain.needsRest(p)) { base -= 10; stressBase += 10; }
-            if (p.body.hunger < 30) { base -= 8; stressBase += 12; }
+            if (p.body.overallHealth() < 60 || Pain.needsRest(p)) base -= 10;
+            if (p.body.hunger < 30) base -= 8;
             if (PairFormation.livingPartner(sim, p) != null) base += 6;
             base += (m.personality == null ? 0 : (m.personality.faith - 50) * 0.08) + ((p.id * 37) % 13 - 6);
             base = Body.clamp(base, 8, 88);
             m.hope = Mind.clamp(m.hope + 0.35 * (base - m.hope));
             m.morale = Mind.clamp(m.morale + 0.35 * (base + 3 - m.morale));
-            m.stress = Mind.clamp(m.stress + 0.35 * (Body.clamp(stressBase, 5, 85) - m.stress));
+            m.stress = Mind.clamp(m.stress + 0.35 * (stressRest(sim, p) - m.stress));
+            // Will to live cannot sit at 100 while hope is middling: it
+            // eases down toward what hope supports (never pushed up here).
+            double willCap = 52 + m.hope * 0.5;
+            if (m.willToLive > willCap) m.willToLive = Mind.clamp(m.willToLive - 0.15 * (m.willToLive - willCap));
         }
+    }
+
+    /** The stress a person's present situation warrants (5-85). */
+    static double stressRest(Sim sim, Person p) {
+        double s = 16 + ((p.id * 41) % 13 - 6);
+        Person lost = mourned(sim, p);
+        if (lost != null) {
+            long days = (sim.elapsedMinutes - lost.deathMinute) / 1440;
+            boolean kin = lost.id == p.partnerId || lost.motherId == p.id || lost.fatherId == p.id
+                    || p.motherId == lost.id || p.fatherId == lost.id;
+            s += (kin ? 24 : 11) * Math.max(0.2, 1 - days / 21.0);
+        }
+        if (p.body.overallHealth() < 60 || Pain.needsRest(p)) s += 10;
+        if (p.body.hunger < 30) s += 12;
+        if (!sim.island.fireLit) s += 6;
+        if (sim.island.totalMeals(sim.elapsedMinutes) < sim.aliveCount()) s += 6;
+        if (sim.island.storm) s += 8;
+        if (p.pregnant) s += 5;
+        for (Person k : sim.people) { // a sick or small child is a constant worry
+            if (k.alive && (k.motherId == p.id || k.fatherId == p.id) && k.ageYears < 5) { s += 4; break; }
+        }
+        return Body.clamp(s, 5, 85);
+    }
+
+    /** The fear a person's present situation warrants. */
+    static double fearRest(Sim sim, Person p) {
+        double f = 6 + ((p.id * 53) % 9);
+        if (sim.island.storm) f += 15;
+        if (sim.isNight() && !sim.island.fireLit) f += 10;
+        if (mourned(sim, p) != null) f += 5;
+        if (p.body.overallHealth() < 50) f += 8;
+        if (p.ageYears < 12) f += 4;
+        return Body.clamp(f, 0, 70);
     }
 
     /** Liking fades toward the ordinary without fresh reasons: strong

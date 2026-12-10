@@ -1113,9 +1113,14 @@ public final class Sim {
         // v1.8.12 W7 (research R8): while Low Expectations holds after a
         // death, minor discomforts cost half the stress.
         if (b.hunger < 25 || b.thirst < 25) m.stress = Mind.clamp(m.stress + research7.brakedStress(this, 0.5));
-        else m.stress = Mind.clamp(m.stress - 0.3);
+        else if (m.stress > Realism.stressRest(this, p)) m.stress = Mind.clamp(m.stress - 0.3);
+        // v2.0: stress and fear ease toward what the person's situation
+        // warrants, not toward zero. Before, both sat at 0-1 for everyone,
+        // 250 days into being stranded.
+        double fearRest = Realism.fearRest(this, p);
         if (isNight() && !island.fireLit && !island.hasShelter()) m.fear = Mind.clamp(m.fear + 0.4 * (1 - Moon.fearEase(this)));
-        else m.fear = Mind.clamp(m.fear - 0.2);
+        else if (m.fear > fearRest) m.fear = Mind.clamp(m.fear - 0.2);
+        else if (m.fear < fearRest - 1) m.fear = Mind.clamp(m.fear + 0.2);
         // v1.5 L8/L9: hope and morale drift with the days, and
         // homesickness can recover when a person puts down roots.
         Morale.hourly(this, p);

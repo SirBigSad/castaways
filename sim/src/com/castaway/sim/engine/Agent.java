@@ -216,7 +216,18 @@ public final class Agent {
         if (night && nearby <= 1 && !sim.island.fireLit) b.safety = Body.clamp(b.safety - 0.02, 0, 100);
         else if (nearby >= 3 || sim.island.fireLit) b.safety = Body.clamp(b.safety + 0.01, 0, 100);
         // Social, hygiene, comfort: slow drift.
-        b.social = Body.clamp(b.social - (p.mind.extraversion > 60 ? 0.015 : 0.008), 0, 100);
+        // v2.0: company is felt by being among people, not only by a
+        // formal "socialize" action. Before, the need only ever refilled on
+        // that one action and sat at 0 for people who talked all day.
+        boolean asleepNow = p.activity == Types.Activity.SLEEP;
+        if (!asleepNow) {
+            boolean outgoing = p.mind.extraversion > 60;
+            // Settles toward what the company at hand offers: a crowd fills
+            // an outgoing person less completely than a quiet one.
+            double want = nearby >= 4 ? (outgoing ? 78 : 88) : nearby == 3 ? (outgoing ? 66 : 80)
+                    : nearby == 2 ? (outgoing ? 50 : 66) : (outgoing ? 8 : 22);
+            b.social = Body.clamp(b.social + (want - b.social) * (nearby <= 1 ? 0.0012 : 0.002), 0, 100);
+        }
         b.hygiene = Body.clamp(b.hygiene - 0.008, 0, 100);
         // v1.5 H17: rain rinses, but only a little (+0.005/min, not
         // +0.02) — at the old rate hygiene climbed forever in a rainy
@@ -224,8 +235,14 @@ public final class Agent {
         // grow in live play (measured: hygiene 70 -> 87 over 10 days,
         // zero swims in 60 days). A rinse offsets the decay; it is not a shower.
         if (raining) b.hygiene = Body.clamp(b.hygiene + 0.005, 0, 100); // rain rinse
-        b.comfort = Body.clamp(b.comfort - 0.01, 0, 100);
-        if (sim.island.fireLit && night) b.comfort = Body.clamp(b.comfort + 0.01, 0, 100);
+        // v2.0: comfort settles toward what the person's situation
+        // actually offers (shelter, fire, a full belly, no pain, dry
+        // weather). Before, it only ever fell and sat at 0 for everyone.
+        double ease = 30 + (sim.island.hasShelter() ? 18 : 0) + (sim.island.fireLit ? (night ? 14 : 6) : 0)
+                + (b.hunger > 50 ? 8 : b.hunger < 25 ? -10 : 0) + (b.sleep > 50 ? 5 : -5)
+                - (raining && !sim.island.hasShelter() ? 18 : 0) - Math.min(25, b.pain * 0.4)
+                + (b.hygiene > 50 ? 5 : 0);
+        b.comfort = Body.clamp(b.comfort + (Body.clamp(ease, 0, 90) - b.comfort) * 0.004, 0, 100);
 
         // Energy: drains while active, restores while resting/sleeping.
         if (sleeping) b.energy = Body.clamp(b.energy + 0.25, 0, 100);
