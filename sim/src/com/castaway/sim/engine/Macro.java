@@ -296,8 +296,9 @@ public final class Macro {
                 }
             } else if (uv >= UV_BURNS_FAST) {
                 // Already burned and still out in it: it deepens.
-                existing.severity = Math.min(100, existing.severity + 2);
-                p.body.damagePart(BodyPart.SKIN, 1);
+                // v2.0 realism (data check 2026-12-09): people who live outdoors tan; a burn does not sit
+                // at 99 for three hundred days. Deepens only while fresh.
+                if (now - existing.onsetMinute < 3 * 1440) existing.severity = Math.min(60, existing.severity + 2);
             }
             // Heat: strong sun makes people sweat.
             if (uv >= UV_BURNS_FAST) {

@@ -827,6 +827,14 @@ public final class Sim {
     /** Max sim-minutes advanced by one catch-up call (366 days). */
     public static final int MAX_CATCHUP_MINUTES = 366 * DAY_MINUTES;
 
+    /** v2.0 — island time runs faster than ours: one real day is
+     *  TIME_SCALE island days (Pedro's call: 10). The island clock
+     *  therefore no longer follows the phone's clock; it keeps its
+     *  own day and night, each island day lasting 2 h 24 min of ours. */
+    public static final int TIME_SCALE = 10;
+    /** Real milliseconds one island minute takes. */
+    public static final long WALL_MS_PER_SIM_MINUTE = 60_000L / TIME_SCALE;
+
     /** Wall-clock instant the current 1x segment is measured from. */
     public long speedAnchorWallMillis;
     /** Sim minutes elapsed at {@link #speedAnchorWallMillis}. Invariant:
@@ -839,7 +847,7 @@ public final class Sim {
      *  nothing new. Real time, always: one wall minute is one sim
      *  minute (v1.8.9 — the speed layer is gone). */
     public long simMinutesDue(long nowMillis) {
-        long wallMinutes = (nowMillis - speedAnchorWallMillis) / 60_000L;
+        long wallMinutes = (nowMillis - speedAnchorWallMillis) / WALL_MS_PER_SIM_MINUTE;
         if (wallMinutes < 0) wallMinutes = 0;
         return speedAnchorElapsedMinutes + wallMinutes;
     }
@@ -893,10 +901,8 @@ public final class Sim {
             if (adv > MAX_CATCHUP_MINUTES) adv = MAX_CATCHUP_MINUTES;
             advance((int) adv);
         }
-        java.util.Calendar cal = java.util.Calendar.getInstance();
-        cal.setTimeInMillis(nowMillis);
-        alignToMinute(cal.get(java.util.Calendar.HOUR_OF_DAY) * 60
-                + cal.get(java.util.Calendar.MINUTE));
+        // v2.0: no align to the device clock — at 10 island days per
+        // real day the island keeps its own time of day.
     }
 
     public boolean isNight() {
@@ -930,7 +936,7 @@ public final class Sim {
         // the settled minutes, so the sub-minute remainder stays owed
         // and nothing is lost or double-counted.
         if (minutes > 0) {
-            speedAnchorWallMillis += (long) minutes * 60_000L;
+            speedAnchorWallMillis += (long) minutes * WALL_MS_PER_SIM_MINUTE;
             speedAnchorElapsedMinutes = elapsedMinutes;
         }
     }
@@ -2928,7 +2934,7 @@ public final class Sim {
         long anchorWall = Json.lng(m, "speedAnchorWallMillis", -1L);
         long anchorElapsed = Json.lng(m, "speedAnchorElapsedMinutes", -1L);
         if (anchorWall < 0 || anchorElapsed < 0) {
-            anchorWall = sim.startEpochMillis + sim.elapsedMinutes * 60_000L;
+            anchorWall = System.currentTimeMillis(); // v2.0: no anchor saved, owe nothing
             anchorElapsed = sim.elapsedMinutes;
         }
         if (anchorElapsed > sim.elapsedMinutes) anchorElapsed = sim.elapsedMinutes;

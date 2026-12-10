@@ -126,6 +126,61 @@ final class Realism {
         return best;
     }
 
+    /** How many "sat with" lines the log already holds for the last day. */
+    static int comfortLinesToday(Sim sim) {
+        int n = 0;
+        for (EventLog.Entry e : sim.log.since(sim.elapsedMinutes - 1440)) {
+            if (EventLog.SOCIAL.equals(e.category) && e.text.contains(" sat with ")) n++;
+        }
+        return n;
+    }
+
+    /** Mood follows circumstance. Hope, morale and stress are pulled a
+     *  little each day toward where this person's life actually stands,
+     *  so a camp in mourning is not at hope 100. (Measured: hope and
+     *  morale sat at 100 for everyone two days after a death.) */
+    static void settleMoods(Sim sim) {
+        boolean fed = sim.island.totalMeals(sim.elapsedMinutes) >= sim.aliveCount();
+        for (Person p : sim.people) {
+            if (!p.alive || p.departed || p.ageYears < 4) continue;
+            Mind m = p.mind;
+            double base = 48 + (sim.island.fireLit ? 6 : -6) + (fed ? 6 : -8) + (sim.island.hasShelter() ? 4 : -4);
+            Person lost = mourned(sim, p);
+            double stressBase = 18;
+            if (lost != null) {
+                long days = (sim.elapsedMinutes - lost.deathMinute) / 1440;
+                boolean kin = lost.id == p.partnerId || lost.motherId == p.id || lost.fatherId == p.id
+                        || p.motherId == lost.id || p.fatherId == lost.id;
+                double weight = (kin ? 34 : 16) * Math.max(0.2, 1 - days / 21.0);
+                base -= weight; stressBase += weight * 0.7;
+            }
+            if (p.body.overallHealth() < 60 || Pain.needsRest(p)) { base -= 10; stressBase += 10; }
+            if (p.body.hunger < 30) { base -= 8; stressBase += 12; }
+            if (PairFormation.livingPartner(sim, p) != null) base += 6;
+            base += (m.personality == null ? 0 : (m.personality.faith - 50) * 0.08) + ((p.id * 37) % 13 - 6);
+            base = Body.clamp(base, 8, 88);
+            m.hope = Mind.clamp(m.hope + 0.35 * (base - m.hope));
+            m.morale = Mind.clamp(m.morale + 0.35 * (base + 3 - m.morale));
+            m.stress = Mind.clamp(m.stress + 0.35 * (Body.clamp(stressBase, 5, 85) - m.stress));
+        }
+    }
+
+    /** Liking fades toward the ordinary without fresh reasons: strong
+     *  ties need upkeep, except between partners and close kin. */
+    static void settleAffinities(Sim sim) {
+        for (Person p : sim.people) {
+            if (!p.alive || p.departed) continue;
+            for (Person q : sim.people) {
+                if (q.id == p.id || !q.alive) continue;
+                boolean bound = q.id == p.partnerId || q.motherId == p.id || q.fatherId == p.id
+                        || p.motherId == q.id || p.fatherId == q.id;
+                double a = p.affinityTo(q.id);
+                double rest = bound ? 60 : 22;
+                if (a > rest) p.affinity.put(q.id, a - Math.min(a - rest, 0.012 * (a - rest) + 0.05));
+            }
+        }
+    }
+
     /** Has anyone's visit to a grave already been written up today? */
     static boolean graveLineToday(Sim sim) {
         for (EventLog.Entry e : sim.log.since(sim.elapsedMinutes - 1440)) {
@@ -226,6 +281,8 @@ final class Realism {
             }
         }
         settleCouples(sim);
+        settleMoods(sim);
+        settleAffinities(sim);
         // Someone fit who brings nothing home gets noticed by those who do.
         Person idle = shirker(sim);
         if (idle != null) {

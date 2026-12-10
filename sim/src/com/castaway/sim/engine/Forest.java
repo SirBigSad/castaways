@@ -438,8 +438,13 @@ public final class Forest {
                 Person planter = sim.getPerson(t.planterId);
                 if (planter != null && !planter.alive) {
                     t.planterDeathNoted = true;
-                    sim.log(sim.elapsedMinutes, EventLog.DAILY, planter.id,
-                            t.displayName() + " still stands in the " + placeName(t.place)
+                    // v2.0: said once for the planter, not once per tree (ten lines in one morning).
+                    boolean said = false;
+                    for (EventLog.Entry e : sim.log.since(sim.elapsedMinutes - 1440)) {
+                        if (e.text.endsWith(", though " + planter.firstName + " is gone.")) { said = true; break; }
+                    }
+                    if (!said) sim.log(sim.elapsedMinutes, EventLog.DAILY, planter.id,
+                            "The trees " + planter.firstName + " planted still stand in the " + placeName(t.place)
                                     + ", though " + planter.firstName + " is gone.");
                 }
             }

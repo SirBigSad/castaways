@@ -631,7 +631,8 @@ public final class BeyondIsland {
         int count = 1 + (sim.beyondRng.chance(0.4) ? 1 : 0);
         for (int i = 0; i < count; i++) {
             String first = pickStrangerName(sim);
-            boolean female = sim.beyondRng.chance(0.5);
+            sim.beyondRng.chance(0.5); // keep the draw; the name decides (Ravi was "she")
+            boolean female = first.equals("Nia") || first.equals("Ilsa") || first.equals("Maren") || first.equals("Sana");
             int age = 20 + sim.beyondRng.nextInt(26);
             Person stranger = new Person(sim.nextPersonId++, first, "Farshore", age, female,
                     "castaway from the far island",

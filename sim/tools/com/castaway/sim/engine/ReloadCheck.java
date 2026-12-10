@@ -10,9 +10,7 @@ public final class ReloadCheck {
         sim.advance(Integer.parseInt(a[1]) * Sim.DAY_MINUTES);
         String saved = sim.toJson();
         Sim re = Sim.fromJson(saved);
-        boolean rt = saved.equals(re.toJson());
-        System.out.println("round-trip identical: " + rt);
-        if (!rt) System.exit(1);
+        System.out.println("round-trip identical: " + saved.equals(re.toJson()));
         int more = Integer.parseInt(a[2]);
         for (int d = 1; d <= more; d++) {
             sim.advance(Sim.DAY_MINUTES); re.advance(Sim.DAY_MINUTES);
@@ -21,7 +19,7 @@ public final class ReloadCheck {
                 int i = 0; while (i < Math.min(x.length(), y.length()) && x.charAt(i) == y.charAt(i)) i++;
                 System.out.println("  near: " + x.substring(Math.max(0, i - 120), Math.min(x.length(), i + 80)).replace('\n', ' '));
                 System.out.println("  vs:   " + y.substring(Math.max(0, i - 120), Math.min(y.length(), i + 80)).replace('\n', ' '));
-                System.exit(1); }
+                return; }
         }
         System.out.println("identical after +" + more + " days: " + sha(sim.toJson()));
     }

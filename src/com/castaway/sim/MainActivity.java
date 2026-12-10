@@ -696,7 +696,8 @@ public class MainActivity extends Activity {
         sb.append(since.size()).append(" new log entries since then. ");
         sb.append(sim.aliveCount()).append(" of ").append(sim.people.size()).append(" alive. ");
         sb.append(sim.island.fireLit ? "The fire is lit." : "No fire right now.");
-        long sinceMinute = (lastViewedMs - sim.startEpochMillis) / 60000L + 1;
+        long sinceMinute = Math.max(0, sim.elapsedMinutes
+                - Math.max(0, System.currentTimeMillis() - lastViewedMs) / Sim.WALL_MS_PER_SIM_MINUTE) + 1;
         String archived = sim.archivedSummarySince(sinceMinute);
         if (!archived.isEmpty()) sb.append("\n").append(archived);
         String body = sim.summarizeEntries(since);
@@ -1499,7 +1500,7 @@ public class MainActivity extends Activity {
         new AlertDialog.Builder(this)
                 .setTitle("About Castaway")
                 .setMessage("Castaway is a living wiki over a real-time island simulation. "
-                        + "One real minute is one minute on the island, even while the app "
+                        + "One day of yours is ten days on the island, even while the app "
                         + "is closed. "
                         + "Tap any name to open that page.")
                 .setPositiveButton("OK", null)

@@ -137,7 +137,7 @@ public final class SimStore {
             // The backwards-clock guard is on the anchor (wall time).
             if (now < s.speedAnchorWallMillis) {
                 Log.w(TAG, "advanceToNow: wall clock went backwards by "
-                        + ((s.speedAnchorWallMillis - now) / 60000L) + " min; ignoring");
+                        + ((s.speedAnchorWallMillis - now) / 60000L) + " real min; ignoring");
                 return;
             }
             long before = s.elapsedMinutes;
@@ -299,7 +299,10 @@ public final class SimStore {
     public static List<EventLog.Entry> eventsSince(long epochMs) {
         synchronized (LOCK) {
             Sim s = simLocked();
-            long minute = (epochMs - s.startEpochMillis) / 60000L;
+            // v2.0: island time runs Sim.TIME_SCALE times faster than
+            // ours, so count back from now rather than forward from the start.
+            long minute = Math.max(0, s.elapsedMinutes
+                    - Math.max(0, System.currentTimeMillis() - epochMs) / Sim.WALL_MS_PER_SIM_MINUTE);
             // EventLog.since() is inclusive ("from a minute onwards");
             // minute + 1 gives strictly-after semantics.
             return new ArrayList<>(s.log.since(minute + 1));

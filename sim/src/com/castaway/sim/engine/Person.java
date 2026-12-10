@@ -222,7 +222,13 @@ public final class Person {
     }
 
     public void changeAffinity(int otherId, double delta) {
-        affinity.put(otherId, Body.clamp(affinityTo(otherId) + delta, -100, 100));
+        // v2.0 realism (data check 2026-12-09): every kind act used to add its full amount, so after
+        // a few months everyone liked everyone at the maximum. Warmth is now
+        // harder to add the more there already is (and the same for dislike).
+        double cur = affinityTo(otherId);
+        if (delta > 0 && cur > 0) delta *= Math.max(0.03, 1 - cur / 95.0);
+        else if (delta < 0 && cur < 0) delta *= Math.max(0.03, 1 + cur / 95.0);
+        affinity.put(otherId, Body.clamp(cur + delta, -100, 100));
     }
 
     public void changeTrust(int otherId, double delta) {

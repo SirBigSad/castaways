@@ -38,7 +38,7 @@ public final class CodexIntro {
     /** About text, verbatim (MainActivity.showAboutDialog). */
     private static final String ABOUT_TEXT =
             "Castaway is a living wiki over a real-time island simulation. "
-            + "One real minute is one minute on the island, even while the app "
+            + "One day of yours is ten days on the island, even while the app "
             + "is closed. Tap any name to open that page.";
 
     /** Show the intro. Callers (the shell chunk) show it when the

@@ -947,15 +947,16 @@ public final class Agent {
             return;
         }
         if (sim.isNight()) {
-            if (b.sleep < 45) {
+            if (b.sleep < 45 && (sim.hourOfDay() >= 20 || sim.hourOfDay() < 6 || b.sleep < 20)) {
                 startActivity(sim, p, Types.Activity.SLEEP, 420, "sleeps.");
                 return;
             }
-            if (sim.island.fireLit && sim.island.fireFuel < 40 && sim.rng.chance(0.6)) {
+            if (sim.island.fireLit && sim.island.fireFuel < 40 && sim.rng.chance(0.6)
+                    && concurrentCount(sim, p, Types.Activity.TEND_FIRE, -1) < 1) { // v2.0: one person tends it, not six
                 startActivity(sim, p, Types.Activity.TEND_FIRE, 30, "tends the fire.");
                 return;
             }
-            if (b.sleep < 70) {
+            if (b.sleep < 70 && (sim.hourOfDay() >= 20 || sim.hourOfDay() < 6)) {
                 startActivity(sim, p, Types.Activity.SLEEP, 300, "sleeps.");
                 return;
             }
@@ -3051,6 +3052,7 @@ public final class Agent {
         // praise — the "praised" conflict key had no call site before this.
         sim.relationships.noteConflictEvent(sim, p, "praised");
         p.practice(Types.Skill.LEADERSHIP, skillGain(p, Types.Skill.LEADERSHIP, true) * 0.5, now);
+        if (Realism.comfortLinesToday(sim) < 3)
         sim.log(now, EventLog.SOCIAL, p.id, Phrasing.pickLog(sim,
                 p.firstName + " sat with " + other.firstName + " for a long time. " + other.firstName + " seemed a little steadier after.",
                 p.firstName + " sat with " + other.firstName + " until the shaking eased. " + other.firstName + " seemed steadier after.",

@@ -242,6 +242,7 @@ public final class LoveGriefPower {
                 if (a.id >= b.id) continue;
                 if (findCourtship(a.id, b.id) != null) continue;
                 if (a.affinityTo(b.id) < 40 || b.affinityTo(a.id) < 40) continue;
+                if (Math.abs(a.ageYears - b.ageYears) > 22) continue; // v2.0 realism (data check 2026-12-09): a 64-year-old and a 20-year-old were paired
                 // v1.7.4 round-4 sleep coherence: nobody starts
                 // noticing anyone in their sleep.
                 if (a.activity == Types.Activity.SLEEP || b.activity == Types.Activity.SLEEP) continue;

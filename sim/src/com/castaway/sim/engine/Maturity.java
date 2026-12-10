@@ -556,7 +556,7 @@ public final class Maturity {
         a.lastIntimacyMinute = now;
         b.lastIntimacyMinute = now;
         boolean firstTime = a.partnerId != b.id;
-        if (a.partnerId == -1 && b.partnerId == -1) {
+        if (a.partnerId == -1 && b.partnerId == -1 && Math.abs(a.ageYears - b.ageYears) <= 22) {
             a.partnerId = b.id;
             b.partnerId = a.id;
         }
@@ -628,7 +628,10 @@ public final class Maturity {
     public static void burial(Sim sim, Person dead) {
         if (dead == null) return;
         long now = sim.elapsedMinutes;
-        java.util.List<Person> alive = sim.alivePeople();
+        java.util.List<Person> alive = new java.util.ArrayList<>();
+        for (Person q : sim.alivePeople()) {
+            if (q.ageYears >= 14 && !q.departed && !Escape.isAway(sim, q.id)) alive.add(q); // v2.0 realism (data check 2026-12-09): a baby was named as a gravedigger
+        }
         if (alive.isEmpty()) return; // nobody left to bury them
         String diggers = "The others";
         if (alive.size() >= 2) {
