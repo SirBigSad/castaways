@@ -17,7 +17,7 @@ sleep 150
 shot() { adb exec-out screencap -p > "shots/$1.png"; }
 tap() { adb shell input tap "$1" "$2"; sleep 3; }
 up() { adb shell input swipe 540 1700 540 600 400; sleep 2; }
-shot 01-intro; tap 540 1500; tap 540 1600
+shot 01-intro; adb shell input keyevent 4; sleep 2
 shot 01-today; up; shot 02-today-b; up; shot 03-today-c
 tap 422 2190; shot 04-people; up; shot 05-people-b
 adb shell input swipe 540 700 540 1900 300; sleep 2
