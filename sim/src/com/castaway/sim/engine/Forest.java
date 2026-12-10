@@ -171,6 +171,9 @@ public final class Forest {
     public final List<Tree> trees = new ArrayList<>();
     /** Fallen wood lying on the forest floor (meals of firewood). */
     public double fallenWood = 20;
+    /** v2.0 geography: deadwood in the deep jungle, and where the last load came from. */
+    public double fallenWoodDeep = 120;
+    public Types.Place lastWoodPlace = Types.Place.JUNGLE;
     /** Sim minute of the last "forest thinning" log line. */
     public long lastThinLogMinute = -100000;
     /** Sim minute of the last "no wood" log line. */
@@ -237,12 +240,44 @@ public final class Forest {
     /** Pick fruit off a real tree. Returns meals found (0 if nothing
      *  is ripe). Harvesting takes a little out of the soil under the
      *  tree. Called from {@code Agent.resolveForage}. */
+    /** Where the last harvest() picked its fruit (v2.0 geography). */
+    public Types.Place lastHarvestPlace = Types.Place.JUNGLE;
+
+    /**
+     * v2.0 geography: where a forager would go today. People know their
+     * island: they go where the most fruit hangs, less what the walk
+     * costs -- so the trees near camp are picked first, and the deep
+     * jungle and the far groves are worth the trip once those are bare.
+     */
+    public Types.Place bestGround(Sim sim, Person p) {
+        double[] fruit = new double[Types.Place.values().length];
+        for (Tree t : trees) {
+            if (t.alive && t.bearsFruit() && t.fruit >= 1 && sim.island.isDiscovered(t.place)) {
+                fruit[t.place.ordinal()] += t.fruit;
+            }
+        }
+        Types.Place best = null;
+        double bestScore = 0;
+        for (Types.Place pl : Types.Place.values()) {
+            if (fruit[pl.ordinal()] <= 0) continue;
+            double walk = Geography.walkMinutes(Types.Place.BEACH, pl);
+            // A meal of fruit is worth roughly twenty minutes of walking; nobody
+            // sets off on a long trip late in the day.
+            double score = Math.min(12, fruit[pl.ordinal()]) - walk / 20.0;
+            if (sim.hourOfDay() >= 15 && walk > 60) score -= 6;
+            if (best == null || score > bestScore) { best = pl; bestScore = score; }
+        }
+        return best;
+    }
+
     public int harvest(Sim sim, Person p) {
+        Types.Place ground = bestGround(sim, p);
         List<Tree> bearing = new ArrayList<>();
         for (Tree t : trees) {
-            if (t.alive && t.bearsFruit() && t.fruit >= 1) bearing.add(t);
+            if (t.alive && t.bearsFruit() && t.fruit >= 1 && (ground == null || t.place == ground)) bearing.add(t);
         }
         if (bearing.isEmpty()) return 0;
+        lastHarvestPlace = bearing.get(0).place;
         Tree t = bearing.get(sim.rng.nextInt(bearing.size()));
         int found = (int) Math.min(t.fruit, sim.rng.nextInt(1, 4)); // v1.5 integration: was 1-2 — a successful forage in a fruiting forest brings home a little more; the tree's fruit still caps it
         t.fruit -= found;
@@ -257,10 +292,20 @@ public final class Forest {
      *  magic +6/day. */
     public double gatherFirewood(Sim sim, Person p) {
         long now = sim.elapsedMinutes;
+        lastWoodPlace = Types.Place.JUNGLE;
         if (fallenWood >= 3) {
             double take = Math.min(6, fallenWood);
             fallenWood -= take;
             sim.island.addResource(Types.Resource.FIREWOOD, take);
+            return take;
+        }
+        // v2.0 geography: the woods near camp are picked clean -- the deep
+        // jungle has plenty, for anyone who makes the walk.
+        if (fallenWoodDeep >= 3 && sim.island.isDiscovered(Types.Place.DEEP_JUNGLE)) {
+            double take = Math.min(8, fallenWoodDeep);
+            fallenWoodDeep -= take;
+            sim.island.addResource(Types.Resource.FIREWOOD, take);
+            lastWoodPlace = Types.Place.DEEP_JUNGLE;
             return take;
         }
         // Nothing fallen: cut a mature tree, never a sapling and never
@@ -460,6 +505,7 @@ public final class Forest {
         // quarter of what the fire needed, spent ~15 person-hours a day
         // looking, and still lost the fire almost every night.
         fallenWood = Math.min(240, fallenWood + 18);
+        fallenWoodDeep = Math.min(300, fallenWoodDeep + 14);
         mirrorFruit(sim);
     }
 
@@ -492,6 +538,7 @@ public final class Forest {
         for (Tree t : trees) ts.add(t.toJson());
         m.put("trees", ts);
         m.put("fallenWood", fallenWood);
+        m.put("fallenWoodDeep", fallenWoodDeep);
         m.put("lastThinLogMinute", lastThinLogMinute);
         m.put("lastNoWoodLogMinute", lastNoWoodLogMinute);
         return m;
@@ -504,6 +551,7 @@ public final class Forest {
         }
         if (trees.isEmpty()) seedForest(); // older save: seed from scratch
         fallenWood = Json.num(m, "fallenWood", 20);
+        fallenWoodDeep = Json.num(m, "fallenWoodDeep", 120);
         lastThinLogMinute = Json.lng(m, "lastThinLogMinute", -100000);
         lastNoWoodLogMinute = Json.lng(m, "lastNoWoodLogMinute", -100000);
     }

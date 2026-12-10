@@ -2121,6 +2121,19 @@ public final class Agent {
         }
     }
 
+    /** Rewrites "the jungle" in a foraging line when the fruit came from somewhere else. */
+    private static String groundWords(Types.Place ground, String line) {
+        if (ground == Types.Place.JUNGLE) return line;
+        String name;
+        switch (ground) {
+            case DEEP_JUNGLE: name = "the deep jungle"; break;
+            case VALLEY: name = "the valley"; break;
+            case OLD_SETTLEMENT: name = "the old settlement"; break;
+            default: name = "the " + ground.name().toLowerCase().replace('_', ' ');
+        }
+        return line.replace("the jungle", name);
+    }
+
     private static void resolveForage(Sim sim, Person p) {
         long now = sim.elapsedMinutes;
         p.location = Types.Place.JUNGLE;
@@ -2144,14 +2157,17 @@ public final class Agent {
             // in the jungle.
             int found = sim.forest.harvest(sim, p);
             if (found > 0) {
-                FoodLocation.stashHaul(sim, p, Types.FoodKind.FRUIT, found, now + 3 * 1440, Types.Place.JUNGLE);
+                // v2.0 geography: the forager is wherever the fruit was.
+                Types.Place ground = sim.forest.lastHarvestPlace;
+                p.location = ground;
+                FoodLocation.stashHaul(sim, p, Types.FoodKind.FRUIT, found, now + 3 * 1440, ground);
                 if (sim.rng.chance(0.3)) {
-                    sim.log(now, EventLog.FOOD, p.id, Phrasing.pick(sim,
+                    sim.log(now, EventLog.FOOD, p.id, groundWords(ground, Phrasing.pick(sim,
                             p.firstName + " found fruit in the jungle and brought back " + found + " meal" + (found > 1 ? "s" : "") + " worth.",
                             p.firstName + " came back from the jungle with " + found + " meal" + (found > 1 ? "s" : "") + " of fruit.",
                             p.firstName + " found a fruiting tree and carried back " + found + " meal" + (found > 1 ? "s" : "") + " worth.",
                             p.firstName + " foraged in the jungle and returned with " + found + " meal" + (found > 1 ? "s" : "") + " of fruit.",
-                            p.firstName + " picked fruit until the basket was heavy — " + found + " meal" + (found > 1 ? "s" : "") + " worth."));
+                            p.firstName + " picked fruit until the basket was heavy — " + found + " meal" + (found > 1 ? "s" : "") + " worth.")));
                 }
                 // v1.5 M3: sometimes a forager plants a seed from a
                 // fruit they ate, there in the jungle.
@@ -2357,14 +2373,25 @@ public final class Agent {
         // to carry it in. A failed trip still brings back a mouthful.
         // v1.5 I4/M5: the stream has a real flow now — a low stream yields
         // less, and the water carries the stream's quality with it.
+        // v2.0 geography: when the stream runs low, people who know of the
+        // spring or the falls walk there instead -- further, but it never fails.
+        String waterFrom = "stream";
+        double sourceChance = sim.water.collectChance(sim);
+        if (sourceChance < 1.0 && !sim.isNight()) {
+            if (sim.island.isDiscovered(Types.Place.SPRING)) {
+                p.location = Types.Place.SPRING; sourceChance = 0.95; waterFrom = "spring";
+            } else if (sim.island.isDiscovered(Types.Place.FALLS)) {
+                p.location = Types.Place.FALLS; sourceChance = 0.95; waterFrom = "falls";
+            }
+        }
         double chance = successChance(sim, p, Types.Skill.WATER_FINDING, 0.65, 0)
-                * sim.water.collectChance(sim);
+                * sourceChance;
         boolean ok = sim.rng.chance(chance);
         p.practice(Types.Skill.WATER_FINDING, skillGain(p, Types.Skill.WATER_FINDING, ok), sim.elapsedMinutes);
         ToolWear.wearTool(sim, p, Types.ToolType.BASKET, 0.5); // v1.5 H18: hauling water wears the basket
         FoodItem water = new FoodItem(Types.FoodKind.SALVAGE_WATER, 0, Long.MAX_VALUE);
-        water.litres = ok ? sim.water.collectYield(sim) : 0.5;
-        water.source = "stream";
+        water.litres = ok ? ("stream".equals(waterFrom) ? sim.water.collectYield(sim) : 2.0) : 0.5;
+        water.source = waterFrom;
         sim.island.foodStores.add(water);
         // v1.4 integration: a failed water trip is strenuous work failing.
         if (!ok && sim.rng.chance(0.25)) {
@@ -2379,6 +2406,7 @@ public final class Agent {
         // v1.5 M3/L2: firewood comes from the forest — fallen wood
         // first, then a cut tree. Cut too much and there is nothing left.
         double got = sim.forest.gatherFirewood(sim, p);
+        if (got > 0) p.location = sim.forest.lastWoodPlace; // v2.0 geography
         if (got > 0 && sim.island.fireLit) {
             sim.island.fireFuel = Body.clamp(sim.island.fireFuel + got * 1.5, 0, 100);
         }
