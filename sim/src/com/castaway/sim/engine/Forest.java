@@ -455,7 +455,11 @@ public final class Forest {
         // dead wood fast enough to feed a camp's fire without
         // cutting live trees. (At 1.5/day the fire starved and the
         // camp cut its fruiting trees for fuel.)
-        fallenWood = Math.min(80, fallenWood + 4);
+        // v2.0: a forested island drops far more deadwood than one
+        // campfire burns. At the old 4 a day the camp could gather about a
+        // quarter of what the fire needed, spent ~15 person-hours a day
+        // looking, and still lost the fire almost every night.
+        fallenWood = Math.min(240, fallenWood + 18);
         mirrorFruit(sim);
     }
 

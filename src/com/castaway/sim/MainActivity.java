@@ -120,6 +120,8 @@ import java.util.Set;
 public class MainActivity extends Activity {
     private static final String TAG = "MainActivity";
     private static final long REFRESH_MS = 10_000;
+    /** True while a live clock step is running off the UI thread. */
+    private volatile boolean steppingClock;
     private static final int NOTIF_REQUEST = 1001;
     private static final int DRIVE_FOLDER_REQUEST = 1002;
 
@@ -198,14 +200,25 @@ public class MainActivity extends Activity {
         
     private final Runnable refreshRunnable = new Runnable() {
         @Override public void run() {
-            if (!paused && ready) {
-                // Never re-render under the user's fingers while they search:
-                // the Search tab rebuilds its results on every keystroke
-                // already, and a 10 s re-render would rebuild the input
-                // and drop focus (and the keyboard) mid-query.
-                if (!isSearchTabTop()) {
-                    renderCurrent();
-                }
+            if (!paused && ready && !steppingClock) {
+                // v2.0: while the app is open the island moves with every
+                // refresh (about a minute and a half of island time each),
+                // instead of jumping ten minutes when the service ticks.
+                steppingClock = true;
+                new Thread(new Runnable() {
+                    @Override public void run() {
+                        try { SimStore.advanceToNow(); }
+                        catch (Exception e) { Log.e(TAG, "live step failed", e); }
+                        runOnUiThread(new Runnable() {
+                            @Override public void run() {
+                                steppingClock = false;
+                                // Never re-render under the user's fingers while they
+                                // search: it would rebuild the input and drop the keyboard.
+                                if (!paused && ready && !isSearchTabTop()) renderCurrent();
+                            }
+                        });
+                    }
+                }, "castaway-live-step").start();
             }
             handler.postDelayed(this, REFRESH_MS);
         }
@@ -526,10 +539,11 @@ public class MainActivity extends Activity {
      *  A person's page lets the portrait run up under the status bar. */
     private void applyContentPadding(int kind) {
         if (content == null) return;
-        boolean fresh = kind == HOME || kind == PERSON || kind == LOG
+        boolean fresh = kind == HOME || kind == PERSON || kind == LOG || kind == PLACE
+                || kind == CodexNav.PAGE_PERSON_DATA
                 || kind == CodexNav.PAGE_ROSTER || kind == CodexNav.PAGE_ISLAND;
         int side = fresh ? 0 : CodexTheme.dp(this, CodexTheme.SPACE_16);
-        int top = insetTop + (kind == PERSON ? 0 : CodexTheme.dp(this, CodexTheme.SPACE_4));
+        int top = insetTop + (kind == PERSON || kind == PLACE ? 0 : CodexTheme.dp(this, CodexTheme.SPACE_4));
         content.setPadding(side, top, side, CodexTheme.dp(this, fresh ? 0 : CodexTheme.SPACE_24));
     }
 
@@ -828,9 +842,14 @@ public class MainActivity extends Activity {
                     case HOME: Screens.today(codexNav, sim, content, awaySummary); break;
                     case PERSON: Screens.person(codexNav, sim, content, page.id); break;
                     case CodexNav.PAGE_ISLAND: Screens.island(codexNav, sim, content); break;
-                    case CodexNav.PAGE_PERSON_DATA: CodexSurvivor.render(codexNav, sim, content, page.id); break;
+                    case CodexNav.PAGE_PERSON_DATA: Screens.personData(codexNav, sim, content, page.id); break;
+                    case CodexNav.PAGE_PERSON_RAW: CodexSurvivor.render(codexNav, sim, content, page.id); break;
                     case CodexNav.PAGE_FULL_LOG: CodexLog.render(codexNav, sim, content); break;
-                    case PLACE: CodexPagesA.renderPlace(codexNav, sim, content, page.place); break;
+                    case PLACE: Screens.place(codexNav, sim, content, page.place); break;
+                    case CodexNav.PAGE_PLACE_RAW:
+                        CodexPagesA.renderPlace(codexNav, sim, content,
+                                Types.Place.values()[Math.max(0, Math.min(Types.Place.values().length - 1, page.id))]);
+                        break;
                     case FACTION: CodexPagesA.renderFaction(codexNav, sim, content, page.id); break;
                     case TOOL: CodexPagesA.renderTool(codexNav, sim, content, page.id); break;
                     case FOOD: CodexPagesA.renderFood(codexNav, sim, content); break;
@@ -886,7 +905,8 @@ public class MainActivity extends Activity {
             err.setTextColor(CodexTheme.TEXT_PRIMARY);
             content.addView(err);
         }
-        rebuildTabBar(page.kind == PERSON ? CodexNav.PAGE_ROSTER : page.kind);
+        rebuildTabBar(page.kind == PERSON || page.kind == CodexNav.PAGE_PERSON_DATA ? CodexNav.PAGE_ROSTER
+                : page.kind == PLACE ? CodexNav.PAGE_ISLAND : page.kind);
         mainScroll.post(new Runnable() {
             @Override public void run() {
                 mainScroll.scrollTo(0, scrollY);

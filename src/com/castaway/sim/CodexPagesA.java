@@ -1475,7 +1475,7 @@ public final class CodexPagesA {
     // ------------------------------------------- place data (spec, verbatim)
 
     /** Static per-place prose from the spec method. */
-    private static String placeDescription(Types.Place place) {
+    static String placeDescription(Types.Place place) {
         switch (place) {
             case BEACH:
                 return "The long curve of sand where they woke up. Salvage from the wreck "

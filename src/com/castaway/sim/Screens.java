@@ -39,6 +39,8 @@ final class Screens {
     private static int peopleFilter = 0;
     /** History tab: false = key moments, true = everything. */
     private static boolean historyAll = false;
+    /** How far back History reaches; grows with "Show earlier days". */
+    private static int historyPages = 1;
 
     private static View.OnClickListener go(final CodexNav nav, final int kind, final int id) {
         return new View.OnClickListener() {
@@ -610,7 +612,7 @@ final class Screens {
         LinearLayout buttons = Ui.row(c);
         buttons.addView(Ui.button(c, "Full history", go(nav, CodexNav.PAGE_LOG, p.id + 1)), Ui.weight());
         buttons.addView(Ui.space(c, 12, 1));
-        buttons.addView(Ui.button(c, "All data", go(nav, CodexNav.PAGE_PERSON_DATA, p.id)), Ui.weight());
+        buttons.addView(Ui.button(c, "More detail", go(nav, CodexNav.PAGE_PERSON_DATA, p.id)), Ui.weight());
         Ui.add(page, buttons, 20, true);
         page.addView(Ui.space(c, 1, 16));
     }
@@ -877,16 +879,17 @@ final class Screens {
             t.setMinHeight(Ui.dp(c, 40));
             if (on) t.setBackground(Ui.round(Ui.LINE, 12, c));
             t.setOnClickListener(new View.OnClickListener() {
-                @Override public void onClick(View v) { historyAll = all; nav.refresh(); }
+                @Override public void onClick(View v) { historyAll = all; historyPages = 1; nav.refresh(); }
             });
             seg.addView(t, Ui.weight());
         }
         Ui.add(page, seg, 14, true);
 
         long now = sim.elapsedMinutes;
-        int minWeight = historyAll ? 25 : 55;
-        long span = (historyAll ? 4L : personId >= 0 ? 90L : 30L) * Sim.DAY_MINUTES;
-        List<EventLog.Entry> list = Facts.highlights(sim, now - span, historyAll ? 120 : 60, minWeight, personId);
+        int minWeight = historyAll ? 1 : 55;
+        long span = (historyAll ? 2L : personId >= 0 ? 90L : 30L) * historyPages * Sim.DAY_MINUTES;
+        int cap = (historyAll ? 150 : 60) * historyPages;
+        List<EventLog.Entry> list = Facts.highlights(sim, now - span, cap, minWeight, personId);
         if (list.isEmpty()) {
             Ui.add(page, Ui.text(c, "Nothing to tell yet.", 15, Ui.SUB, Ui.W_REGULAR), 24, true);
         }
@@ -907,7 +910,213 @@ final class Screens {
             boolean last = i == list.size() - 1 || list.get(i + 1).minute / Sim.DAY_MINUTES != d;
             card.addView(Facts.feedRow(c, sim, e, last));
         }
-        Ui.add(page, Ui.button(c, "Open the full written log", go(nav, CodexNav.PAGE_FULL_LOG, 0)), 22, true);
+        if (now - span > 0 && historyPages < 12) {
+            Ui.add(page, Ui.button(c, "Show earlier days", new View.OnClickListener() {
+                @Override public void onClick(View v) { historyPages++; nav.refresh(); }
+            }), 22, true);
+        }
+        page.addView(Ui.space(c, 1, 16));
+    }
+
+    // ========================================================== More detail
+
+    /** Body, mind, skills and ties for one person, in the new look. */
+    static void personData(final CodexNav nav, Sim sim, LinearLayout page, int id) {
+        Context c = nav.context();
+        final Person p = Facts.byId(sim, id);
+        if (p == null) return;
+        View.OnClickListener back = new View.OnClickListener() {
+            @Override public void onClick(View v) { nav.goBack(); }
+        };
+        Ui.add(page, Ui.backTitle(c, p.firstName + " in detail", back), 16, true);
+
+        if (Facts.present(p)) {
+            if (!p.body.conditions.isEmpty()) {
+                Ui.add(page, Ui.text(c, "Injuries and illness", 20, Ui.TEXT, Ui.W_BOLD), 22, true);
+                LinearLayout card = Ui.card(c, 20, 16);
+                boolean first = true;
+                for (BodyCondition bc : p.body.conditions) {
+                    LinearLayout r = Ui.row(c);
+                    LinearLayout.LayoutParams rp = Ui.fill();
+                    if (!first) rp.topMargin = Ui.dp(c, 10);
+                    first = false;
+                    int col = bc.severity >= 60 ? Ui.RED : bc.severity >= 25 ? Ui.AMBER : Ui.SUB;
+                    r.addView(Ui.lines(Ui.text(c, Facts.conditionName(bc), 15, Ui.TEXT, Ui.W_SEMI), 1), Ui.weight());
+                    r.addView(Ui.text(c, (bc.severity >= 60 ? "serious" : bc.severity >= 25 ? "moderate" : "minor")
+                            + (bc.treated ? " · treated" : ""), 13, col, Ui.W_SEMI));
+                    card.addView(r, rp);
+                }
+                Ui.add(page, card, 12, true);
+            }
+
+            Ui.add(page, Ui.text(c, "Needs", 20, Ui.TEXT, Ui.W_BOLD), 22, true);
+            LinearLayout needs = Ui.card(c, 20, 0);
+            needs.setPadding(Ui.dp(c, 16), Ui.dp(c, 9), Ui.dp(c, 16), Ui.dp(c, 9));
+            String[] nn = {"Fed", "Water", "Sleep", "Warmth", "Shelter", "Safety", "Company", "Clean", "Comfort"};
+            double[] nv = {p.body.hunger, p.body.thirst, p.body.sleep, p.body.warmth, p.body.shelter,
+                    p.body.safety, p.body.social, p.body.hygiene, p.body.comfort};
+            for (int i = 0; i < nn.length; i++) needs.addView(Ui.bar(c, nn[i], nv[i], Ui.level(nv[i])));
+            Ui.add(page, needs, 12, true);
+
+            if (p.ageYears >= 4) {
+                Ui.add(page, Ui.text(c, "Mind", 20, Ui.TEXT, Ui.W_BOLD), 22, true);
+                LinearLayout mind = Ui.card(c, 20, 0);
+                mind.setPadding(Ui.dp(c, 16), Ui.dp(c, 12), Ui.dp(c, 16), Ui.dp(c, 9));
+                String will = p.mind.hasGivenUp() ? "Has given up. Barely trying any more."
+                        : p.mind.isWithdrawing() ? "Withdrawing: eating less, keeping away from the others."
+                        : p.mind.willToLive < 50 ? "Hope is wearing thin." : "Still holding on.";
+                mind.addView(Ui.text(c, will, 15, p.mind.willToLive < 30 ? Ui.RED : p.mind.willToLive < 50
+                        ? Ui.AMBER : Ui.SUB, Ui.W_REGULAR));
+                mind.addView(Ui.space(c, 1, 6));
+                mind.addView(Ui.bar(c, "Will to live", p.mind.willToLive, Ui.level(p.mind.willToLive)));
+                mind.addView(Ui.bar(c, "Mood", p.mind.mood, Ui.level(p.mind.mood)));
+                mind.addView(Ui.bar(c, "Hope", p.mind.hope, Ui.level(p.mind.hope)));
+                mind.addView(Ui.bar(c, "Morale", p.mind.morale, Ui.level(p.mind.morale)));
+                mind.addView(Ui.bar(c, "Stress", p.mind.stress, Ui.level(100 - p.mind.stress)));
+                mind.addView(Ui.bar(c, "Fear", p.mind.fear, Ui.level(100 - p.mind.fear)));
+                mind.addView(Ui.bar(c, "Homesick", p.mind.homesickness, Ui.level(100 - p.mind.homesickness)));
+                mind.addView(Ui.bar(c, "Grief", p.mind.grief, Ui.level(100 - p.mind.grief)));
+                Ui.add(page, mind, 12, true);
+            }
+        }
+
+        // Skills actually practised
+        List<Types.Skill> skills = new ArrayList<>();
+        for (Types.Skill sk : Types.Skill.values()) if (p.skillAttempts[sk.ordinal()] > 0 || p.skill(sk) > 0) skills.add(sk);
+        Collections.sort(skills, new Comparator<Types.Skill>() {
+            @Override public int compare(Types.Skill a, Types.Skill b) { return Double.compare(p.skill(b), p.skill(a)); }
+        });
+        if (!skills.isEmpty()) {
+            Ui.add(page, Ui.text(c, "Skills", 20, Ui.TEXT, Ui.W_BOLD), 22, true);
+            LinearLayout card = Ui.card(c, 20, 0);
+            card.setPadding(Ui.dp(c, 16), Ui.dp(c, 9), Ui.dp(c, 16), Ui.dp(c, 9));
+            for (Types.Skill sk : skills) card.addView(Ui.bar(c, WikiUi.pretty(sk.name()), p.skill(sk), Ui.CORAL));
+            Ui.add(page, card, 12, true);
+        }
+
+        // Everyone they know
+        List<Person> others = new ArrayList<>();
+        for (Person o : sim.people) if (o.id != p.id && o.ageYears >= 1 && !o.departed) others.add(o);
+        Collections.sort(others, new Comparator<Person>() {
+            @Override public int compare(Person a, Person b) { return Double.compare(p.affinityTo(b.id), p.affinityTo(a.id)); }
+        });
+        if (!others.isEmpty()) {
+            Ui.add(page, Ui.text(c, "How " + (p.female ? "she" : "he") + " feels about people", 20, Ui.TEXT, Ui.W_BOLD), 22, true);
+            LinearLayout card = Ui.card(c, 20, 0);
+            card.setPadding(Ui.dp(c, 16), Ui.dp(c, 6), Ui.dp(c, 16), Ui.dp(c, 6));
+            for (final Person o : others) {
+                double aff = p.affinityTo(o.id);
+                LinearLayout r = Ui.row(c);
+                r.setPadding(0, Ui.dp(c, 8), 0, Ui.dp(c, 8));
+                r.addView(Ui.face(c, nav.portraitFor(o.fullName()), o.firstName, 36, 0, !o.alive));
+                LinearLayout mid = Ui.col(c);
+                mid.addView(Ui.lines(Ui.text(c, o.firstName + (o.alive ? "" : " (died)"), 15, Ui.TEXT, Ui.W_SEMI), 1));
+                mid.addView(Ui.lines(Ui.text(c, WikiUi.affinityWord(aff), 13, Ui.SUB, Ui.W_REGULAR), 1));
+                LinearLayout.LayoutParams mp = Ui.weight();
+                mp.leftMargin = Ui.dp(c, 12);
+                r.addView(mid, mp);
+                int col = aff >= 30 ? Ui.GREEN : aff <= -15 ? Ui.AMBER : Ui.SUB;
+                r.addView(Ui.text(c, WikiUi.signed(aff), 14, col, Ui.W_SEMI));
+                r.setOnClickListener(go(nav, CodexNav.PAGE_PERSON, o.id));
+                card.addView(r);
+            }
+            Ui.add(page, card, 12, true);
+        }
+
+        if (!p.mind.memories.isEmpty()) {
+            Ui.add(page, Ui.text(c, "What stayed with " + (p.female ? "her" : "him"), 20, Ui.TEXT, Ui.W_BOLD), 22, true);
+            LinearLayout card = Ui.card(c, 20, 16);
+            int shown = 0;
+            for (int i = p.mind.memories.size() - 1; i >= 0 && shown < 10; i--, shown++) {
+                LinearLayout.LayoutParams mp = Ui.fill();
+                if (shown > 0) mp.topMargin = Ui.dp(c, 10);
+                card.addView(Ui.text(c, p.mind.memories.get(i), 15, Ui.SUB, Ui.W_REGULAR), mp);
+            }
+            Ui.add(page, card, 12, true);
+        }
+
+        Ui.add(page, Ui.button(c, "Every recorded number", go(nav, CodexNav.PAGE_PERSON_RAW, p.id)), 22, true);
+        page.addView(Ui.space(c, 1, 16));
+    }
+
+    // ================================================================ Place
+
+    static void place(final CodexNav nav, Sim sim, LinearLayout page, final Types.Place pl) {
+        Context c = nav.context();
+        View.OnClickListener back = new View.OnClickListener() {
+            @Override public void onClick(View v) { nav.goBack(); }
+        };
+        if (pl == null || !sim.island.isDiscovered(pl)) {
+            Ui.add(page, Ui.backTitle(c, "Not found yet", back), 16, true);
+            Ui.add(page, Ui.text(c, "Nobody has found this place yet. It will appear once they do.", 15, Ui.SUB,
+                    Ui.W_REGULAR), 16, true);
+            return;
+        }
+        String name = pl == Types.Place.BEACH ? "The beach" : Facts.place(pl);
+        FrameLayout hero = new FrameLayout(c);
+        Bitmap bmp = nav.placeImage(pl);
+        View pic = bmp != null ? Ui.picture(c, bmp, 0, false) : Ui.initial(c, Facts.place(pl), 72, 0);
+        hero.addView(pic, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(c, bmp != null ? 240 : 160)));
+        FrameLayout.LayoutParams bp = new FrameLayout.LayoutParams(Ui.dp(c, 44), Ui.dp(c, 44));
+        bp.leftMargin = Ui.dp(c, 16);
+        bp.topMargin = Ui.dp(c, 16);
+        hero.addView(Ui.iconButton(c, '<', Ui.BG, back), bp);
+        page.addView(hero, Ui.fill());
+
+        TextView title = Ui.text(c, name, 30, Ui.TEXT, Ui.W_BOLD);
+        title.setLetterSpacing(-0.02f);
+        Ui.add(page, title, 20, true);
+        long found = sim.island.discoveredMinute[pl.ordinal()];
+        Ui.add(page, Ui.text(c, found > 0 ? "Found on day " + (found / Sim.DAY_MINUTES + 1) : "Known since day 1",
+                15, Ui.SUB, Ui.W_REGULAR), 8, true);
+
+        String about = CodexPagesA.placeDescription(pl);
+        if (about != null && !about.isEmpty()) {
+            Ui.add(page, Ui.text(c, about, 15, Ui.SUB, Ui.W_REGULAR), 14, true);
+        }
+
+        // Two numbers
+        int danger = com.castaway.sim.engine.Island.placeDanger(sim, pl);
+        Types.Resource[] res = sim.island.placeResourcesAt(pl);
+        LinearLayout two = Ui.row(c);
+        two.setGravity(Gravity.TOP);
+        two.addView(numberTile(c, danger >= 60 ? "High" : danger >= 30 ? "Some" : "Low", "danger here"), Ui.weight());
+        two.addView(Ui.space(c, 12, 1));
+        two.addView(numberTile(c, String.valueOf(res == null ? 0 : res.length), "kinds of thing to gather"), Ui.weight());
+        Ui.add(page, two, 20, true);
+
+        if (res != null && res.length > 0) {
+            List<View> chips = new ArrayList<>();
+            for (Types.Resource r : res) chips.add(bigChip(c, WikiUi.pretty(r.name()), Ui.TEXT, Ui.RAISED));
+            Ui.add(page, flow(c, chips), 12, true);
+        }
+
+        // Who is here
+        List<Person> here = new ArrayList<>();
+        for (Person p : sim.people) if (Facts.present(p) && p.location == pl) here.add(p);
+        Ui.add(page, Ui.text(c, here.isEmpty() ? "Nobody is here right now" : "Here now", 20, Ui.TEXT, Ui.W_BOLD), 22, true);
+        if (!here.isEmpty()) {
+            LinearLayout card = Ui.card(c, 20, 0);
+            card.setPadding(Ui.dp(c, 16), Ui.dp(c, 6), Ui.dp(c, 16), Ui.dp(c, 6));
+            for (Person p : here) {
+                LinearLayout r = Ui.row(c);
+                r.setPadding(0, Ui.dp(c, 8), 0, Ui.dp(c, 8));
+                r.addView(Ui.face(c, nav.portraitFor(p.fullName()), p.firstName, 40, 0, false));
+                LinearLayout mid = Ui.col(c);
+                mid.addView(Ui.text(c, p.firstName, 15, Ui.TEXT, Ui.W_SEMI));
+                mid.addView(Ui.text(c, Facts.doing(p), 13, Ui.SUB, Ui.W_REGULAR));
+                LinearLayout.LayoutParams mp = Ui.weight();
+                mp.leftMargin = Ui.dp(c, 12);
+                r.addView(mid, mp);
+                r.setOnClickListener(go(nav, CodexNav.PAGE_PERSON, p.id));
+                card.addView(r);
+            }
+            Ui.add(page, card, 12, true);
+        }
+
+        Ui.add(page, Ui.button(c, "Everything recorded here", new View.OnClickListener() {
+            @Override public void onClick(View v) { nav.go(CodexNav.PAGE_PLACE_RAW, pl.ordinal()); }
+        }), 22, true);
         page.addView(Ui.space(c, 1, 16));
     }
 }

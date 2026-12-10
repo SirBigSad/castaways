@@ -947,7 +947,9 @@ public final class Sim {
         // Fire burns down while lit (a full fire lasts about a day and a half).
         if (island.fireLit) {
             // v1.5 H21: wind and rain make the fire eat its fuel faster.
-            island.fireFuel -= 0.045 * Fire.burnMultiplier(this);
+            // v2.0: a fire left for the night is banked under ash and
+            // burns at a fraction of its daytime rate.
+            island.fireFuel -= 0.045 * Fire.burnMultiplier(this) * (Realism.isDeepNight(this) ? 0.4 : 1.0);
             // v1.5 H20: intensity drifts toward the fuel level — a starving
             // fire burns low, a well-fed fire burns hot.
             Fire.driftIntensity(this);

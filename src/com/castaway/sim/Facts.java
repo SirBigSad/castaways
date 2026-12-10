@@ -218,7 +218,8 @@ final class Facts {
         if (EventLog.WEATHER.equals(c)) return e.personId >= 0 ? 0 : 35;
         if (EventLog.SOCIAL.equals(c)) return 35;
         if (EventLog.WATER.equals(c) || EventLog.CRAFT.equals(c) || EventLog.SKILL.equals(c)) return 25;
-        return 0;
+        if (EventLog.DAILY.equals(c)) return 0;
+        return 1; // thoughts, dreams, talk and small moments: only under "Everything"
     }
 
     /** {mark, foreground, background} for an entry's badge. */
@@ -236,7 +237,10 @@ final class Facts {
         if (EventLog.SHELTER.equals(c)) return new Object[]{"HOME", Ui.GREEN, Ui.GREEN_BG};
         if (EventLog.MILESTONE.equals(c)) return new Object[]{"MARK", Ui.CORAL, Ui.CORAL_BG};
         if (EventLog.DEPARTURE.equals(c)) return new Object[]{"SEA", Ui.BLUE, Ui.BLUE_BG};
-        return new Object[]{"WORK", Ui.SUB, Ui.RAISED};
+        if (EventLog.DIALOGUE.equals(c)) return new Object[]{"TALK", Ui.CORAL, Ui.CORAL_BG};
+        if (EventLog.THOUGHT.equals(c) || EventLog.DREAM.equals(c)) return new Object[]{"MIND", Ui.VIOLET_TEXT, Ui.VIOLET_BG};
+        if (EventLog.CRAFT.equals(c) || EventLog.SKILL.equals(c)) return new Object[]{"WORK", Ui.SUB, Ui.RAISED};
+        return new Object[]{"LIFE", Ui.SUB, Ui.RAISED};
     }
 
     /** The newest entries worth showing since {@code fromMinute}, newest first. */

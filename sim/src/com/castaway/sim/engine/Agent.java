@@ -1186,10 +1186,19 @@ public final class Agent {
             if (!sim.island.fireLit) {
                 options.add(new Object[]{Types.Activity.MAKE_FIRE, 45, Realism.hasEmbers(sim) ? 140 : 60, "tries to make a fire."});
             }
-            if (sim.island.fireLit && sim.island.fireFuel < 60) {
-                options.add(new Object[]{Types.Activity.COLLECT_FIREWOOD, 60, 20, "gathers firewood."});
+            // v2.0: a camp keeps a woodpile. Wood is fetched by day whenever
+            // the pile is short, not only once the fire is already dying --
+            // measured before this, the fire reached nightfall on a fifth of
+            // its fuel and went out almost every single night.
+            double woodPile = sim.island.resource(Types.Resource.FIREWOOD);
+            if (!sim.isNight() && (woodPile < 25 || (sim.island.fireLit && sim.island.fireFuel < 60))) {
+                int want = woodPile < 6 ? 70 : woodPile < 15 ? 45 : 25;
+                if (concurrentCount(sim, p, Types.Activity.COLLECT_FIREWOOD, -1) < 2
+                        && (sim.forest.fallenWood >= 6 || woodPile < 3)) { // no trips to a picked-clean forest
+                    options.add(new Object[]{Types.Activity.COLLECT_FIREWOOD, 60, want, "gathers firewood."});
+                }
             }
-            if (sim.island.storedWaterLitres(now) < 3) {
+            if (sim.island.storedWaterLitres(now) < Math.max(3, sim.aliveCount() * 1.0)) {
                 options.add(new Object[]{Types.Activity.COLLECT_WATER, 45, 15, "fetches water."});
             }
             // v1.5 H22: nobody has rigged a rain collector yet — rain is

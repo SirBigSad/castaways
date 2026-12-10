@@ -43,7 +43,8 @@ public interface CodexNav {
             PAGE_PLANTS = 108, PAGE_ANIMALS = 109, PAGE_WEATHER = 110,
             // v2.0: the new Island tab, and the old deep-data pages kept
             // behind "All data" / "the full written log".
-            PAGE_ISLAND = 111, PAGE_PERSON_DATA = 112, PAGE_FULL_LOG = 113;
+            PAGE_ISLAND = 111, PAGE_PERSON_DATA = 112, PAGE_FULL_LOG = 113,
+            PAGE_PERSON_RAW = 114, PAGE_PLACE_RAW = 115;
 
     /** One search result row for the Search tab (doc 5.6). */
     final class CodexSearchHit {

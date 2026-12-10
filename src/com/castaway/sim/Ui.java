@@ -372,6 +372,43 @@ public final class Ui {
         return v >= 60 ? GREEN : v >= 30 ? AMBER : RED;
     }
 
+    /** A labelled thin bar with its number: "Hope  ▬▬▬▬  72". */
+    public static LinearLayout bar(Context c, String label, double value, int color) {
+        LinearLayout r = row(c);
+        r.setPadding(0, dp(c, 7), 0, dp(c, 7));
+        r.addView(lines(text(c, label, 14, TEXT, W_REGULAR), 1), lp(dp(c, 104), ViewGroup.LayoutParams.WRAP_CONTENT));
+        final float f = (float) Math.max(0, Math.min(1, value / 100.0));
+        final int col = color;
+        View track = new View(c) {
+            final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+            @Override protected void onDraw(Canvas cv) {
+                float h = getHeight(), w = getWidth(), rad = h / 2f;
+                p.setColor(LINE);
+                cv.drawRoundRect(new RectF(0, 0, w, h), rad, rad, p);
+                if (f > 0.01f) {
+                    p.setColor(col);
+                    cv.drawRoundRect(new RectF(0, 0, Math.max(h, w * f), h), rad, rad, p);
+                }
+            }
+        };
+        LinearLayout.LayoutParams tp = new LinearLayout.LayoutParams(0, dp(c, 6), 1f);
+        r.addView(track, tp);
+        TextView n = text(c, String.valueOf((int) Math.round(value)), 13, SUB, W_SEMI);
+        n.setGravity(Gravity.END);
+        r.addView(n, lp(dp(c, 36), ViewGroup.LayoutParams.WRAP_CONTENT));
+        return r;
+    }
+
+    /** Back arrow plus a title, for pages opened from another page. */
+    public static LinearLayout backTitle(Context c, String title, View.OnClickListener back) {
+        LinearLayout head = row(c);
+        head.addView(iconButton(c, '<', CARD, back), lp(dp(c, 44), dp(c, 44)));
+        LinearLayout.LayoutParams tp = weight();
+        tp.leftMargin = dp(c, 12);
+        head.addView(lines(text(c, title, 26, TEXT, W_BOLD), 1), tp);
+        return head;
+    }
+
     // ------------------------------------------------------------- tab bar
 
     public interface TabGo { void go(int index); }
