@@ -399,7 +399,7 @@ public final class DarkDeeds {
     /** Hourly: the rarest, hardest-gated event in the sim. */
     /** v2.0 violence pass: hourly chance per standing grudge. Was 0.001,
      *  which fired within months of every 180-day cooldown. */
-    static final double MURDER_HOURLY_CHANCE = 0.000075; // measured 3 in 240 colony-years at 0.000025; Pedro wants once or twice per colony
+    static final double MURDER_HOURLY_CHANCE = 0.00005; // measured 3 in 240 colony-years at 0.000025; Pedro wants once or twice per colony
 
     private void tryMurder(Sim sim) {
         long now = sim.elapsedMinutes;

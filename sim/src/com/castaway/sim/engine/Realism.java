@@ -5,7 +5,7 @@ package com.castaway.sim.engine;
  * the camp act like people — sleep at night, keep the fire, do what you
  * said you would. No RNG of its own.
  */
-final class Realism {
+public final class Realism {
     private Realism() {}
 
     /** Nine at night to five in the morning. */
@@ -113,7 +113,7 @@ final class Realism {
 
     /** The dead person this one is mourning: a partner, parent or child, or
      *  someone they were close to, lost in the last three weeks. Or null. */
-    static Person mourned(Sim sim, Person p) {
+    public static Person mourned(Sim sim, Person p) {
         Person best = null;
         for (Person d : sim.people) {
             if (d.alive || d.deathCause == null || d.id == p.id) continue;
@@ -204,7 +204,7 @@ final class Realism {
 
     /** Jobs each person brought home in the last five days (food, fire,
      *  water, shelter, craft entries in the log). Index = person id. */
-    static java.util.Map<Integer, Integer> contributions(Sim sim) {
+    public static java.util.Map<Integer, Integer> contributions(Sim sim) {
         java.util.Map<Integer, Integer> c = new java.util.HashMap<>();
         for (EventLog.Entry e : sim.log.since(sim.elapsedMinutes - 5L * 1440)) {
             if (e.personId < 0) continue;

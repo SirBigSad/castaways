@@ -40,7 +40,10 @@ public interface CodexNav {
             PAGE_ROSTER = 100, PAGE_CODEX = 101, PAGE_SEARCH = 102,
             PAGE_REPLAY = 103, PAGE_STATS = 104, PAGE_COMPARE = 105,
             PAGE_RELATIONSHIPS = 106, PAGE_GALLERY = 107,
-            PAGE_PLANTS = 108, PAGE_ANIMALS = 109, PAGE_WEATHER = 110;
+            PAGE_PLANTS = 108, PAGE_ANIMALS = 109, PAGE_WEATHER = 110,
+            // v2.0: the new Island tab, and the old deep-data pages kept
+            // behind "All data" / "the full written log".
+            PAGE_ISLAND = 111, PAGE_PERSON_DATA = 112, PAGE_FULL_LOG = 113;
 
     /** One search result row for the Search tab (doc 5.6). */
     final class CodexSearchHit {

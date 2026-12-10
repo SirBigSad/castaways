@@ -30,55 +30,55 @@ public final class CodexTheme {
     // 3.1 backgrounds
 
     /** App background (ink). */
-    public static final int BG_PAGE = 0xFF0F1110;
+    public static final int BG_PAGE = 0xFF0B0B0D;
     /** Cards, sheets. */
-    public static final int BG_SURFACE = 0xFF181B19;
+    public static final int BG_SURFACE = 0xFF17171A;
     /** Raised cards, modals. */
-    public static final int BG_RAISED = 0xFF22262A;
+    public static final int BG_RAISED = 0xFF222226;
     /** Chips, input fields. */
-    public static final int BG_CHIP = 0xFF2A2F2B;
+    public static final int BG_CHIP = 0xFF222226;
     /** Dividers, card borders (1px). */
-    public static final int LINE_HAIRLINE = 0xFF2E332F;
+    public static final int LINE_HAIRLINE = 0xFF2C2C31;
 
     // 3.1 text
 
     /** Body text (warm paper white). */
-    public static final int TEXT_PRIMARY = 0xFFECE7DA;
+    public static final int TEXT_PRIMARY = 0xFFF4F4F5;
     /** Supporting text. */
-    public static final int TEXT_SECONDARY = 0xFFA9A596;
+    public static final int TEXT_SECONDARY = 0xFFA1A1AA;
     /** Captions, timestamps. */
-    public static final int TEXT_MUTED = 0xFF8C897E;
+    public static final int TEXT_MUTED = 0xFF8E8E96;
 
     // 3.1 accent
 
     /** Brand accent: primary buttons, active tab, links, the fire icon. */
-    public static final int ACCENT_EMBER = 0xFFE8823A;
+    public static final int ACCENT_EMBER = 0xFFFF7D54;
     /** Ember at 15% for selected backgrounds. */
-    public static final int ACCENT_EMBER_SOFT = 0x26E8823A;
+    public static final int ACCENT_EMBER_SOFT = 0x26FF7D54;
 
     // 3.1 stat colours (data only, never decoration)
 
     /** Health, success, "alive". */
-    public static final int STAT_HEALTH = 0xFF6FBF73;
+    public static final int STAT_HEALTH = 0xFF34D399;
     /** Hydration, rain, sea. */
-    public static final int STAT_WATER = 0xFF5BA8D6;
+    public static final int STAT_WATER = 0xFF60A5FA;
     /** Hunger, food stock. */
-    public static final int STAT_FOOD = 0xFFE3B04B;
+    public static final int STAT_FOOD = 0xFFFBBF24;
     /** Energy, rest, morale. */
-    public static final int STAT_ENERGY = 0xFFB48CE0;
+    public static final int STAT_ENERGY = 0xFFA78BFA;
     /** Injury, threat, death, critical alerts. */
-    public static final int STAT_DANGER = 0xFFF0607A;
+    public static final int STAT_DANGER = 0xFFF87171;
 
     // 3.1 status colours (tokens: status.good / watch / critical / inactive)
 
     /** Status good (above the watch threshold). */
-    public static final int STATUS_GOOD = 0xFFA9A596;
+    public static final int STATUS_GOOD = 0xFFA1A1AA;
     /** Status watch (between the critical and watch thresholds). */
-    public static final int STATUS_WATCH = 0xFFF2C94C;
+    public static final int STATUS_WATCH = 0xFFFBBF24;
     /** Status critical (below the critical threshold). */
-    public static final int STATUS_CRITICAL = 0xFFF0607A;
+    public static final int STATUS_CRITICAL = 0xFFF87171;
     /** Status inactive (no live value). */
-    public static final int STATUS_INACTIVE = 0xFF8C897E;
+    public static final int STATUS_INACTIVE = 0xFF8E8E96;
 
     // 9.3 reserve palette — categories only (factions, teams, biomes),
     // in this order. Never for single stats, always paired with a label.
@@ -279,7 +279,7 @@ public final class CodexTheme {
     public static Typeface display(Context ctx) {
         if (displayFace == null) {
             Typeface fallback = loadFont(ctx, FONT_FRAUNCES_REGULAR, Typeface.SERIF);
-            displayFace = loadFont(ctx, FONT_FRAUNCES_SEMIBOLD, fallback);
+            displayFace = loadFont(ctx, FONT_INTER_SEMIBOLD, fallback);
         }
         return displayFace;
     }
@@ -288,7 +288,7 @@ public final class CodexTheme {
     public static Typeface title(Context ctx) {
         if (titleFace == null) {
             Typeface fallback = loadFont(ctx, FONT_NOTO_SERIF, Typeface.SERIF);
-            titleFace = loadFont(ctx, FONT_FRAUNCES_SEMIBOLD, fallback);
+            titleFace = loadFont(ctx, FONT_INTER_SEMIBOLD, fallback);
         }
         return titleFace;
     }

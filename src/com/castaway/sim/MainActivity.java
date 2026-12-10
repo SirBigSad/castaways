@@ -333,7 +333,7 @@ public class MainActivity extends Activity {
         private View buildRoot() {
         rootLayout = new LinearLayout(this);
         rootLayout.setOrientation(LinearLayout.VERTICAL);
-        rootLayout.setBackgroundColor(CodexTheme.BG_PAGE);
+        rootLayout.setBackgroundColor(Ui.BG);
 
         // v1.6: window insets (Pedro, first real-device feedback) — on
         // Android 15 (targetSdk 35) edge-to-edge is enforced, so the
@@ -362,14 +362,12 @@ public class MainActivity extends Activity {
                     statusTop = insets.getSystemWindowInsetTop();
                     navBottom = insets.getSystemWindowInsetBottom();
                 }
-                if (content != null) {
-                    content.setPadding(contentPadH, contentPadTop + statusTop,
-                            contentPadH, contentPadBottom);
+                insetTop = statusTop;
+                insetBottom = navBottom;
+                if (content != null && !stack.isEmpty()) {
+                    applyContentPadding(stack.get(stack.size() - 1).kind);
                 }
-                if (tabBar != null) {
-                    tabBar.setPadding(tabBar.getPaddingLeft(),
-                            tabBar.getPaddingTop(), tabBar.getPaddingRight(), navBottom);
-                }
+                if (tabBar != null) tabBar.setPadding(0, 0, 0, navBottom);
                 return insets;
             }
         });
@@ -492,8 +490,44 @@ public class MainActivity extends Activity {
     private void rebuildTabBar(int activeTab) {
         if (rootLayout == null) return;
         if (tabBar != null) rootLayout.removeView(tabBar);
-        tabBar = CodexChrome.buildTabBar(codexNav, activeTab);
+        int active = activeTab == HOME ? 0 : activeTab == CodexNav.PAGE_ROSTER ? 1
+                : activeTab == CodexNav.PAGE_ISLAND ? 2 : activeTab == LOG ? 3 : -1;
+        tabBar = Ui.tabBar(this, active, new Ui.TabGo() {
+            @Override public void go(int index) {
+                if (index == 0) { navigateHome(); return; }
+                // A tab starts a fresh trail from Today, so Back leads home.
+                Page target = new Page(index == 1 ? CodexNav.PAGE_ROSTER
+                        : index == 2 ? CodexNav.PAGE_ISLAND : LOG, 0);
+                if (!stack.isEmpty() && stack.get(stack.size() - 1).equals(target)) {
+                    if (mainScroll != null) mainScroll.scrollTo(0, 0);
+                    return;
+                }
+                hideKeyboard();
+                CodexSearch.setQuery("");
+                stack.clear();
+                stack.add(new Page(HOME));
+                stack.add(target);
+                renderCurrent();
+                mainScroll.scrollTo(0, 0);
+            }
+        });
+        tabBar.setPadding(0, 0, 0, insetBottom);
         rootLayout.addView(tabBar);
+    }
+
+    /** System-bar insets, kept so each render can re-apply them. */
+    private int insetTop, insetBottom;
+
+    /** v2.0 screens run edge to edge and set their own margins; the
+     *  older deep-data pages keep the side padding they were built for.
+     *  A person's page lets the portrait run up under the status bar. */
+    private void applyContentPadding(int kind) {
+        if (content == null) return;
+        boolean fresh = kind == HOME || kind == PERSON || kind == LOG
+                || kind == CodexNav.PAGE_ROSTER || kind == CodexNav.PAGE_ISLAND;
+        int side = fresh ? 0 : CodexTheme.dp(this, CodexTheme.SPACE_16);
+        int top = insetTop + (kind == PERSON ? 0 : CodexTheme.dp(this, CodexTheme.SPACE_4));
+        content.setPadding(side, top, side, CodexTheme.dp(this, fresh ? 0 : CodexTheme.SPACE_24));
     }
 
     private void startSimService() {
@@ -739,7 +773,7 @@ public class MainActivity extends Activity {
      *  match no tab, so they are never tab pages. */
     private static boolean isTabPage(int kind) {
         return kind == HOME || kind == CodexNav.PAGE_ROSTER || kind == LOG
-                || kind == CodexNav.PAGE_CODEX || kind == CodexNav.PAGE_SEARCH;
+                || kind == CodexNav.PAGE_ISLAND;
     }
 
     private void navigateHome() {
@@ -775,18 +809,22 @@ public class MainActivity extends Activity {
         final int scrollY = mainScroll.getScrollY();
         Page page = stack.get(stack.size() - 1);
         content.removeAllViews();
+        applyContentPadding(page.kind);
         try {
             synchronized (SimStore.LOCK) {
                 Sim sim = SimStore.sim();
                 switch (page.kind) {
-                    case HOME: CodexIsland.render(codexNav, sim, content, awaySummary); break;
-                    case PERSON: CodexSurvivor.render(codexNav, sim, content, page.id); break;
+                    case HOME: Screens.today(codexNav, sim, content, awaySummary); break;
+                    case PERSON: Screens.person(codexNav, sim, content, page.id); break;
+                    case CodexNav.PAGE_ISLAND: Screens.island(codexNav, sim, content); break;
+                    case CodexNav.PAGE_PERSON_DATA: CodexSurvivor.render(codexNav, sim, content, page.id); break;
+                    case CodexNav.PAGE_FULL_LOG: CodexLog.render(codexNav, sim, content); break;
                     case PLACE: CodexPagesA.renderPlace(codexNav, sim, content, page.place); break;
                     case FACTION: CodexPagesA.renderFaction(codexNav, sim, content, page.id); break;
                     case TOOL: CodexPagesA.renderTool(codexNav, sim, content, page.id); break;
                     case FOOD: CodexPagesA.renderFood(codexNav, sim, content); break;
                     case CAMP: CodexPagesA.renderCamp(codexNav, sim, content); break;
-                    case LOG: CodexLog.render(codexNav, sim, content); break;
+                    case LOG: Screens.history(codexNav, sim, content, page.id); break;
                     case ESCAPE: CodexPagesB.renderEscape(codexNav, sim, content); break;
                     case KNOWLEDGE: CodexPagesB.renderKnowledge(codexNav, sim, content); break;
                     case PAST: CodexPagesB.renderIslandPast(codexNav, sim, content); break;
@@ -809,7 +847,7 @@ public class MainActivity extends Activity {
                     case FIRE_KEEPING: CodexPagesB.renderFireKeeping(codexNav, sim, content); break;
                     case TREATMENT: CodexPagesB.renderTreatment(codexNav, sim, content); break;
                     case PAIRS: CodexPagesB.renderPairFormation(codexNav, sim, content); break;
-                    case CodexNav.PAGE_ROSTER: CodexRoster.render(codexNav, sim, content); break;
+                    case CodexNav.PAGE_ROSTER: Screens.people(codexNav, sim, content); break;
                     case CodexNav.PAGE_CODEX: CodexCodex.render(codexNav, sim, content, worldControls); break;
                     case CodexNav.PAGE_SEARCH: CodexSearch.render(codexNav, sim, content); break;
                     // v1.8.11: new pages match no tab, so the tab bar
@@ -826,7 +864,7 @@ public class MainActivity extends Activity {
                     case CodexNav.PAGE_PLANTS: CodexCodex.renderPlants(codexNav, sim, content); break;
                     case CodexNav.PAGE_ANIMALS: CodexCodex.renderAnimals(codexNav, sim, content); break;
                     case CodexNav.PAGE_WEATHER: CodexCodex.renderWeather(codexNav, sim, content); break;
-                    default: CodexIsland.render(codexNav, sim, content, awaySummary); break;
+                    default: Screens.today(codexNav, sim, content, awaySummary); break;
                 }
             }
         } catch (Exception e) {
@@ -837,7 +875,7 @@ public class MainActivity extends Activity {
             err.setTextColor(CodexTheme.TEXT_PRIMARY);
             content.addView(err);
         }
-        rebuildTabBar(page.kind);
+        rebuildTabBar(page.kind == PERSON ? CodexNav.PAGE_ROSTER : page.kind);
         mainScroll.post(new Runnable() {
             @Override public void run() {
                 mainScroll.scrollTo(0, scrollY);
@@ -1453,7 +1491,7 @@ public class MainActivity extends Activity {
      */
     private void updateStickyDayHeader() {
         if (stickyDayBar == null || mainScroll == null || content == null) return;
-        if (stack.isEmpty() || stack.get(stack.size() - 1).kind != LOG) {
+        if (stack.isEmpty() || stack.get(stack.size() - 1).kind != CodexNav.PAGE_FULL_LOG) {
             stickyDayBar.setVisibility(View.GONE);
             return;
         }

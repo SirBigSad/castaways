@@ -1,0 +1,352 @@
+package com.castaway.sim;
+
+import android.content.Context;
+import android.graphics.Bitmap;
+import android.view.Gravity;
+import android.view.View;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+
+import com.castaway.sim.engine.BodyCondition;
+import com.castaway.sim.engine.EventLog;
+import com.castaway.sim.engine.Person;
+import com.castaway.sim.engine.Realism;
+import com.castaway.sim.engine.Sim;
+import com.castaway.sim.engine.Types;
+import com.castaway.sim.engine.WoundCare;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+/**
+ * Reads the live island and turns it into the short words and small
+ * shared pieces the v2.0 screens show. Reads only; never changes the sim.
+ */
+final class Facts {
+    private Facts() {}
+
+    static String clock(Sim sim, long minute) {
+        int h = sim.hourOfMinute(minute), m = sim.minuteOfMinute(minute);
+        int h12 = h % 12 == 0 ? 12 : h % 12;
+        return h12 + ":" + (m < 10 ? "0" : "") + m + (h < 12 ? " AM" : " PM");
+    }
+
+    static String weather(Sim sim) {
+        if (sim.island.storm) return "storm";
+        if (sim.island.rainMmPerHour > 0.2) return "rain";
+        return sim.isNight() ? "clear night" : "clear";
+    }
+
+    static boolean present(Person p) { return p.alive && !p.departed; }
+
+    static boolean asleep(Person p) { return p.activity == Types.Activity.SLEEP; }
+
+    static String place(Types.Place p) {
+        switch (p) {
+            case BEACH: return "Beach";
+            case COVE: return "Hidden cove";
+            case FAR_BEACH: return "Far beach";
+            case OLD_SETTLEMENT: return "Old settlement";
+            case FALLS: return "Waterfall";
+            case SIGNAL_POINT: return "Signal point";
+            case DEEP_JUNGLE: return "Deep jungle";
+            default:
+                String s = p.name().toLowerCase().replace('_', ' ');
+                return Character.toUpperCase(s.charAt(0)) + s.substring(1);
+        }
+    }
+
+    static String at(Person p) {
+        if (p.activity == Types.Activity.TEND_FIRE || p.activity == Types.Activity.MAKE_FIRE
+                || p.activity == Types.Activity.COOK) return "At the fire";
+        String n = place(p.location).toLowerCase();
+        return (p.location == Types.Place.BEACH || p.location == Types.Place.FAR_BEACH ? "On the " : "At the ") + n;
+    }
+
+    static String doing(Person p) {
+        switch (p.activity) {
+            case SLEEP: return "Asleep";
+            case REST: return "Resting";
+            case EAT: return "Eating";
+            case DRINK: return "Drinking";
+            case FORAGE: return "Foraging";
+            case FISH: return "Fishing";
+            case COLLECT_WATER: return "Fetching water";
+            case COLLECT_FIREWOOD: return "Gathering firewood";
+            case MAKE_FIRE: return "Starting a fire";
+            case TEND_FIRE: return "Tending the fire";
+            case BUILD_SHELTER: return "Building shelter";
+            case COOK: return "Cooking";
+            case EXPLORE: return "Exploring";
+            case HUNT: return "Hunting";
+            case GATHER_HERBS: return "Gathering herbs";
+            case MAKE_TOOL: return "Making a tool";
+            case MAINTAIN: return "Mending things";
+            case SOCIALIZE: return "Talking";
+            case COMFORT: return "Comforting someone";
+            case ARGUE: return "Arguing";
+            case SWIM: return "Swimming";
+            case CLIMB: return "Climbing";
+            case CARE_FOR_BABY: return "Minding the baby";
+            case GIVE_BIRTH: return "In labour";
+            case WITHDRAWN: return "Keeping apart";
+            case TEACH: return "Teaching";
+            case LEAD: return "Organising the camp";
+            case BUILD_COLLECTOR: return "Rigging a rain catcher";
+            case DIG_LATRINE: return "Digging a latrine";
+            case TEND_WOUND: return "Tending a wound";
+            case TREAT_TOOTH: return "Seeing to a tooth";
+            case MAKE_CLOTHES: return "Weaving clothes";
+            case DRY_FOOD: return "Drying food";
+            case MAKE_SALT: return "Making salt";
+            case PLANT_TREE: return "Planting a tree";
+            case BUILD_RAFT: return "Building a raft";
+            case WATCH_SEA: return "Watching the sea";
+            case TEND_SIGNAL_FIRE: return "Tending the signal fire";
+            case MAKE_SOS: return "Laying out an SOS";
+            case TEND_FARM: return "Working the garden";
+            default: return "Taking a moment";
+        }
+    }
+
+    static String age(Person p) {
+        if (p.ageYears >= 1) return String.valueOf(p.ageYears);
+        int months = p.ageDays / 30;
+        return months >= 1 ? months + " mo" : Math.max(0, p.ageDays) + " d";
+    }
+
+    /** The condition most worth naming, or null when the person is well. */
+    static BodyCondition worst(Person p) {
+        BodyCondition best = null;
+        for (BodyCondition c : p.body.conditions) {
+            if (c.type == Types.ConditionType.GRIEF) continue;
+            if (WoundCare.isInsectBite(c)) continue;
+            boolean minor = c.type == Types.ConditionType.SUNBURN || c.type == Types.ConditionType.BLISTER
+                    || c.type == Types.ConditionType.BRUISE || c.type == Types.ConditionType.BITE;
+            if (c.severity < (minor ? 35 : 12)) continue;
+            if (best == null || c.severity > best.severity) best = c;
+        }
+        return best;
+    }
+
+    static String conditionName(BodyCondition c) {
+        String s;
+        switch (c.type) {
+            case CUT: s = "Cut"; break;
+            case FRACTURE: s = "Broken"; break;
+            case SPRAIN: s = "Sprained"; break;
+            case BURN: s = "Burned"; break;
+            case FOOD_POISONING: return "Food poisoning";
+            case DEHYDRATION: return "Dehydrated";
+            case STARVATION: return "Starving";
+            case HYPOTHERMIA: return "Dangerously cold";
+            case HEATSTROKE: return "Heatstroke";
+            case ILLNESS: return "Ill";
+            case FEVER: return "Fever";
+            case EXHAUSTION: return "Exhausted";
+            case CHILDBIRTH: return "Recovering from birth";
+            case NICOTINE_WITHDRAWAL: case WITHDRAWAL: return "In withdrawal";
+            case ASTHMA_ATTACK: return "Asthma attack";
+            case ALLERGIC_REACTION: return "Allergic reaction";
+            case DIABETIC_CRISIS: return "Diabetic crisis";
+            case RED_TIDE_POISONING: return "Shellfish poisoning";
+            case SALT_DEFICIENCY: return "Short of salt";
+            default:
+                s = c.type.name().toLowerCase().replace('_', ' ');
+                return Character.toUpperCase(s.charAt(0)) + s.substring(1);
+        }
+        return c.part == null ? s : s + " " + c.part.displayName;
+    }
+
+    /** {text, foreground, background} for the one status a person card shows. */
+    static Object[] status(Sim sim, Person p) {
+        if (!p.alive) return new Object[]{"Died day " + (p.deathMinute / Sim.DAY_MINUTES + 1), Ui.SUB, Ui.RAISED};
+        if (p.departed) return new Object[]{"Left the island", Ui.SUB, Ui.RAISED};
+        BodyCondition c = worst(p);
+        if (c != null) {
+            boolean bad = c.severity >= 60;
+            return new Object[]{conditionName(c), bad ? Ui.RED : Ui.AMBER, bad ? Ui.RED_BG : Ui.AMBER_BG};
+        }
+        if (p.body.hunger < 20) return new Object[]{"Hungry", Ui.AMBER, Ui.AMBER_BG};
+        if (p.body.thirst < 20) return new Object[]{"Thirsty", Ui.AMBER, Ui.AMBER_BG};
+        Person m = mourned(sim, p);
+        if (m != null) return new Object[]{"Grieving", Ui.VIOLET_TEXT, Ui.VIOLET_BG};
+        if (p.pregnant) return new Object[]{"Expecting", Ui.GREEN, Ui.GREEN_BG};
+        if (p.motherId >= 0 && p.ageYears < 2) return new Object[]{"Born here", Ui.BLUE, Ui.BLUE_BG};
+        return new Object[]{doing(p), Ui.SUB, Ui.RAISED};
+    }
+
+    static boolean needsCare(Sim sim, Person p) {
+        if (!present(p)) return false;
+        return worst(p) != null || p.body.hunger < 20 || p.body.thirst < 20
+                || mourned(sim, p) != null || p.body.overallHealth() < 50;
+    }
+
+    static Person mourned(Sim sim, Person p) {
+        try { return Realism.mourned(sim, p); } catch (Exception e) { return null; }
+    }
+
+    static Person byId(Sim sim, int id) {
+        if (id < 0) return null;
+        for (Person p : sim.people) if (p.id == id) return p;
+        return null;
+    }
+
+    // ------------------------------------------------------------- the feed
+
+    /** How much an entry matters to someone glancing at the day (0 = leave out). */
+    static int weightOf(EventLog.Entry e) {
+        String c = e.category;
+        if (EventLog.DEATH.equals(c) || EventLog.BIRTH.equals(c)) return 100;
+        if (EventLog.MILESTONE.equals(c) || EventLog.DEPARTURE.equals(c)) return 80;
+        if (EventLog.DISCOVERY.equals(c) || EventLog.FACTION.equals(c)) return 70;
+        if (EventLog.HEALTH.equals(c)) return e.text.contains("insect") || e.text.contains("bites") ? 0 : 60;
+        if (EventLog.FIRE.equals(c)) return 55;
+        if (EventLog.MORAL.equals(c)) return 55;
+        if (EventLog.SHELTER.equals(c)) return 50;
+        if (EventLog.FOOD.equals(c)) return 40;
+        if (EventLog.WEATHER.equals(c)) return e.personId >= 0 ? 0 : 35;
+        if (EventLog.SOCIAL.equals(c)) return 35;
+        if (EventLog.WATER.equals(c) || EventLog.CRAFT.equals(c) || EventLog.SKILL.equals(c)) return 25;
+        return 0;
+    }
+
+    /** {mark, foreground, background} for an entry's badge. */
+    static Object[] badge(String c) {
+        if (EventLog.DEATH.equals(c)) return new Object[]{"LOSS", Ui.VIOLET_TEXT, Ui.VIOLET_BG};
+        if (EventLog.BIRTH.equals(c)) return new Object[]{"BORN", Ui.GREEN, Ui.GREEN_BG};
+        if (EventLog.HEALTH.equals(c)) return new Object[]{"CARE", Ui.GREEN, Ui.GREEN_BG};
+        if (EventLog.FIRE.equals(c)) return new Object[]{"FIRE", Ui.AMBER, Ui.AMBER_BG};
+        if (EventLog.FOOD.equals(c)) return new Object[]{"FOOD", Ui.CORAL, Ui.CORAL_BG};
+        if (EventLog.WATER.equals(c)) return new Object[]{"WATER", Ui.BLUE, Ui.BLUE_BG};
+        if (EventLog.WEATHER.equals(c)) return new Object[]{"SKY", Ui.BLUE, Ui.BLUE_BG};
+        if (EventLog.DISCOVERY.equals(c)) return new Object[]{"FIND", Ui.BLUE, Ui.BLUE_BG};
+        if (EventLog.SOCIAL.equals(c) || EventLog.FACTION.equals(c) || EventLog.MORAL.equals(c))
+            return new Object[]{"CAMP", Ui.VIOLET_TEXT, Ui.VIOLET_BG};
+        if (EventLog.SHELTER.equals(c)) return new Object[]{"HOME", Ui.GREEN, Ui.GREEN_BG};
+        if (EventLog.MILESTONE.equals(c)) return new Object[]{"MARK", Ui.CORAL, Ui.CORAL_BG};
+        if (EventLog.DEPARTURE.equals(c)) return new Object[]{"SEA", Ui.BLUE, Ui.BLUE_BG};
+        return new Object[]{"WORK", Ui.SUB, Ui.RAISED};
+    }
+
+    /** The newest entries worth showing since {@code fromMinute}, newest first. */
+    static List<EventLog.Entry> highlights(Sim sim, long fromMinute, int max, int minWeight, int personId) {
+        List<EventLog.Entry> all = sim.log.since(Math.max(0, fromMinute));
+        List<EventLog.Entry> out = new ArrayList<>();
+        String first = null;
+        if (personId >= 0) { Person p = byId(sim, personId); first = p == null ? null : p.firstName; }
+        for (int i = all.size() - 1; i >= 0 && out.size() < max; i--) {
+            EventLog.Entry e = all.get(i);
+            if (weightOf(e) < minWeight) continue;
+            if (personId >= 0 && e.personId != personId && (first == null || !e.text.contains(first))) continue;
+            out.add(e);
+        }
+        return out;
+    }
+
+    /** Splits "A sentence. The rest." into the two lines a feed row shows. */
+    static String[] split(String text) {
+        String t = text.replaceAll("\\s*\\(Day \\d+\\)\\s*$", "").trim();
+        int cut = -1;
+        for (int i = 20; i < t.length() - 2; i++) {
+            char ch = t.charAt(i);
+            if ((ch == '.' || ch == '!' || ch == '?') && t.charAt(i + 1) == ' ') { cut = i + 1; break; }
+        }
+        if (cut < 0) return new String[]{t, null};
+        return new String[]{t.substring(0, cut).trim(), t.substring(cut).trim()};
+    }
+
+    static View feedRow(Context c, Sim sim, EventLog.Entry e, boolean last) {
+        LinearLayout wrap = Ui.col(c);
+        LinearLayout r = Ui.row(c);
+        r.setPadding(0, Ui.dp(c, 12), 0, Ui.dp(c, 12));
+        Object[] b = badge(e.category);
+        String mark = (String) b[0];
+        TextView badge = Ui.text(c, mark, mark.length() > 4 ? 9 : 11, (Integer) b[1], Ui.W_BOLD);
+        badge.setGravity(Gravity.CENTER);
+        badge.setBackground(Ui.round((Integer) b[2], 12, c));
+        r.addView(badge, Ui.lp(Ui.dp(c, 40), Ui.dp(c, 40)));
+        LinearLayout mid = Ui.col(c);
+        String[] parts = split(e.text);
+        mid.addView(Ui.lines(Ui.text(c, parts[0], 15, Ui.TEXT, Ui.W_SEMI), 2));
+        if (parts[1] != null) {
+            LinearLayout.LayoutParams p = Ui.fill();
+            p.topMargin = Ui.dp(c, 2);
+            mid.addView(Ui.lines(Ui.text(c, parts[1], 13, Ui.SUB, Ui.W_REGULAR), 2), p);
+        }
+        LinearLayout.LayoutParams mp = Ui.weight();
+        mp.leftMargin = Ui.dp(c, 12); mp.rightMargin = Ui.dp(c, 10);
+        r.addView(mid, mp);
+        r.addView(Ui.text(c, clock(sim, e.minute), 12, Ui.SUB, Ui.W_REGULAR));
+        wrap.addView(r);
+        if (!last) {
+            View line = new View(c);
+            line.setBackgroundColor(Ui.LINE);
+            wrap.addView(line, Ui.lp(LinearLayout.LayoutParams.MATCH_PARENT, Math.max(1, Ui.dp(c, 1) / 2 + 1)));
+        }
+        return wrap;
+    }
+
+    // -------------------------------------------------------- conversations
+
+    private static final Pattern LINE = Pattern.compile("([A-Z][\\p{L}' -]{0,24}?): \"([^\"]+)\"");
+
+    /** The newest spoken exchange since {@code fromMinute} (involving {@code first}, if given), or null. */
+    static EventLog.Entry lastTalk(Sim sim, long fromMinute, String first) {
+        List<EventLog.Entry> all = sim.log.since(Math.max(0, fromMinute));
+        for (int i = all.size() - 1; i >= 0; i--) {
+            EventLog.Entry e = all.get(i);
+            if (!EventLog.DIALOGUE.equals(e.category)) continue;
+            if (first != null && !e.text.contains(first + ":")) continue;
+            Matcher m = LINE.matcher(e.text);
+            int n = 0;
+            while (m.find()) n++;
+            if (n >= 2) return e;
+        }
+        return null;
+    }
+
+    /** A chat-style card for one exchange. {@code me} speaks on the right, in coral. */
+    static View talkCard(Context c, CodexNav nav, Sim sim, EventLog.Entry e, String me) {
+        LinearLayout card = Ui.card(c, 20, 16);
+        Matcher m = LINE.matcher(e.text);
+        List<String[]> said = new ArrayList<>();
+        while (m.find() && said.size() < 4) said.add(new String[]{m.group(1).trim(), m.group(2)});
+        if (said.isEmpty()) return card;
+        String right = me != null ? me : (said.size() > 1 ? said.get(1)[0] : "");
+        List<String> names = new ArrayList<>();
+        boolean firstRow = true;
+        for (String[] s : said) {
+            if (!names.contains(s[0])) names.add(s[0]);
+            boolean mine = s[0].equals(right);
+            LinearLayout r = Ui.row(c);
+            r.setGravity(Gravity.BOTTOM | (mine ? Gravity.END : Gravity.START));
+            View face = Ui.face(c, portrait(nav, sim, s[0]), s[0], 28, 0, false);
+            TextView bubble = Ui.text(c, s[1], 15, mine ? Ui.BG : Ui.TEXT, mine ? Ui.W_SEMI : Ui.W_REGULAR);
+            bubble.setBackground(Ui.round(mine ? Ui.CORAL : Ui.RAISED, 18, c));
+            bubble.setPadding(Ui.dp(c, 13), Ui.dp(c, 9), Ui.dp(c, 13), Ui.dp(c, 9));
+            bubble.setMaxWidth(Ui.dp(c, 250));
+            LinearLayout.LayoutParams bp = Ui.wrap();
+            if (mine) { bp.rightMargin = Ui.dp(c, 8); r.addView(bubble, bp); r.addView(face); }
+            else { bp.leftMargin = Ui.dp(c, 8); r.addView(face); r.addView(bubble, bp); }
+            LinearLayout.LayoutParams rp = Ui.fill();
+            if (!firstRow) rp.topMargin = Ui.dp(c, 10);
+            firstRow = false;
+            card.addView(r, rp);
+        }
+        String who = names.size() >= 2 ? names.get(0) + " and " + names.get(1) : names.get(0);
+        TextView foot = Ui.text(c, who + " · " + clock(sim, e.minute), 12, Ui.SUB, Ui.W_REGULAR);
+        foot.setGravity(Gravity.CENTER);
+        LinearLayout.LayoutParams fp = Ui.fill();
+        fp.topMargin = Ui.dp(c, 10);
+        card.addView(foot, fp);
+        return card;
+    }
+
+    static Bitmap portrait(CodexNav nav, Sim sim, String firstName) {
+        for (Person p : sim.people) if (p.firstName.equals(firstName)) return nav.portraitFor(p.fullName());
+        return null;
+    }
+}
