@@ -1013,9 +1013,18 @@ final class Screens {
                     }
                     p.setColor(n > 0 || campHere ? Ui.TEXT : Ui.SUB);
                     p.setTextSize(9.5f * u);
-                    boolean left = q[0] > 7.9;
-                    p.setTextAlign(left ? android.graphics.Paint.Align.RIGHT : android.graphics.Paint.Align.LEFT);
-                    cv.drawText(campHere ? "Camp" : Facts.place(pl), x + (left ? -9 : 9) * u, y + 3.5f * u, p);
+                    // Labels sit on whichever side keeps them clear of their neighbours.
+                    boolean left = q[0] > 7.9 || pl == Types.Place.STREAM || pl == Types.Place.SPRING
+                            || pl == Types.Place.DEEP_JUNGLE || pl == Types.Place.FALLS;
+                    float dy = pl == Types.Place.JUNGLE || pl == Types.Place.LAGOON ? -5f
+                            : pl == Types.Place.COVE ? 9f : pl == Types.Place.DEEP_JUNGLE ? -3f : 3.5f;
+                    if (campHere) {
+                        p.setTextAlign(android.graphics.Paint.Align.CENTER);
+                        cv.drawText("Camp", x, y + 17 * u, p);
+                    } else {
+                        p.setTextAlign(left ? android.graphics.Paint.Align.RIGHT : android.graphics.Paint.Align.LEFT);
+                        cv.drawText(Facts.place(pl), x + (left ? -9 : 9) * u, y + dy * u, p);
+                    }
                 }
             }
             @Override public boolean onTouchEvent(android.view.MotionEvent e) {
