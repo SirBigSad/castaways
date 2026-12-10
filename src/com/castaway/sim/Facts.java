@@ -218,7 +218,7 @@ final class Facts {
                     || t.contains("is the camp's")) return 50;
             return 66; // weddings, arrivals, firsts: worth a line, below a death or a birth
         }
-        if (EventLog.FACTION.equals(c)) return 70;
+        if (EventLog.FACTION.equals(c)) return e.text.contains("has joined") ? 40 : 66;
         if (EventLog.DISCOVERY.equals(c)) {
             // A new place is news; a shoe on the beach is not.
             if (PLACE_FOUND.contains(e.minute)) return 72;

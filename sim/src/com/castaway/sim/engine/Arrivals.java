@@ -543,11 +543,27 @@ public final class Arrivals {
             if (mother != null && leavers.contains(mother)) leavers.add(p);
             else stayers.add(p);
         }
+        // v2.0: nobody sails home and leaves a child alone on the beach.
+        // A child with no parent staying goes with the adults who leave
+        // (measured before: every adult boarded a ship and six children,
+        // two to twelve years old, were left to starve).
+        boolean adultLeaving = false;
+        for (Person p : leavers) if (p.ageYears >= 18) { adultLeaving = true; break; }
+        if (adultLeaving) {
+            for (Person p : new ArrayList<>(stayers)) {
+                if (p.ageYears >= 18) continue;
+                Person mo = sim.getPerson(p.motherId), fa = sim.getPerson(p.fatherId);
+                boolean parentStays = (mo != null && mo.alive && stayers.contains(mo))
+                        || (fa != null && fa.alive && stayers.contains(fa));
+                if (!parentStays) { stayers.remove(p); leavers.add(p); }
+            }
+        }
         String note = "boarded the " + ship + " and left the island for home";
         for (Person p : leavers) {
             Person mother = p.ageYears < 18 ? sim.getPerson(p.motherId) : null;
-            String n = mother != null && mother != p
+            String n = mother != null && mother != p && leavers.contains(mother)
                     ? "left the island with " + mother.firstName + " aboard the " + ship
+                    : p.ageYears < 18 ? "left the island aboard the " + ship + ", taken along with the others"
                     : note;
             sim.depart(p, n);
             departedIds.add(p.id);
