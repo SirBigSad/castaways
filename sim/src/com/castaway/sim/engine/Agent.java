@@ -1483,6 +1483,15 @@ public final class Agent {
                 startActivity(sim, p, Types.Activity.EAT, 20, "eats.");
                 return;
             }
+            // v2.0: children of six and up gather for themselves when the
+            // stores are empty, as forager children really do -- shellfish
+            // at low tide, fallen fruit. Before, six children of nine to
+            // twelve sat beside an empty store and starved once the last
+            // adult died.
+            if (p.ageYears >= 6 && !sim.isNight() && b.energy > 15) {
+                startActivity(sim, p, Types.Activity.FORAGE, 90, "goes looking for something to eat.");
+                return;
+            }
             // No food: stay close to mother and wait for the adults.
             Person mother = sim.getPerson(p.motherId);
             if (mother != null && mother.alive) {
