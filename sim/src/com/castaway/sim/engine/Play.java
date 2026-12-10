@@ -257,11 +257,18 @@ public final class Play {
         // shocked week after the wreck.
         if (Realism.campInNeed(sim)) moraleFactor *= 0.1;
         if (sim.dayNumber() < 7) moraleFactor = 0;
-        if (sim.playRng.chance(INVENT_CHANCE * moraleFactor)) maybeInventGame(sim);
-        if (sim.playRng.chance(CONTEST_CHANCE * moraleFactor)) maybeContest(sim);
-        if (sim.playRng.chance(PRANK_CHANCE * moraleFactor)) maybePrank(sim);
-        if (sim.playRng.chance(JOKE_CHANCE * moraleFactor)) maybeJoke(sim);
-        if (sim.playRng.chance(GAMBLE_CHANCE * moraleFactor)) maybeGamble(sim);
+        // v2.0: one bit of fun a day, not a race, a joke and a shell toss in the same minute.
+        // (All five coins are still tossed, so the random stream is unchanged.)
+        boolean invent = sim.playRng.chance(INVENT_CHANCE * moraleFactor);
+        boolean contest = sim.playRng.chance(CONTEST_CHANCE * moraleFactor);
+        boolean prank = sim.playRng.chance(PRANK_CHANCE * moraleFactor);
+        boolean joke = sim.playRng.chance(JOKE_CHANCE * moraleFactor);
+        boolean gamble = sim.playRng.chance(GAMBLE_CHANCE * moraleFactor);
+        if (invent) maybeInventGame(sim);
+        else if (contest) maybeContest(sim);
+        else if (prank) maybePrank(sim);
+        else if (joke) maybeJoke(sim);
+        else if (gamble) maybeGamble(sim);
         if (hasPlayableChild(sim) && sim.playRng.chance(KIDS_GAME_CHANCE * moraleFactor)) {
             maybeKidsGame(sim);
         }
@@ -501,7 +508,7 @@ public final class Play {
         if (RACE.equals(type)) {
             return Phrasing.pick(sim,
                     who + " raced along the beach, and " + winner.firstName + " won by a clear stretch.",
-                    "A foot race on the sand — " + who + " — and " + winner.firstName + " crossed the driftwood line first.",
+                    "A foot race on the sand: " + winner.firstName + " beat " + who + " to the driftwood line.",
                     winner.firstName + " won the race down the beach, with " + who + " close behind.");
         }
         if (WRESTLING.equals(type)) {

@@ -2095,6 +2095,13 @@ public final class Sim {
         // One person sheltering from a storm is worth a line; eight in a row are not.
         if (EventLog.WEATHER.equals(category) && personId >= 0
                 && Phrasing.usedWithin(this, claimed, 1440)) return;
+        // v2.0: someone out on the raft, or lost beyond the island, is not
+        // in camp. Dozens of camp systems (games, councils, meals, moods)
+        // never checked, so three people could sail at dawn and still run
+        // a foot race at ten. Their camp lines are dropped here, at the one
+        // place every line passes; lines about the sea itself are kept.
+        if (!EventLog.isPermanentCategory(category) && !EventLog.DAILY.equals(category)
+                && awayLeak(personId, claimed)) return;
         // Routine chores are told now and then, not every time.
         if (!EventLog.isPermanentCategory(category) && LogQuiet.skip(this, minute, personId, claimed)) return;
         Phrasing.markUsed(this, minute, claimed);
@@ -2112,6 +2119,32 @@ public final class Sim {
                 }
             }
         }
+    }
+
+    private static final java.util.regex.Pattern SEA_WORDS = java.util.regex.Pattern.compile(
+            "\\b(raft|sea|sail\\w*|paddl\\w*|horizon|adrift|voyage|waves?|canoe|shore|drift\\w*)\\b",
+            java.util.regex.Pattern.CASE_INSENSITIVE);
+
+    /** True when a camp line is about, or names, someone who is away at sea or missing. */
+    private boolean awayLeak(int personId, String text) {
+        if (people == null || text == null) return false;
+        boolean anyAway = false;
+        for (Person p : people) {
+            if (p.alive && Escape.isAway(this, p.id)) { anyAway = true; break; }
+        }
+        if (!anyAway) return false;
+        if (SEA_WORDS.matcher(text).find()) return false;
+        if (personId >= 0 && Escape.isAway(this, personId)) return true;
+        for (Person p : people) {
+            if (!p.alive || !Escape.isAway(this, p.id)) continue;
+            int i = text.indexOf(p.firstName);
+            if (i < 0) continue;
+            int end = i + p.firstName.length();
+            boolean wordEnd = end >= text.length() || !Character.isLetter(text.charAt(end));
+            boolean wordStart = i == 0 || !Character.isLetter(text.charAt(i - 1));
+            if (wordStart && wordEnd) return true;
+        }
+        return false;
     }
 
     // -------------------------------------------------------------- queries

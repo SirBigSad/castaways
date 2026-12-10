@@ -522,6 +522,9 @@ public final class Escape {
         Escape e = sim.escape;
         if (e.raftStage >= RAFT_STAGES) return false;
         if (sim.isNight()) return false;
+        // v2.0: nobody starts the next raft the morning the last one sailed.
+        // The camp waits to learn what became of it -- a season at least.
+        if (e.voyageStartMinute >= 0 && sim.elapsedMinutes - e.voyageStartMinute < 120L * Sim.DAY_MINUTES) return false;
         if (p.pregnant || p.body.overallHealth() < 40 || p.body.energy < 20) return false;
         // v1.8.12 W5: the check is per session now, not per stage — a
         // camp short of a whole stage's wood can still put a session in.

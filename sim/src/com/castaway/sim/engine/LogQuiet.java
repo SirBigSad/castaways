@@ -23,7 +23,7 @@ final class LogQuiet {
         {"stream-low", 0, 6 * DAY, "stream is running low"},
         {"parched", 0, DAY, "wakes up parched"},
         {"ate-own", 0, DAY, "ate from what "},
-        {"store", 1, 30 * DAY, "own store", "stash", "little store", "reserve", "set aside", "private store",
+        {"store", 0, 4 * DAY, "own store", "stash", "little store", "reserve", "set aside", "private store",
                 "tucked food away", "tucked a meal", "hid a meal", "saved a meal", "wrapped a meal"},
         {"wash", 1, 6 * DAY, "scrubbed", "bathed", "washed in", "a long wash", "wash in the"},
         {"wood-none", 0, 2 * DAY, "went for firewood and found almost nothing"},
