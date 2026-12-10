@@ -51,6 +51,7 @@ final class Screens {
     // ================================================================ Today
 
     static void today(final CodexNav nav, Sim sim, LinearLayout page, String awaySummary) {
+        Facts.noteFaces(sim);
         Context c = nav.context();
         long now = sim.elapsedMinutes;
         List<Person> here = new ArrayList<>();
@@ -302,6 +303,7 @@ final class Screens {
     // =============================================================== People
 
     static void people(final CodexNav nav, Sim sim, LinearLayout page) {
+        Facts.noteFaces(sim);
         Context c = nav.context();
         int alive = 0, lost = 0;
         for (Person p : sim.people) { if (Facts.present(p)) alive++; else if (!p.alive) lost++; }
@@ -420,6 +422,7 @@ final class Screens {
     // =============================================================== Person
 
     static void person(final CodexNav nav, Sim sim, LinearLayout page, int id) {
+        Facts.noteFaces(sim);
         Context c = nav.context();
         final Person p = Facts.byId(sim, id);
         if (p == null) {
@@ -705,6 +708,7 @@ final class Screens {
     // =============================================================== Island
 
     static void island(final CodexNav nav, Sim sim, LinearLayout page) {
+        Facts.noteFaces(sim);
         Context c = nav.context();
         long now = sim.elapsedMinutes;
         boolean rough = false;
@@ -850,6 +854,7 @@ final class Screens {
 
     /** {@code who} is 0 for the whole island, or a person's id + 1. */
     static void history(final CodexNav nav, Sim sim, LinearLayout page, int who) {
+        Facts.noteFaces(sim);
         Context c = nav.context();
         final int personId = who - 1;
         Person p = personId >= 0 ? Facts.byId(sim, personId) : null;
@@ -922,6 +927,7 @@ final class Screens {
 
     /** Body, mind, skills and ties for one person, in the new look. */
     static void personData(final CodexNav nav, Sim sim, LinearLayout page, int id) {
+        Facts.noteFaces(sim);
         Context c = nav.context();
         final Person p = Facts.byId(sim, id);
         if (p == null) return;
@@ -1042,6 +1048,7 @@ final class Screens {
     // ================================================================ Place
 
     static void place(final CodexNav nav, Sim sim, LinearLayout page, final Types.Place pl) {
+        Facts.noteFaces(sim);
         Context c = nav.context();
         View.OnClickListener back = new View.OnClickListener() {
             @Override public void onClick(View v) { nav.goBack(); }

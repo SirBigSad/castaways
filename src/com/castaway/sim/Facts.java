@@ -41,6 +41,11 @@ final class Facts {
 
     static boolean present(Person p) { return p.alive && !p.departed; }
 
+    /** Tells the drawing kit who is who, so people without a portrait get a drawn figure. */
+    static void noteFaces(Sim sim) {
+        for (Person p : sim.people) Ui.HINTS.put(p.firstName, new int[]{p.female ? 1 : 0, p.ageYears});
+    }
+
     static boolean asleep(Person p) { return p.activity == Types.Activity.SLEEP; }
 
     static String place(Types.Place p) {

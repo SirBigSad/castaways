@@ -336,7 +336,10 @@ public final class GreatWorks {
                     work += 2.0 + sim.greatWorksRng.range(0.0, 2.0);
                 }
             }
-            p.workDone += work;
+            // v2.0: cap at the total here, where the work is done. Before,
+            // only loading capped it, so a finished project's number changed
+            // the first time the island was saved and reopened.
+            p.workDone = Math.min(p.workTotal, p.workDone + work);
             logMilestone(sim, p, builder);
             if (p.workDone >= p.workTotal) completeProject(sim, p, builder);
         }

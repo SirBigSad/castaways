@@ -262,8 +262,62 @@ public final class Ui {
         return f;
     }
 
-    /** Initial-on-tint stand-in for a missing picture. */
-    public static TextView initial(Context c, String name, float sp, float radiusDp) {
+    /** What is known about people who have no portrait: name -> {female(1/0), age}. */
+    public static final java.util.Map<String, int[]> HINTS = new java.util.HashMap<>();
+
+    /** Stand-in for a missing picture: a simple drawn figure for a person, an initial otherwise. */
+    public static View initial(Context c, String name, float sp, float radiusDp) {
+        final int[] hint = name == null ? null : HINTS.get(name);
+        if (hint != null) {
+            final int h = Math.abs(name.hashCode());
+            final int[] skins = {0xFFF2D3B8, 0xFFE4B592, 0xFFC98F68, 0xFFA36B49, 0xFF7B4E36};
+            final int[] hairs = {0xFF2B2320, 0xFF4A342A, 0xFF7A5236, 0xFFB98A4E, 0xFF1F1B1A};
+            final int[] shirts = {0xFFD98E5F, 0xFF8FA66B, 0xFF7FB9B6, 0xFFC9A77E, 0xFFB58FBF};
+            final int[] backs = {0xFF9DB7A8, 0xFFD9B79A, 0xFFB7B4D4, 0xFFA9BE9A, 0xFFE0A79A};
+            View v = new View(c) {
+                final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+                @Override protected void onDraw(Canvas cv) {
+                    float w = getWidth(), ht = getHeight(), u = Math.min(w, ht) / 100f;
+                    float cx = w / 2f, base = ht;
+                    boolean female = hint[0] == 1;
+                    int age = hint[1];
+                    boolean baby = age < 3, child = age < 13;
+                    cv.drawColor(backs[h % 5]);
+                    float headR = (baby ? 27 : child ? 24 : 21) * u;
+                    float headY = base - (baby ? 52 : child ? 56 : 62) * u;
+                    int hair = age >= 58 ? 0xFFD8D4CE : hairs[(h / 5) % 5];
+                    p.setStyle(Paint.Style.FILL);
+                    if (female && !baby) { // long hair behind the shoulders
+                        p.setColor(hair);
+                        cv.drawRoundRect(new RectF(cx - headR * 1.25f, headY - headR * 0.9f, cx + headR * 1.25f,
+                                headY + headR * 1.9f), headR, headR, p);
+                    }
+                    p.setColor(shirts[(h / 25) % 5]);
+                    cv.drawOval(new RectF(cx - 40 * u, base - (baby ? 24 : 30) * u, cx + 40 * u, base + 30 * u), p);
+                    p.setColor(skins[(h / 125) % 5]);
+                    cv.drawRect(cx - 7 * u, headY + headR * 0.6f, cx + 7 * u, base - 22 * u, p);
+                    cv.drawCircle(cx, headY, headR, p);
+                    p.setColor(hair);
+                    if (baby) {
+                        cv.drawArc(new RectF(cx - headR * 0.5f, headY - headR * 1.15f, cx + headR * 0.5f,
+                                headY - headR * 0.55f), 180, 180, true, p);
+                    } else {
+                        cv.drawArc(new RectF(cx - headR * 1.06f, headY - headR * 1.12f, cx + headR * 1.06f,
+                                headY + headR * 0.7f), 180, 180, true, p);
+                    }
+                    p.setColor(0xFF2B2320);
+                    cv.drawCircle(cx - headR * 0.36f, headY + headR * 0.12f, 2.2f * u, p);
+                    cv.drawCircle(cx + headR * 0.36f, headY + headR * 0.12f, 2.2f * u, p);
+                    p.setStyle(Paint.Style.STROKE);
+                    p.setStrokeWidth(1.8f * u);
+                    p.setStrokeCap(Paint.Cap.ROUND);
+                    cv.drawArc(new RectF(cx - headR * 0.3f, headY + headR * 0.2f, cx + headR * 0.3f,
+                            headY + headR * 0.62f), 20, 140, false, p);
+                }
+            };
+            clip(v, radiusDp);
+            return v;
+        }
         String n = name == null || name.isEmpty() ? "?" : name;
         int[] tint = TINTS[Math.abs(n.hashCode()) % TINTS.length];
         TextView t = text(c, n.substring(0, 1).toUpperCase(), sp, tint[1], W_BOLD);
