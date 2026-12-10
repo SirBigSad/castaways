@@ -121,7 +121,12 @@ final class Screens {
 
         // Catch-up: what happened since the user last looked
         long seen = seenUpTo(sim);
-        if (seen >= 0 && now - seen >= 180) Ui.add(page, catchUp(nav, sim, seen), 22, true);
+        if (seen >= 0 && now - seen >= 180) {
+            long t0 = android.os.SystemClock.uptimeMillis();
+            Ui.add(page, catchUp(nav, sim, seen), 22, true);
+            long ms = android.os.SystemClock.uptimeMillis() - t0;
+            if (ms > 80) android.util.Log.i("MainActivity", "slow catch-up card: " + ms + " ms");
+        }
 
         // Awake now
         LinearLayout h1 = Ui.heading(c, awake.isEmpty() ? "Everyone is asleep" : "Awake now", "Everyone",

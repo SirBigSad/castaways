@@ -849,6 +849,7 @@ public class MainActivity extends Activity {
         final int scrollY = pendingScroll >= 0 ? pendingScroll : mainScroll.getScrollY();
         pendingScroll = -1;
         Page page = stack.get(stack.size() - 1);
+        final long renderStart = android.os.SystemClock.uptimeMillis();
         content.removeAllViews();
         applyContentPadding(page.kind);
         try {
@@ -921,6 +922,8 @@ public class MainActivity extends Activity {
             err.setTextColor(CodexTheme.TEXT_PRIMARY);
             content.addView(err);
         }
+        long renderMs = android.os.SystemClock.uptimeMillis() - renderStart;
+        if (renderMs > 150) Log.i(TAG, "slow render: page " + page.kind + " took " + renderMs + " ms");
         rebuildTabBar(page.kind == PERSON || page.kind == CodexNav.PAGE_PERSON_DATA ? CodexNav.PAGE_ROSTER
                 : page.kind == PLACE ? CodexNav.PAGE_ISLAND : page.kind);
         mainScroll.post(new Runnable() {
