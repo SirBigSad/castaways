@@ -194,7 +194,8 @@ public final class Realism {
     static int earliestDay(Types.Activity a) {
         switch (a) {
             case MAKE_CLOTHES: case MAKE_SALT: case TEACH: case TEND_FARM: return 10;
-            case DRY_FOOD: case PLANT_TREE: case LEAD: return 6;
+            case PLANT_TREE: case LEAD: return 6;
+            case DRY_FOOD: return 3; // drying is what stops the first surplus rotting
             case MAKE_TOOL: case BUILD_COLLECTOR: case HUNT: case SWIM: return 2;
             default: return 0;
         }
