@@ -39,6 +39,17 @@ final class Screens {
     private static int peopleFilter = 0;
     /** History tab: false = key moments, true = everything. */
     private static boolean historyAll = false;
+    /** Real time the user last left the app (0 = nothing to catch up on). */
+    static long catchUpFromMs = 0;
+    /** Days opened up in History's summary view. */
+    private static final java.util.Set<Long> openDays = new java.util.HashSet<>();
+
+    /** The island minute the user last saw, or -1. */
+    private static long seenUpTo(Sim sim) {
+        if (catchUpFromMs <= 0) return -1;
+        long gone = Math.max(0, System.currentTimeMillis() - catchUpFromMs) / Sim.WALL_MS_PER_SIM_MINUTE;
+        return Math.max(0, sim.elapsedMinutes - Math.min(gone, 60L * Sim.DAY_MINUTES));
+    }
     /** How far back History reaches; grows with "Show earlier days". */
     private static int historyPages = 1;
 
@@ -108,24 +119,9 @@ final class Screens {
         // Camp gauges
         Ui.add(page, campGauges(c, sim, here.size()), 22, true);
 
-        // While you were away
-        if (awaySummary != null && !awaySummary.trim().isEmpty()) {
-            List<EventLog.Entry> missed = Facts.highlights(sim, now - 30L * Sim.DAY_MINUTES, 4, 65, -1);
-            if (!missed.isEmpty()) {
-                LinearLayout away = Ui.card(c, 20, 16);
-                away.addView(Ui.text(c, "WHILE YOU WERE AWAY", 12, Ui.CORAL, Ui.W_BOLD));
-                for (EventLog.Entry e : missed) {
-                    LinearLayout.LayoutParams ap = Ui.fill();
-                    ap.topMargin = Ui.dp(c, 8);
-                    long ago = sim.dayNumber() - e.minute / Sim.DAY_MINUTES;
-                    String when = ago <= 0 ? "Today" : ago == 1 ? "Yesterday" : ago + " days ago";
-                    away.addView(Ui.lines(Ui.text(c, when + " \u00b7 " + Facts.split(e.text)[0], 14, Ui.SUB,
-                            Ui.W_REGULAR), 2), ap);
-                }
-                away.setOnClickListener(go(nav, CodexNav.PAGE_LOG, 0));
-                Ui.add(page, away, 22, true);
-            }
-        }
+        // Catch-up: what happened since the user last looked
+        long seen = seenUpTo(sim);
+        if (seen >= 0 && now - seen >= 180) Ui.add(page, catchUp(nav, sim, seen), 22, true);
 
         // Awake now
         LinearLayout h1 = Ui.heading(c, awake.isEmpty() ? "Everyone is asleep" : "Awake now", "Everyone",
@@ -171,15 +167,16 @@ final class Screens {
 
         // Today
         long dayStart = now - (now % Sim.DAY_MINUTES);
-        List<EventLog.Entry> feed = varied(Facts.highlights(sim, dayStart, 30, 35, -1), 6);
-        if (feed.size() < 3) feed = varied(Facts.highlights(sim, now - Sim.DAY_MINUTES, 30, 25, -1), 6);
+        List<EventLog.Entry> feed = varied(sim, Facts.highlights(sim, dayStart, 60, 35, -1), 6);
+        if (feed.size() < 3) feed = varied(sim, Facts.highlights(sim, now - Sim.DAY_MINUTES, 60, 25, -1), 6);
         Ui.add(page, Ui.heading(c, feed.isEmpty() ? "A quiet day so far" : "Today", "History",
                 go(nav, CodexNav.PAGE_LOG, 0)), 22, true);
         if (!feed.isEmpty()) {
             LinearLayout list = Ui.card(c, 20, 0);
             list.setPadding(Ui.dp(c, 16), Ui.dp(c, 4), Ui.dp(c, 16), Ui.dp(c, 4));
-            for (int i = 0; i < feed.size(); i++) {
-                list.addView(Facts.feedRow(c, sim, feed.get(i), i == feed.size() - 1));
+            List<Facts.Row> rows = Facts.merged(sim, feed);
+            for (int i = 0; i < rows.size(); i++) {
+                list.addView(Facts.feedRow(c, sim, rows.get(i), i == rows.size() - 1));
             }
             Ui.add(page, list, 12, true);
         }
@@ -189,17 +186,102 @@ final class Screens {
     }
 
     /** Keeps a feed from being all one kind of news: at most two per category. */
-    private static List<EventLog.Entry> varied(List<EventLog.Entry> in, int max) {
+    private static List<EventLog.Entry> varied(Sim sim, List<EventLog.Entry> in, int max) {
         List<EventLog.Entry> out = new ArrayList<>();
         java.util.Map<String, Integer> seen = new java.util.HashMap<>();
+        int lines = 0;
+        java.util.Set<String> shapes = new java.util.HashSet<>();
         for (EventLog.Entry e : in) {
-            if (out.size() >= max) break;
+            String shape = e.category + e.text.replaceAll("[A-Z][a-z]+", "#");
+            if (shapes.contains(shape)) { out.add(e); continue; } // folds into a line already shown
+            if (lines >= max) continue;
             Integer n = seen.get(e.category);
             if (n != null && n >= 2) continue;
             seen.put(e.category, n == null ? 1 : n + 1);
+            shapes.add(shape);
+            lines++;
             out.add(e);
         }
         return out;
+    }
+
+    /** "Since you last looked": the whole gap in one card. */
+    private static View catchUp(final CodexNav nav, Sim sim, long seen) {
+        Context c = nav.context();
+        long now = sim.elapsedMinutes;
+        List<EventLog.Entry> all = sim.log.since(seen);
+        LinearLayout card = Ui.card(c, 24, 18);
+        card.addView(Ui.text(c, "SINCE YOU LAST LOOKED", 12, Ui.CORAL, Ui.W_BOLD));
+        long mins = now - seen;
+        long days = mins / Sim.DAY_MINUTES;
+        String span = days >= 2 ? days + " days passed" : days == 1 ? "A day passed"
+                : Math.max(1, mins / 60) + " hours passed";
+        LinearLayout.LayoutParams sp = Ui.fill();
+        sp.topMargin = Ui.dp(c, 6);
+        card.addView(Ui.text(c, span, 26, Ui.TEXT, Ui.W_BOLD), sp);
+
+        // The things that matter most, one line each
+        List<EventLog.Entry> big = new ArrayList<>();
+        List<String> hurt = new ArrayList<>();
+        int fireOut = 0, quiet = 0;
+        java.util.Set<Long> stormDays = new java.util.HashSet<>();
+        for (EventLog.Entry e : all) {
+            int w = Facts.weightOf(e);
+            if (w >= 70) big.add(e);
+            else if (w >= 65) {
+                Person p = Facts.byId(sim, e.personId);
+                if (p != null && !hurt.contains(p.firstName)) hurt.add(p.firstName);
+            }
+            if (Facts.fireWentOut(e)) fireOut++;
+            if (EventLog.WEATHER.equals(e.category) && e.text.toLowerCase().contains("storm")) {
+                stormDays.add(e.minute / Sim.DAY_MINUTES);
+            }
+            if (w >= 25) quiet++;
+        }
+        java.util.Collections.sort(big, new Comparator<EventLog.Entry>() {
+            @Override public int compare(EventLog.Entry a, EventLog.Entry b) {
+                int d = Facts.weightOf(b) - Facts.weightOf(a);
+                return d != 0 ? d : Long.compare(b.minute, a.minute);
+            }
+        });
+        List<Facts.Row> rows = Facts.merged(sim, big);
+        int shown = Math.min(rows.size(), 6);
+        if (shown > 0) {
+            LinearLayout list = Ui.col(c);
+            for (int i = 0; i < shown; i++) {
+                final Facts.Row r = rows.get(i);
+                View row = Facts.feedRow(c, sim, r, i == shown - 1);
+                if (r.e.personId >= 0) row.setOnClickListener(go(nav, CodexNav.PAGE_PERSON, r.e.personId));
+                list.addView(row);
+            }
+            LinearLayout.LayoutParams lp = Ui.fill();
+            lp.topMargin = Ui.dp(c, 4);
+            card.addView(list, lp);
+        }
+        // The rest, in a sentence or two
+        List<String> bits = new ArrayList<>();
+        if (rows.size() > shown) bits.add((rows.size() - shown) + " more big moments in History");
+        if (!hurt.isEmpty()) bits.add("Hurt or ill: " + Facts.join(hurt));
+        if (fireOut > 0) bits.add("The fire went out " + (fireOut == 1 ? "once" : fireOut + " times"));
+        if (!stormDays.isEmpty()) bits.add(stormDays.size() == 1 ? "One stormy day" : stormDays.size() + " stormy days");
+        if (shown == 0 && bits.isEmpty()) bits.add("Nothing big happened. Ordinary days");
+        for (String b : bits) {
+            LinearLayout.LayoutParams bp = Ui.fill();
+            bp.topMargin = Ui.dp(c, 8);
+            card.addView(Ui.text(c, b + ".", 14, Ui.SUB, Ui.W_REGULAR), bp);
+        }
+        LinearLayout buttons = Ui.row(c);
+        buttons.addView(Ui.button(c, "Day by day", go(nav, CodexNav.PAGE_LOG, 0)), Ui.weight());
+        buttons.addView(Ui.space(c, 10, 1));
+        TextView done = Ui.button(c, "Got it", new View.OnClickListener() {
+            @Override public void onClick(View v) { catchUpFromMs = 0; nav.refresh(); }
+        });
+        done.setTextColor(Ui.CORAL);
+        buttons.addView(done, Ui.weight());
+        LinearLayout.LayoutParams bp = Ui.fill();
+        bp.topMargin = Ui.dp(c, 14);
+        card.addView(buttons, bp);
+        return card;
     }
 
     private static TextView tag(Context c, String s, int color) {
@@ -328,6 +410,19 @@ final class Screens {
         }
         Ui.add(page, seg, 14, true);
 
+        // Who has news since the user last looked (a coral dot by the name)
+        newsFor = null;
+        long seen = seenUpTo(sim);
+        if (seen >= 0) {
+            newsFor = new java.util.HashSet<>();
+            for (EventLog.Entry e : sim.log.since(seen)) {
+                if (e.personId >= 0 && Facts.weightOf(e) >= 65) newsFor.add(e.personId);
+            }
+            if (!newsFor.isEmpty()) {
+                Ui.add(page, Ui.text(c, "A dot marks people with news since you last looked.", 13, Ui.SUB,
+                        Ui.W_REGULAR), 12, true);
+            }
+        }
         List<Person> list = new ArrayList<>();
         for (Person p : sim.people) {
             if (peopleFilter == 1 && !Facts.needsCare(sim, p)) continue;
@@ -350,6 +445,8 @@ final class Screens {
         }
         page.addView(Ui.space(c, 1, 16));
     }
+
+    private static java.util.Set<Integer> newsFor;
 
     private static void households(CodexNav nav, Sim sim, LinearLayout page, List<Person> present) {
         Context c = nav.context();
@@ -409,6 +506,13 @@ final class Screens {
         LinearLayout.LayoutParams ap = Ui.wrap();
         ap.leftMargin = Ui.dp(c, 6);
         nameRow.addView(Ui.text(c, Facts.age(p), 15, Ui.SUB, Ui.W_REGULAR), ap);
+        if (newsFor != null && newsFor.contains(p.id)) {
+            View dot = new View(c);
+            dot.setBackground(Ui.round(Ui.CORAL, 5, c));
+            LinearLayout.LayoutParams dp = Ui.lp(Ui.dp(c, 9), Ui.dp(c, 9));
+            dp.leftMargin = Ui.dp(c, 8);
+            nameRow.addView(dot, dp);
+        }
         body.addView(nameRow);
         Object[] st = Facts.status(sim, p);
         LinearLayout.LayoutParams cp = Ui.wrap();
@@ -875,7 +979,7 @@ final class Screens {
         seg.setBackground(Ui.round(Ui.CARD, 16, c));
         int sp = Ui.dp(c, 4);
         seg.setPadding(sp, sp, sp, sp);
-        String[] names = {"Key moments", "Everything"};
+        String[] names = {"Summary", "Everything"};
         for (int i = 0; i < 2; i++) {
             final boolean all = i == 1;
             boolean on = historyAll == all;
@@ -891,29 +995,39 @@ final class Screens {
         Ui.add(page, seg, 14, true);
 
         long now = sim.elapsedMinutes;
-        int minWeight = historyAll ? 1 : 55;
-        long span = (historyAll ? 2L : personId >= 0 ? 90L : 30L) * historyPages * Sim.DAY_MINUTES;
-        int cap = (historyAll ? 150 : 60) * historyPages;
-        List<EventLog.Entry> list = Facts.highlights(sim, now - span, cap, minWeight, personId);
-        if (list.isEmpty()) {
-            Ui.add(page, Ui.text(c, "Nothing to tell yet.", 15, Ui.SUB, Ui.W_REGULAR), 24, true);
-        }
-        long day = -1;
-        LinearLayout card = null;
-        for (int i = 0; i < list.size(); i++) {
-            EventLog.Entry e = list.get(i);
-            long d = e.minute / Sim.DAY_MINUTES;
-            if (d != day) {
-                day = d;
-                long ago = sim.dayNumber() - d;
-                String label = "Day " + (d + 1) + (ago == 0 ? " · today" : ago == 1 ? " · yesterday" : "");
-                Ui.add(page, Ui.text(c, label, 15, Ui.SUB, Ui.W_SEMI), 22, true);
-                card = Ui.card(c, 20, 0);
-                card.setPadding(Ui.dp(c, 16), Ui.dp(c, 4), Ui.dp(c, 16), Ui.dp(c, 4));
-                Ui.add(page, card, 10, true);
+        long span = (historyAll ? 2L : 10L) * historyPages * Sim.DAY_MINUTES;
+        if (historyAll) {
+            List<Facts.Row> list = Facts.merged(sim, Facts.highlights(sim, now - span, 400 * historyPages, 1, personId));
+            if (list.isEmpty()) Ui.add(page, Ui.text(c, "Nothing to tell yet.", 15, Ui.SUB, Ui.W_REGULAR), 24, true);
+            long day = -1;
+            LinearLayout card = null;
+            for (int i = 0; i < list.size(); i++) {
+                Facts.Row r = list.get(i);
+                long d = r.e.minute / Sim.DAY_MINUTES;
+                if (d != day) {
+                    day = d;
+                    Ui.add(page, Ui.text(c, dayLabel(sim, d), 15, Ui.SUB, Ui.W_SEMI), 22, true);
+                    card = Ui.card(c, 20, 0);
+                    card.setPadding(Ui.dp(c, 16), Ui.dp(c, 4), Ui.dp(c, 16), Ui.dp(c, 4));
+                    Ui.add(page, card, 10, true);
+                }
+                boolean last = i == list.size() - 1 || list.get(i + 1).e.minute / Sim.DAY_MINUTES != d;
+                card.addView(Facts.feedRow(c, sim, r, last));
             }
-            boolean last = i == list.size() - 1 || list.get(i + 1).minute / Sim.DAY_MINUTES != d;
-            card.addView(Facts.feedRow(c, sim, e, last));
+        } else {
+            // One small card per day: the big moments, then the rest as counts.
+            List<EventLog.Entry> all = Facts.highlights(sim, now - span, 100000, 25, personId);
+            long firstDay = Math.max(0, (now - span) / Sim.DAY_MINUTES);
+            long seenDay = seenUpTo(sim) < 0 ? Long.MAX_VALUE : seenUpTo(sim) / Sim.DAY_MINUTES;
+            boolean any = false;
+            for (long d = sim.dayNumber(); d >= firstDay; d--) {
+                List<EventLog.Entry> day = new ArrayList<>();
+                for (EventLog.Entry e : all) if (e.minute / Sim.DAY_MINUTES == d) day.add(e);
+                if (day.isEmpty() && personId >= 0) continue;
+                any = true;
+                Ui.add(page, dayCard(nav, sim, d, day, d >= seenDay), 12, true);
+            }
+            if (!any) Ui.add(page, Ui.text(c, "Nothing to tell yet.", 15, Ui.SUB, Ui.W_REGULAR), 24, true);
         }
         if (now - span > 0 && historyPages < 12) {
             Ui.add(page, Ui.button(c, "Show earlier days", new View.OnClickListener() {
@@ -921,6 +1035,77 @@ final class Screens {
             }), 22, true);
         }
         page.addView(Ui.space(c, 1, 16));
+    }
+
+    private static String dayLabel(Sim sim, long d) {
+        long ago = sim.dayNumber() - d;
+        return "Day " + (d + 1) + (ago == 0 ? " \u00b7 today" : ago == 1 ? " \u00b7 yesterday" : "");
+    }
+
+    /** A whole day in one small card. Tap to open it up. */
+    private static View dayCard(final CodexNav nav, Sim sim, final long d, List<EventLog.Entry> day, boolean fresh) {
+        Context c = nav.context();
+        final boolean open = openDays.contains(d);
+        LinearLayout card = Ui.card(c, 20, 0);
+        card.setPadding(Ui.dp(c, 16), Ui.dp(c, 14), Ui.dp(c, 16), Ui.dp(c, 12));
+        LinearLayout head = Ui.row(c);
+        head.addView(Ui.text(c, dayLabel(sim, d), 16, Ui.TEXT, Ui.W_BOLD));
+        if (fresh) {
+            LinearLayout.LayoutParams np = Ui.wrap();
+            np.leftMargin = Ui.dp(c, 8);
+            head.addView(Ui.chip(c, "New", Ui.CORAL, Ui.CORAL_BG), np);
+        }
+        View gap = new View(c);
+        head.addView(gap, Ui.weight());
+        head.addView(Ui.text(c, open ? "Close" : "Open", 13, Ui.CORAL, Ui.W_SEMI));
+        card.addView(head);
+
+        List<EventLog.Entry> key = new ArrayList<>(), rest = new ArrayList<>();
+        for (EventLog.Entry e : day) (Facts.weightOf(e) >= 65 ? key : rest).add(e);
+        List<Facts.Row> rows = Facts.merged(sim, open ? day : key);
+        int max = open ? rows.size() : Math.min(rows.size(), 4);
+        for (int i = 0; i < max; i++) card.addView(Facts.feedRow(c, sim, rows.get(i), i == max - 1));
+        if (!open) {
+            // Everything else that day, as counts
+            java.util.Map<String, Integer> counts = new java.util.LinkedHashMap<>();
+            int fireOut = 0;
+            for (EventLog.Entry e : rest) {
+                if (Facts.fireWentOut(e)) { fireOut++; continue; }
+                String mark = (String) Facts.badge(e.category)[0];
+                Integer n = counts.get(mark);
+                counts.put(mark, n == null ? 1 : n + 1);
+            }
+            List<View> chips = new ArrayList<>();
+            if (rows.size() > max) chips.add(Ui.chip(c, "+" + (rows.size() - max) + " more big moments", Ui.CORAL, Ui.CORAL_BG));
+            if (fireOut > 0) chips.add(Ui.chip(c, fireOut == 1 ? "Fire went out" : "Fire went out \u00d7" + fireOut, Ui.AMBER, Ui.AMBER_BG));
+            String[][] words = {{"CARE", "health"}, {"FOOD", "food"}, {"WATER", "water"}, {"FIRE", "fire"},
+                    {"SKY", "weather"}, {"CAMP", "camp life"}, {"HOME", "shelter"}, {"WORK", "work"}};
+            for (String[] w : words) {
+                Integer n = counts.get(w[0]);
+                if (n != null) chips.add(Ui.chip(c, n + " " + w[1], Ui.SUB, Ui.RAISED));
+            }
+            if (rows.isEmpty() && chips.isEmpty()) {
+                LinearLayout.LayoutParams qp = Ui.fill();
+                qp.topMargin = Ui.dp(c, 6);
+                card.addView(Ui.text(c, "A quiet day.", 14, Ui.SUB, Ui.W_REGULAR), qp);
+            } else if (!chips.isEmpty()) {
+                if (rows.isEmpty()) {
+                    LinearLayout.LayoutParams qp = Ui.fill();
+                    qp.topMargin = Ui.dp(c, 6);
+                    card.addView(Ui.text(c, "Nothing big. An ordinary day.", 14, Ui.SUB, Ui.W_REGULAR), qp);
+                }
+                LinearLayout.LayoutParams fp = Ui.fill();
+                fp.topMargin = Ui.dp(c, 10);
+                card.addView(flow(c, chips), fp);
+            }
+        }
+        card.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                if (open) openDays.remove(d); else openDays.add(d);
+                nav.refresh();
+            }
+        });
+        return card;
     }
 
     // ========================================================== More detail

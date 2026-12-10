@@ -275,7 +275,56 @@ final class Facts {
         return new String[]{t.substring(0, cut).trim(), t.substring(cut).trim()};
     }
 
+    /** One line of a feed: an entry, plus how many near-identical ones it stands for. */
+    static final class Row {
+        final EventLog.Entry e;
+        int count = 1;
+        final List<String> also = new ArrayList<>();
+        Row(EventLog.Entry e) { this.e = e; }
+    }
+
+    /**
+     * Folds together entries that say the same thing about different
+     * people on the same day ("X ate some of the stores that tasted off"),
+     * so ten lines of the same news read as one.
+     */
+    static List<Row> merged(Sim sim, List<EventLog.Entry> in) {
+        List<String> names = new ArrayList<>();
+        for (Person p : sim.people) if (!names.contains(p.firstName)) names.add(p.firstName);
+        java.util.Map<String, Row> seen = new java.util.HashMap<>();
+        List<Row> out = new ArrayList<>();
+        for (EventLog.Entry e : in) {
+            String t = e.text;
+            for (String n : names) if (t.contains(n)) t = t.replace(n, "{p}");
+            t = t.replaceAll("\\d+", "#");
+            String key = e.category + "|" + (e.minute / Sim.DAY_MINUTES) + "|" + t;
+            Row r = seen.get(key);
+            if (r == null || weightOf(e) >= 80) {
+                r = new Row(e);
+                seen.put(key, r);
+                out.add(r);
+            } else {
+                r.count++;
+                Person who = byId(sim, e.personId);
+                Person first = byId(sim, r.e.personId);
+                if (who != null && (first == null || who.id != first.id) && !r.also.contains(who.firstName)) {
+                    r.also.add(who.firstName);
+                }
+            }
+        }
+        return out;
+    }
+
+    static View feedRow(Context c, Sim sim, Row row, boolean last) {
+        View v = feedRow(c, sim, row.e, last, row.count, row.also);
+        return v;
+    }
+
     static View feedRow(Context c, Sim sim, EventLog.Entry e, boolean last) {
+        return feedRow(c, sim, e, last, 1, null);
+    }
+
+    static View feedRow(Context c, Sim sim, EventLog.Entry e, boolean last, int count, List<String> also) {
         LinearLayout wrap = Ui.col(c);
         LinearLayout r = Ui.row(c);
         r.setPadding(0, Ui.dp(c, 12), 0, Ui.dp(c, 12));
@@ -287,6 +336,10 @@ final class Facts {
         r.addView(badge, Ui.lp(Ui.dp(c, 40), Ui.dp(c, 40)));
         LinearLayout mid = Ui.col(c);
         String[] parts = split(e.text);
+        if (count > 1) {
+            parts[1] = also != null && !also.isEmpty()
+                    ? "Also " + join(also) + "." : "Happened " + count + " times that day.";
+        }
         mid.addView(Ui.lines(Ui.text(c, parts[0], 15, Ui.TEXT, Ui.W_SEMI), parts[1] == null ? 3 : 2));
         if (parts[1] != null) {
             LinearLayout.LayoutParams p = Ui.fill();
@@ -296,7 +349,8 @@ final class Facts {
         LinearLayout.LayoutParams mp = Ui.weight();
         mp.leftMargin = Ui.dp(c, 12); mp.rightMargin = Ui.dp(c, 10);
         r.addView(mid, mp);
-        r.addView(Ui.text(c, clock(sim, e.minute), 12, Ui.SUB, Ui.W_REGULAR));
+        r.addView(Ui.text(c, count > 1 ? "\u00d7" + count : clock(sim, e.minute), 12,
+                count > 1 ? Ui.CORAL : Ui.SUB, count > 1 ? Ui.W_BOLD : Ui.W_REGULAR));
         wrap.addView(r);
         if (!last) {
             View line = new View(c);
@@ -304,6 +358,26 @@ final class Facts {
             wrap.addView(line, Ui.lp(LinearLayout.LayoutParams.MATCH_PARENT, Math.max(1, Ui.dp(c, 1) / 2 + 1)));
         }
         return wrap;
+    }
+
+    static String join(List<String> names) {
+        if (names.isEmpty()) return "";
+        if (names.size() == 1) return names.get(0);
+        StringBuilder sb = new StringBuilder();
+        int shown = Math.min(names.size(), 4);
+        for (int i = 0; i < shown; i++) {
+            if (i > 0) sb.append(i == shown - 1 && names.size() <= 4 ? " and " : ", ");
+            sb.append(names.get(i));
+        }
+        if (names.size() > 4) sb.append(" and ").append(names.size() - 4).append(" more");
+        return sb.toString();
+    }
+
+    static boolean fireWentOut(EventLog.Entry e) {
+        if (!EventLog.FIRE.equals(e.category)) return false;
+        String t = e.text;
+        return t.contains("gone out") || t.contains("fire is out") || t.contains("No fire now")
+                || t.contains("fire died");
     }
 
     // -------------------------------------------------------- conversations

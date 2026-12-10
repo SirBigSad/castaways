@@ -299,6 +299,14 @@ public class MainActivity extends Activity {
         super.onResume();
         paused = false;
         handler.postDelayed(refreshRunnable, REFRESH_MS);
+        // v2.0: away for half an hour or more (five island hours)? Offer a catch-up.
+        try {
+            long left = SimStore.lastViewedMs();
+            if (ready && left > 0 && Screens.catchUpFromMs == 0
+                    && System.currentTimeMillis() - left >= 30 * 60_000L) {
+                Screens.catchUpFromMs = left;
+            }
+        } catch (Exception ignored) { }
         if (ready) {
             new Thread(new Runnable() {
                 @Override public void run() {
@@ -324,6 +332,13 @@ public class MainActivity extends Activity {
         super.onPause();
         paused = true;
         handler.removeCallbacks(refreshRunnable);
+        // v2.0: remember when the user left, so the next visit can say
+        // what happened since -- but only after a visit long enough to
+        // have read the last catch-up.
+        // An unread catch-up keeps its starting point until "Got it".
+        if (ready && Screens.catchUpFromMs == 0) {
+            try { SimStore.markViewed(); } catch (Exception ignored) { }
+        }
     }
 
     @Override
@@ -701,13 +716,14 @@ public class MainActivity extends Activity {
                 loadedSim = sim;
                 long lastViewed = SimStore.lastViewedMs();
                 if (lastViewed > 0) {
+                    if (System.currentTimeMillis() - lastViewed >= 30 * 60_000L) Screens.catchUpFromMs = lastViewed;
                     List<EventLog.Entry> since = SimStore.eventsSince(lastViewed);
                     awaySummary = buildAwaySummary(sim, since, lastViewed);
                 } else {
                     awaySummary = null; // first run: welcome card instead
                 }
             }
-            SimStore.markViewed();
+            if (Screens.catchUpFromMs == 0) SimStore.markViewed();
         } catch (Exception e) {
             Log.e(TAG, "failed to load world", e);
             content.removeAllViews();

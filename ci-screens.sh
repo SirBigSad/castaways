@@ -19,6 +19,7 @@ tap() { adb shell input tap "$1" "$2"; sleep 3; }
 up() { adb shell input swipe 540 1700 540 600 400; sleep 2; }
 shot 01-intro; adb shell input keyevent 4; sleep 2
 shot 01-today; up; shot 02-today-b; up; shot 03-today-c
+adb shell input swipe 540 700 540 1900 300; adb shell input swipe 540 700 540 1900 300; sleep 2
 tap 422 2190; shot 04-people; up; shot 05-people-b
 adb shell input swipe 540 700 540 1900 300; sleep 2
 tap 300 900; shot 06-person; up; shot 07-person-b
@@ -27,6 +28,7 @@ tap 300 900; up; up; up; up; shot 09-person-end
 adb shell input tap 780 1970; sleep 3; shot 09b-person-detail; up; shot 09c-person-detail-b
 tap 658 2190; shot 10-island; up; shot 11-island-b
 adb shell input swipe 540 700 540 1900 300; sleep 2; tap 300 1500; shot 11b-place; up; shot 11c-place-b
-tap 894 2190; shot 12-history; tap 780 390; shot 13-history-everything
+tap 894 2190; shot 12-history; up; shot 12b-history-b; adb shell input swipe 540 700 540 1900 300; sleep 2
+tap 540 700; shot 12c-history-day-open; tap 780 390; shot 13-history-everything
 adb logcat -d -s MainActivity:* AndroidRuntime:E SimStore:* | tail -60 > shots/log.txt
 ls -la shots
