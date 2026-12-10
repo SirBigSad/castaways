@@ -42,7 +42,12 @@ final class Facts {
     static boolean present(Person p) { return p.alive && !p.departed; }
 
     /** Tells the drawing kit who is who, so people without a portrait get a drawn figure. */
+    /** Minutes at which a new place was found (set on each render). */
+    static final java.util.Set<Long> PLACE_FOUND = new java.util.HashSet<>();
+
     static void noteFaces(Sim sim) {
+        PLACE_FOUND.clear();
+        for (long m : sim.island.discoveredMinute) if (m > 0) PLACE_FOUND.add(m);
         for (Person p : sim.people) Ui.HINTS.put(p.firstName, new int[]{p.female ? 1 : 0, p.ageYears});
     }
 
@@ -213,7 +218,12 @@ final class Facts {
                     || t.contains("is the camp's")) return 50;
             return 66; // weddings, arrivals, firsts: worth a line, below a death or a birth
         }
-        if (EventLog.DISCOVERY.equals(c) || EventLog.FACTION.equals(c)) return 70;
+        if (EventLog.FACTION.equals(c)) return 70;
+        if (EventLog.DISCOVERY.equals(c)) {
+            // A new place is news; a shoe on the beach is not.
+            if (PLACE_FOUND.contains(e.minute)) return 72;
+            return e.text.contains("ruins") || e.text.contains("wreck") ? 50 : 35;
+        }
         if (EventLog.HEALTH.equals(c)) {
             String t = e.text;
             if (t.contains("insect") || t.contains("bites")) return 0;
@@ -221,6 +231,7 @@ final class Facts {
                     || t.contains("collapsed") || t.contains("infect") || t.contains("unconscious")
                     || t.contains("labour") || t.contains("attack") || t.contains("poison")
                     || t.contains("bitten by") || t.contains("nearly drowned") || t.contains("dying");
+            if (t.contains("wash") || t.contains("bath") || t.contains("scrub") || t.contains("rinse")) return 20;
             return grave ? 65 : 45;
         }
         if (EventLog.FIRE.equals(c)) return 55;
