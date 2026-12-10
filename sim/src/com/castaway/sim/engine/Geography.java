@@ -45,6 +45,14 @@ public final class Geography {
             case SIGNAL_POINT: return new double[]{9.4, 3.8};
             case FAR_BEACH: return new double[]{3.0, 7.4};
             case BIRD_ROCKS: return new double[]{5.2, 7.7};
+            case BAMBOO_GROVE: return new double[]{3.2, 3.3};
+            case IRONWOOD_STAND: return new double[]{7.6, 3.5};
+            case SWAMP: return new double[]{2.5, 5.8};
+            case LAKE: return new double[]{4.3, 6.3};
+            case HIGH_PEAK: return new double[]{7.3, 5.8};
+            case NORTH_REEF: return new double[]{6.8, 7.0};
+            case SEA_CAVES: return new double[]{9.0, 5.0};
+            case ISLET: return new double[]{0.4, 4.6};
             default: return new double[]{5.0, 0.6};
         }
     }
@@ -52,9 +60,10 @@ public final class Geography {
     /** Walking speed toward a place, km/h: open sand is fast, steep ground slow. */
     static double speed(Types.Place p) {
         switch (p) {
-            case BEACH: case COVE: case FAR_BEACH: case LAGOON: return 4.0;
-            case JUNGLE: case STREAM: case MANGROVE: case VALLEY: return 3.0;
-            case HILLTOP: case CLIFFS: case CRATER: case SIGNAL_POINT: case BIRD_ROCKS: return 2.0;
+            case BEACH: case COVE: case FAR_BEACH: case LAGOON: case NORTH_REEF: return 4.0;
+            case JUNGLE: case STREAM: case MANGROVE: case VALLEY: case BAMBOO_GROVE: case LAKE: return 3.0;
+            case HILLTOP: case CLIFFS: case CRATER: case SIGNAL_POINT: case BIRD_ROCKS:
+            case SWAMP: case HIGH_PEAK: case SEA_CAVES: case ISLET: return 2.0;
             default: return 2.5;
         }
     }
@@ -118,6 +127,31 @@ public final class Geography {
         sim.log(sim.elapsedMinutes, EventLog.SOCIAL, p.id, p.firstName + " and " + best.firstName
                 + " walked out to the " + where + " together rather than go alone.");
         return best;
+    }
+
+    /**
+     * Whether a place can be stumbled on yet. Some corners are only found
+     * from somewhere already known: nobody reaches the second peak before
+     * they have been up into the high ground, the sea caves show only from
+     * the eastern headlands, the lake lies beyond the valley, and the
+     * islet needs a flat calm sea, a year's nerve and a west-shore start.
+     */
+    static boolean reachable(Sim sim, Types.Place p) {
+        Island is = sim.island;
+        switch (p) {
+            case HIGH_PEAK: return is.isDiscovered(Types.Place.CRATER) || is.isDiscovered(Types.Place.OLD_SETTLEMENT);
+            case SEA_CAVES: return is.isDiscovered(Types.Place.SIGNAL_POINT) || is.isDiscovered(Types.Place.CLIFFS);
+            case LAKE: return is.isDiscovered(Types.Place.VALLEY);
+            case SWAMP: return is.isDiscovered(Types.Place.FALLS) || is.isDiscovered(Types.Place.BAMBOO_GROVE);
+            case NORTH_REEF: return is.isDiscovered(Types.Place.CRATER) || is.isDiscovered(Types.Place.BIRD_ROCKS)
+                    || is.isDiscovered(Types.Place.HIGH_PEAK);
+            case BIRD_ROCKS: case FAR_BEACH: return is.isDiscovered(Types.Place.VALLEY) || is.isDiscovered(Types.Place.CRATER)
+                    || is.isDiscovered(Types.Place.LAKE);
+            case CRATER: return is.isDiscovered(Types.Place.HILLTOP);
+            case ISLET: return sim.elapsedMinutes / 1440 >= 300 && Ocean.seaState(sim) <= 1
+                    && (is.isDiscovered(Types.Place.SWAMP) || is.isDiscovered(Types.Place.MANGROVE));
+            default: return true;
+        }
     }
 
     /** Too far from camp to walk home tonight (more than two hours). */

@@ -57,6 +57,11 @@ public final class Insects {
             case CRATER: return 100; // hot rock, almost nothing lives there
             case FAR_BEACH: return 1200;
             case SIGNAL_POINT: return 150;
+            case SWAMP: return 4500; // the worst mosquito ground on the island
+            case BAMBOO_GROVE: return 1500;
+            case IRONWOOD_STAND: return 2500;
+            case LAKE: return 1200;
+            case HIGH_PEAK: return 60;
             default: return 500; // COVE
         }
     }
@@ -87,6 +92,11 @@ public final class Insects {
         byPlace[Types.Place.CRATER.ordinal()] = 80;
         byPlace[Types.Place.FAR_BEACH.ordinal()] = 1000;
         byPlace[Types.Place.SIGNAL_POINT.ordinal()] = 120;
+        byPlace[Types.Place.SWAMP.ordinal()] = 4000;
+        byPlace[Types.Place.BAMBOO_GROVE.ordinal()] = 1200;
+        byPlace[Types.Place.IRONWOOD_STAND.ordinal()] = 2000;
+        byPlace[Types.Place.LAKE.ordinal()] = 1000;
+        byPlace[Types.Place.HIGH_PEAK.ordinal()] = 40;
     }
 
     /** Total insects on the island. */

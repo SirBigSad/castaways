@@ -20,7 +20,13 @@ public final class Types {
         // v2.0 "a real island": appended at the end only. LAGOON is the
         // reef-sheltered water east of the cove (fishable in any sea);
         // BIRD_ROCKS is the seabird colony on the north shore (eggs in season).
-        LAGOON, BIRD_ROCKS
+        LAGOON, BIRD_ROCKS,
+        // v2.0 "bigger island": appended at the end only. Eight more
+        // corners of a ten-kilometre island: bamboo and hardwood to cut,
+        // a swamp, an inland lake, a second peak, a reef on the north
+        // shore, sea caves under the east cliffs, and an islet off the
+        // west coast that can only be reached across calm water.
+        BAMBOO_GROVE, IRONWOOD_STAND, SWAMP, LAKE, HIGH_PEAK, NORTH_REEF, SEA_CAVES, ISLET
     }
 
     /** Tracked island resources (quantities in Island). */

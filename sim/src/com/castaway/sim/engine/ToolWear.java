@@ -44,6 +44,9 @@ public final class ToolWear {
         Tool t = findTool(sim, type);
         if (t == null) return;
         double prev = t.condition;
+        // v2.0 bigger island: hafts and shafts cut from the ironwood stand
+        // outlast the soft jungle wood by a long way.
+        if (sim.island.isDiscovered(Types.Place.IRONWOOD_STAND)) amount *= 0.6;
         t.condition = Body.clamp(t.condition - amount, WEAR_FLOOR, 100);
         String name = type.name().toLowerCase().replace('_', ' ');
         if (prev >= 50 && t.condition < 50) {

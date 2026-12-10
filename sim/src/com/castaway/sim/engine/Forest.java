@@ -531,7 +531,10 @@ public final class Forest {
         // quarter of what the fire needed, spent ~15 person-hours a day
         // looking, and still lost the fire almost every night.
         fallenWood = Math.min(240, fallenWood + 18);
-        fallenWoodDeep = Math.min(300, fallenWoodDeep + 14);
+        // v2.0 bigger island: once the bamboo grove is known, cut bamboo
+        // is carried back with the deadwood -- it grows faster than anything.
+        fallenWoodDeep = Math.min(300, fallenWoodDeep + 14
+                + (sim.island.isDiscovered(Types.Place.BAMBOO_GROVE) ? 8 : 0));
         mirrorFruit(sim);
     }
 

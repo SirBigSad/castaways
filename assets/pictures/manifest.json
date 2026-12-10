@@ -287,6 +287,54 @@
    "depicts": "Wide landscape of tall sea stacks white with nesting seabirds, birds wheeling above.",
    "file": "places/bird-rocks.webp",
    "subject": "Bird rocks"
+  },
+  {
+   "category": "place",
+   "depicts": "Wide landscape of a dense grove of tall green bamboo with ferns at its foot.",
+   "file": "places/bamboo-grove.webp",
+   "subject": "Bamboo grove"
+  },
+  {
+   "category": "place",
+   "depicts": "Wide landscape of huge dark hardwood trunks under a heavy canopy.",
+   "file": "places/ironwood-stand.webp",
+   "subject": "Ironwood stand"
+  },
+  {
+   "category": "place",
+   "depicts": "Wide landscape of a still swamp, dead trees and reeds standing in dark water.",
+   "file": "places/swamp.webp",
+   "subject": "Swamp"
+  },
+  {
+   "category": "place",
+   "depicts": "Wide landscape of a calm lake in green hills, reeds at the shore.",
+   "file": "places/lake.webp",
+   "subject": "Lake"
+  },
+  {
+   "category": "place",
+   "depicts": "Wide landscape of a bare rock peak above the clouds.",
+   "file": "places/high-peak.webp",
+   "subject": "High peak"
+  },
+  {
+   "category": "place",
+   "depicts": "Wide landscape of a broad reef flat in pale shallow water.",
+   "file": "places/north-reef.webp",
+   "subject": "North reef"
+  },
+  {
+   "category": "place",
+   "depicts": "Wide landscape of dark cave mouths at the foot of a sea cliff.",
+   "file": "places/sea-caves.webp",
+   "subject": "Sea caves"
+  },
+  {
+   "category": "place",
+   "depicts": "Wide landscape of a small palm-topped islet across a calm channel.",
+   "file": "places/islet.webp",
+   "subject": "Islet"
   }
  ],
  "style": "Flat-vector illustration, warm muted palette, soft rounded shapes. No text in any image."

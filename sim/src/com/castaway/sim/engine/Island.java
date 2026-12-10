@@ -130,6 +130,20 @@ public final class Island {
         setPlaceResources(Types.Place.DEEP_JUNGLE, Types.Resource.FIREWOOD, 70);
         setPlaceResources(Types.Place.LAGOON, Types.Resource.FISH, 80);
         setPlaceResources(Types.Place.LAGOON, Types.Resource.SHELLFISH, 90);
+        setPlaceResources(Types.Place.BAMBOO_GROVE, Types.Resource.FIREWOOD, 90);
+        setPlaceResources(Types.Place.BAMBOO_GROVE, Types.Resource.FIBRE, 60);
+        setPlaceResources(Types.Place.IRONWOOD_STAND, Types.Resource.FIREWOOD, 80);
+        setPlaceResources(Types.Place.SWAMP, Types.Resource.FIBRE, 90);
+        setPlaceResources(Types.Place.SWAMP, Types.Resource.FISH, 40);
+        setPlaceResources(Types.Place.LAKE, Types.Resource.FRESH_WATER, 2000);
+        setPlaceResources(Types.Place.LAKE, Types.Resource.FISH, 70);
+        // HIGH_PEAK: none -- the highest ground on the island.
+        setPlaceResources(Types.Place.NORTH_REEF, Types.Resource.FISH, 110);
+        setPlaceResources(Types.Place.NORTH_REEF, Types.Resource.SHELLFISH, 100);
+        setPlaceResources(Types.Place.SEA_CAVES, Types.Resource.STONE, 70);
+        setPlaceResources(Types.Place.SEA_CAVES, Types.Resource.SHELLFISH, 60);
+        setPlaceResources(Types.Place.ISLET, Types.Resource.SHELLFISH, 120);
+        setPlaceResources(Types.Place.ISLET, Types.Resource.FISH, 90);
     }
 
     private void setPlaceResources(Types.Place place, Types.Resource resource, double qty) {

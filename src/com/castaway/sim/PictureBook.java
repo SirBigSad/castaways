@@ -632,6 +632,14 @@ public final class PictureBook {
             case DEEP_JUNGLE: return "Deep jungle";
             case LAGOON: return "Lagoon";
             case BIRD_ROCKS: return "Bird rocks";
+            case BAMBOO_GROVE: return "Bamboo grove";
+            case IRONWOOD_STAND: return "Ironwood stand";
+            case SWAMP: return "Swamp";
+            case LAKE: return "Lake";
+            case HIGH_PEAK: return "High peak";
+            case NORTH_REEF: return "North reef";
+            case SEA_CAVES: return "Sea caves";
+            case ISLET: return "Islet";
             default: return "";
         }
     }

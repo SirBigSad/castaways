@@ -2333,7 +2333,8 @@ public final class Agent {
         // v2.0 bigger island: the far beach and the mangrove are hours
         // away now -- a morning's decision, not an afternoon whim.
         boolean early = !sim.isNight() && sim.hourOfDay() < 12;
-        if (sim.island.isDiscovered(Types.Place.FAR_BEACH) && sim.valleyRng.chance(0.25)) {
+        if ((sim.island.isDiscovered(Types.Place.FAR_BEACH) || sim.island.isDiscovered(Types.Place.NORTH_REEF))
+                && sim.valleyRng.chance(0.25)) {
             if (early && sim.hourOfDay() < 10) return Types.Wildlife.REEF_FISH;
         }
         if (sim.island.isDiscovered(Types.Place.MANGROVE) && sim.valleyRng.chance(0.20)) {
@@ -2406,6 +2407,10 @@ public final class Agent {
         // v2.0: the lagoon is fishable when the open shore is not.
         boolean lagoon = sim.island.isDiscovered(Types.Place.LAGOON) && Ocean.fishingMultiplier(sim) < 0.9;
         if (lagoon) p.location = Types.Place.LAGOON;
+        // v2.0 bigger island: the north reef is the richer reef water once it is known.
+        boolean northReef = !lagoon && stock == Types.Wildlife.REEF_FISH
+                && sim.island.isDiscovered(Types.Place.NORTH_REEF);
+        if (northReef) p.location = Types.Place.NORTH_REEF;
         boolean hasLine = sim.hasTool(Types.ToolType.FISHING_LINE);
         // v1.5 I1/I6: the tide and the sea state move the fishing — a
         // turning tide on a calm sea fishes best, a rough sea worst.
@@ -2455,7 +2460,7 @@ public final class Agent {
                     // with the catch in it, picked on the valley stream,
                     // so varyIfUsed never draws on aliveRng.
                     String stockName = stock == Types.Wildlife.REEF_FISH ? "reef fish" : "mudfish";
-                    String shoreName = stock == Types.Wildlife.REEF_FISH ? "the far beach" : "the mangrove lagoon";
+                    String shoreName = stock == Types.Wildlife.REEF_FISH ? (northReef ? "the north reef" : "the far beach") : "the mangrove lagoon";
                     sim.log(now, EventLog.FOOD, p.id, dayTag(sim, Phrasing.pick(sim,
                             p.firstName + " caught " + caught + " " + stockName + " at " + shoreName + ".",
                             p.firstName + " came back from " + shoreName + " with " + caught + " " + stockName + ".",
@@ -2865,7 +2870,7 @@ public final class Agent {
         p.location = wasExploring;
         List<Types.Place> hidden = new ArrayList<>();
         for (Types.Place place : Types.Place.values()) {
-            if (!sim.island.isDiscovered(place)) hidden.add(place);
+            if (!sim.island.isDiscovered(place) && Geography.reachable(sim, place)) hidden.add(place);
         }
         if (hidden.isEmpty()) return;
         if (sim.rng.chance(0.45)) {
@@ -2885,7 +2890,7 @@ public final class Agent {
             if (walk > 90 && sim.hourOfDay() >= 14) return;
             // On the bigger island the far corners take an early start and luck.
             if (walk > 180 && sim.hourOfDay() >= 11) return;
-            double reach = walk > 180 ? 0.12 : walk > 120 ? 0.25 : walk > 60 ? 0.5 : 1.0;
+            double reach = walk > 300 ? 0.025 : walk > 180 ? 0.05 : walk > 120 ? 0.10 : walk > 90 ? 0.2 : walk > 60 ? 0.4 : 1.0;
             if (IllnessToll.roll(sim, p, now, 97) >= reach) return;
             p.location = found;
             sim.island.discovered[found.ordinal()] = true;
@@ -2915,6 +2920,14 @@ public final class Agent {
             case DEEP_JUNGLE: return "the deep jungle, the forest's heart";
             case LAGOON: return "a lagoon behind the reef, flat calm even when the sea is not";
             case BIRD_ROCKS: return "the bird rocks on the north shore, white with nesting seabirds";
+            case BAMBOO_GROVE: return "a grove of bamboo, thick as a wrist and taller than the wreck's mast";
+            case IRONWOOD_STAND: return "a stand of old ironwood, timber too hard to cut green";
+            case SWAMP: return "a swamp in the western lowlands, black water and clouds of mosquitoes";
+            case LAKE: return "a lake in the hills, fresh and still, with fish rising";
+            case HIGH_PEAK: return "the island's highest peak, above the crater rim";
+            case NORTH_REEF: return "a wide reef on the north shore, dry at low tide and thick with fish";
+            case SEA_CAVES: return "sea caves under the eastern cliffs, open only when the tide is out";
+            case ISLET: return "an islet off the west coast, reached across the shallows on a flat calm day";
             default: return "a new part of the island";
         }
     }

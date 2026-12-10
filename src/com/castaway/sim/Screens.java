@@ -981,6 +981,13 @@ final class Screens {
                 cv.drawPath(blob(coast), p);
                 p.setColor(0xFF2B3A2C);                       // high ground
                 cv.drawPath(blob(high), p);
+                if (sim.island.isDiscovered(Types.Place.ISLET)) {
+                    double[] it = com.castaway.sim.engine.Geography.at(Types.Place.ISLET);
+                    p.setColor(0xFF2D2A22);
+                    cv.drawCircle(sx((float) it[0]), sy((float) it[1]), 9 * u, p);
+                    p.setColor(0xFF1F3327);
+                    cv.drawCircle(sx((float) it[0]), sy((float) it[1]), 7 * u, p);
+                }
                 // Paths from camp to every found place
                 double[] camp = com.castaway.sim.engine.Geography.at(Types.Place.BEACH);
                 p.setStyle(android.graphics.Paint.Style.STROKE);
@@ -1015,9 +1022,11 @@ final class Screens {
                     p.setTextSize(9.5f * u);
                     // Labels sit on whichever side keeps them clear of their neighbours.
                     boolean left = q[0] > 7.9 || pl == Types.Place.STREAM || pl == Types.Place.SPRING
-                            || pl == Types.Place.DEEP_JUNGLE || pl == Types.Place.FALLS;
+                            || pl == Types.Place.DEEP_JUNGLE || pl == Types.Place.FALLS
+                            || pl == Types.Place.CRATER || pl == Types.Place.LAKE || pl == Types.Place.VALLEY
+                            || pl == Types.Place.OLD_SETTLEMENT || pl == Types.Place.IRONWOOD_STAND;
                     float dy = pl == Types.Place.JUNGLE || pl == Types.Place.LAGOON ? -5f
-                            : pl == Types.Place.COVE ? 9f : pl == Types.Place.DEEP_JUNGLE ? -3f : 3.5f;
+                            : pl == Types.Place.COVE ? 9f : pl == Types.Place.DEEP_JUNGLE || pl == Types.Place.IRONWOOD_STAND ? -3f : 3.5f;
                     if (campHere) {
                         p.setTextAlign(android.graphics.Paint.Align.CENTER);
                         cv.drawText("Camp", x, y + 17 * u, p);

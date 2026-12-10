@@ -94,9 +94,12 @@ final class Facts {
         String n = place(p.location).toLowerCase();
         Types.Place l = p.location;
         String prep = l == Types.Place.BEACH || l == Types.Place.FAR_BEACH || l == Types.Place.HILLTOP
-                || l == Types.Place.CLIFFS || l == Types.Place.BIRD_ROCKS ? "On the "
+                || l == Types.Place.CLIFFS || l == Types.Place.BIRD_ROCKS || l == Types.Place.HIGH_PEAK
+                || l == Types.Place.NORTH_REEF || l == Types.Place.ISLET ? "On the "
                 : l == Types.Place.JUNGLE || l == Types.Place.DEEP_JUNGLE || l == Types.Place.VALLEY
-                || l == Types.Place.MANGROVE || l == Types.Place.CAVE || l == Types.Place.CRATER ? "In the " : "At the ";
+                || l == Types.Place.MANGROVE || l == Types.Place.CAVE || l == Types.Place.CRATER
+                || l == Types.Place.SWAMP || l == Types.Place.BAMBOO_GROVE || l == Types.Place.IRONWOOD_STAND
+                || l == Types.Place.SEA_CAVES ? "In the " : "At the ";
         return prep + n;
     }
 

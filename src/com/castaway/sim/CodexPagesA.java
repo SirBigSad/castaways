@@ -1534,6 +1534,29 @@ public final class CodexPagesA {
             case LAGOON:
                 return "Flat, clear water behind the reef. When the sea is too rough to fish the open "
                         + "shore, the lagoon still gives.";
+            case BAMBOO_GROVE:
+                return "Bamboo as thick as a wrist. Once the camp knows the way here there is always "
+                        + "something to cut and carry back for the woodpile.";
+            case IRONWOOD_STAND:
+                return "Old hardwood, too dense to float. Handles and shafts cut here last far longer "
+                        + "than anything made from jungle wood.";
+            case SWAMP:
+                return "Black water, reeds and dead trees in the western lowlands. The worst mosquito "
+                        + "ground on the island.";
+            case LAKE:
+                return "Fresh, still water in the hills, more than the camp could ever drink. A long "
+                        + "day's walk from the beach.";
+            case HIGH_PEAK:
+                return "The highest ground on the island, above the crater rim. On a clear day the "
+                        + "whole coast is in sight.";
+            case NORTH_REEF:
+                return "A wide reef flat on the north shore, dry at low tide. The richest fishing on "
+                        + "the island, for anyone who sets out early enough.";
+            case SEA_CAVES:
+                return "Caves under the eastern cliffs, open only when the tide is out.";
+            case ISLET:
+                return "A scrap of sand and palms off the west coast. It can only be reached across "
+                        + "the shallows when the sea is flat calm.";
             case BIRD_ROCKS:
                 return "Sea stacks off the north shore, white with seabirds. For a hundred days of the "
                         + "year there are eggs for anyone willing to make the climb.";
