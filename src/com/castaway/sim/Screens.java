@@ -244,8 +244,21 @@ final class Screens {
                 return d != 0 ? d : Long.compare(b.minute, a.minute);
             }
         });
+        int died = 0, born = 0;
+        for (EventLog.Entry e : big) {
+            if (EventLog.DEATH.equals(e.category)) died++;
+            else if (EventLog.BIRTH.equals(e.category)) born++;
+        }
+        int here = 0;
+        for (Person p : sim.people) if (Facts.present(p)) here++;
+        String tally = (died == 0 ? "Nobody died" : died == 1 ? "One person died" : died + " people died")
+                + (born == 0 ? "" : born == 1 ? ", one baby was born" : ", " + born + " babies were born")
+                + ". " + here + " on the island now.";
+        LinearLayout.LayoutParams tp = Ui.fill();
+        tp.topMargin = Ui.dp(c, 4);
+        card.addView(Ui.text(c, tally, 15, Ui.SUB, Ui.W_REGULAR), tp);
         List<Facts.Row> rows = Facts.merged(sim, big);
-        int shown = Math.min(rows.size(), 6);
+        int shown = Math.min(rows.size(), 5);
         if (shown > 0) {
             LinearLayout list = Ui.col(c);
             for (int i = 0; i < shown; i++) {
@@ -1066,37 +1079,38 @@ final class Screens {
         int max = open ? rows.size() : Math.min(rows.size(), 4);
         for (int i = 0; i < max; i++) card.addView(Facts.feedRow(c, sim, rows.get(i), i == max - 1));
         if (!open) {
-            // Everything else that day, as counts
-            java.util.Map<String, Integer> counts = new java.util.LinkedHashMap<>();
-            int fireOut = 0;
-            for (EventLog.Entry e : rest) {
-                if (Facts.fireWentOut(e)) { fireOut++; continue; }
-                String mark = (String) Facts.badge(e.category)[0];
-                Integer n = counts.get(mark);
-                counts.put(mark, n == null ? 1 : n + 1);
-            }
-            List<View> chips = new ArrayList<>();
-            if (rows.size() > max) chips.add(Ui.chip(c, "+" + (rows.size() - max) + " more big moments", Ui.CORAL, Ui.CORAL_BG));
-            if (fireOut > 0) chips.add(Ui.chip(c, fireOut == 1 ? "Fire went out" : "Fire went out \u00d7" + fireOut, Ui.AMBER, Ui.AMBER_BG));
-            String[][] words = {{"CARE", "health"}, {"FOOD", "food"}, {"WATER", "water"}, {"FIRE", "fire"},
-                    {"SKY", "weather"}, {"CAMP", "camp life"}, {"HOME", "shelter"}, {"WORK", "work"}};
-            for (String[] w : words) {
-                Integer n = counts.get(w[0]);
-                if (n != null) chips.add(Ui.chip(c, n + " " + w[1], Ui.SUB, Ui.RAISED));
-            }
-            if (rows.isEmpty() && chips.isEmpty()) {
-                LinearLayout.LayoutParams qp = Ui.fill();
-                qp.topMargin = Ui.dp(c, 6);
-                card.addView(Ui.text(c, "A quiet day.", 14, Ui.SUB, Ui.W_REGULAR), qp);
-            } else if (!chips.isEmpty()) {
-                if (rows.isEmpty()) {
-                    LinearLayout.LayoutParams qp = Ui.fill();
-                    qp.topMargin = Ui.dp(c, 6);
-                    card.addView(Ui.text(c, "Nothing big. An ordinary day.", 14, Ui.SUB, Ui.W_REGULAR), qp);
+            // The next most notable things in plain words, then a count of the rest.
+            java.util.Collections.sort(rest, new Comparator<EventLog.Entry>() {
+                @Override public int compare(EventLog.Entry a, EventLog.Entry b) {
+                    int w = Facts.weightOf(b) - Facts.weightOf(a);
+                    return w != 0 ? w : Long.compare(b.minute, a.minute);
                 }
-                LinearLayout.LayoutParams fp = Ui.fill();
-                fp.topMargin = Ui.dp(c, 10);
-                card.addView(flow(c, chips), fp);
+            });
+            int fireOut = 0;
+            for (EventLog.Entry e : rest) if (Facts.fireWentOut(e)) fireOut++;
+            List<Facts.Row> minor = Facts.merged(sim, rest);
+            StringBuilder note = new StringBuilder();
+            int used = 0;
+            if (fireOut > 0) { note.append(fireOut == 1 ? "The fire went out." : "The fire went out " + fireOut + " times."); used++; }
+            for (Facts.Row r : minor) {
+                if (used >= (rows.isEmpty() ? 3 : 2)) break;
+                if (Facts.fireWentOut(r.e) || Facts.weightOf(r.e) < 40) continue;
+                if (note.length() > 0) note.append(' ');
+                note.append(Facts.split(r.e.text)[0]);
+                used++;
+            }
+            if (rows.size() > max) { note.append(note.length() > 0 ? " " : "").append("And ").append(rows.size() - max).append(" more big moments."); }
+            if (note.length() == 0 && rows.isEmpty()) note.append("A quiet, ordinary day.");
+            if (note.length() > 0) {
+                LinearLayout.LayoutParams qp = Ui.fill();
+                qp.topMargin = Ui.dp(c, rows.isEmpty() ? 6 : 4);
+                card.addView(Ui.lines(Ui.text(c, note.toString(), 14, Ui.SUB, Ui.W_REGULAR), 4), qp);
+            }
+            int more = minor.size() - used;
+            if (more > 0) {
+                LinearLayout.LayoutParams mp = Ui.fill();
+                mp.topMargin = Ui.dp(c, 6);
+                card.addView(Ui.text(c, more + " smaller things", 12, Ui.SUB, Ui.W_SEMI), mp);
             }
         }
         card.setOnClickListener(new View.OnClickListener() {

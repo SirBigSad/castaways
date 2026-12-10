@@ -205,7 +205,14 @@ final class Facts {
     static int weightOf(EventLog.Entry e) {
         String c = e.category;
         if (EventLog.DEATH.equals(c) || EventLog.BIRTH.equals(c)) return 100;
-        if (EventLog.MILESTONE.equals(c) || EventLog.DEPARTURE.equals(c)) return 80;
+        if (EventLog.DEPARTURE.equals(c)) return 80;
+        if (EventLog.MILESTONE.equals(c)) {
+            String t = e.text;
+            if (t.contains("birthday") || t.contains("eclipse") || t.contains("The sea gave")) return 30;
+            if (t.contains("baby") || t.contains("first step") || t.contains("first word")
+                    || t.contains("is the camp's")) return 50;
+            return 66; // weddings, arrivals, firsts: worth a line, below a death or a birth
+        }
         if (EventLog.DISCOVERY.equals(c) || EventLog.FACTION.equals(c)) return 70;
         if (EventLog.HEALTH.equals(c)) {
             String t = e.text;
