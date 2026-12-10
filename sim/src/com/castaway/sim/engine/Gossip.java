@@ -103,13 +103,32 @@ public final class Gossip {
         // The line names teller, listener and subject, so the rumour
         // is traceable — and a distorted one is spottable against the
         // true record. pickLog: the frame retires its base for 7 days.
-        String verb = RelEntry.BETRAYAL.equals(item.kind) || RelEntry.MORAL.equals(item.kind)
-                ? "what " + about.firstName + " did" : "about " + about.firstName;
-        String line = Phrasing.pickLog(sim, sim.relationships.rng,
-                teller.firstName + " told " + listener.firstName + " " + verb + ".",
-                teller.firstName + " passed it on to " + listener.firstName + ": " + verb + ".",
-                teller.firstName + " was telling " + listener.firstName + " " + verb + " by the fire.",
-                listener.firstName + " heard it from " + teller.firstName + " — " + verb + ".");
+        // v2.0: gossip says what was said. Before, the log read "Maya
+        // told Frank about Marcus." and nothing more; the deed itself was
+        // already on record, so the line now carries it, in the teller's
+        // words (and notes when the telling has drifted from the truth).
+        String gist = item.text == null ? "" : item.text.trim();
+        if (gist.endsWith(".")) gist = gist.substring(0, gist.length() - 1);
+        String they = teller.female ? "she" : "he", them = teller.female ? "her" : "him";
+        boolean ownDeed = gist.startsWith(teller.firstName + " ");
+        if (ownDeed) {
+            gist = they + gist.substring(teller.firstName.length());
+            gist = gist.replace(they + " was kind to ", they + " had been looking out for ");
+        }
+        gist = gist.replace(" " + teller.firstName, " " + them);
+        if (gist.contains(listener.firstName)) gist = gist.replace(listener.firstName, "you");
+        String line;
+        if (gist.isEmpty()) {
+            line = teller.firstName + " told " + listener.firstName + " about " + about.firstName + ".";
+        } else {
+            String drift = distorted ? (flipped ? " It was not how it happened." : " It had grown in the telling.") : "";
+            line = Phrasing.pickLog(sim, sim.relationships.rng,
+                    teller.firstName + " told " + listener.firstName + " that " + gist + "." + drift,
+                    ownDeed ? teller.firstName + " mentioned to " + listener.firstName + " that " + gist + "." + drift
+                            : teller.firstName + " passed it on to " + listener.firstName + ": \"" + Character.toUpperCase(gist.charAt(0)) + gist.substring(1) + ".\"" + drift,
+                    teller.firstName + " was telling " + listener.firstName + " by the fire that " + gist + "." + drift,
+                    listener.firstName + " heard from " + teller.firstName + " that " + gist.replace("you", listener.firstName) + "." + drift);
+        }
         sim.log(sim.elapsedMinutes, EventLog.SOCIAL, teller.id, line);
     }
 
