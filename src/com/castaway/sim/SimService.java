@@ -109,6 +109,7 @@ public class SimService extends Service {
                     ticksSinceSave = 0;
                 }
                 updateNotification();
+                maybeNotifyNews();
             } catch (Exception e) {
                 // A tick must never kill the service: log and keep ticking.
                 Log.e(TAG, "tick failed, will retry next minute", e);
@@ -209,6 +210,59 @@ public class SimService extends Service {
     }
 
     // ---- notification ----
+
+    private static final String NEWS_CHANNEL = "castaway-news";
+
+    /**
+     * v2.0: tells the user when something big happens while the app is
+     * closed -- a death, a birth, an arrival or departure, a new place.
+     * One notification that lists what is new; tapping it opens the app.
+     */
+    private void maybeNotifyNews() {
+        android.content.SharedPreferences prefs = getSharedPreferences(Extras.PREFS, MODE_PRIVATE);
+        java.util.List<String> lines = new java.util.ArrayList<>();
+        long newest;
+        synchronized (SimStore.LOCK) {
+            Sim sim = SimStore.sim();
+            if (sim == null) return;
+            newest = sim.elapsedMinutes;
+            long last = prefs.getLong("news-last", -1);
+            if (last < 0 || last > newest) { prefs.edit().putLong("news-last", newest).apply(); return; }
+            if (newest == last) return;
+            java.util.Set<Long> found = new java.util.HashSet<>();
+            for (long m : sim.island.discoveredMinute) if (m > 0) found.add(m);
+            for (com.castaway.sim.engine.EventLog.Entry e : sim.log.since(last + 1)) {
+                String cat = e.category;
+                boolean big = com.castaway.sim.engine.EventLog.DEATH.equals(cat)
+                        || com.castaway.sim.engine.EventLog.BIRTH.equals(cat)
+                        || com.castaway.sim.engine.EventLog.DEPARTURE.equals(cat)
+                        || (com.castaway.sim.engine.EventLog.DISCOVERY.equals(cat) && found.contains(e.minute));
+                if (big && lines.size() < 6) lines.add(Facts.split(e.text)[0]);
+            }
+        }
+        prefs.edit().putLong("news-last", newest).apply();
+        if (lines.isEmpty() || MainActivity.inFront || !Extras.newsOn(this)) return;
+        NotificationManager manager = getSystemService(NotificationManager.class);
+        if (manager == null) return;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            manager.createNotificationChannel(new NotificationChannel(NEWS_CHANNEL, "Island news",
+                    NotificationManager.IMPORTANCE_DEFAULT));
+        }
+        android.content.Intent open = new android.content.Intent(this, MainActivity.class);
+        android.app.PendingIntent tap = android.app.PendingIntent.getActivity(this, 1, open,
+                android.app.PendingIntent.FLAG_UPDATE_CURRENT | android.app.PendingIntent.FLAG_IMMUTABLE);
+        Notification.InboxStyle style = new Notification.InboxStyle();
+        for (String l : lines) style.addLine(l);
+        Notification n = new Notification.Builder(this, NEWS_CHANNEL)
+                .setContentTitle(lines.size() == 1 ? "News from the island" : lines.size() + " things happened on the island")
+                .setContentText(lines.get(0))
+                .setStyle(style)
+                .setSmallIcon(R.mipmap.ic_launcher)
+                .setContentIntent(tap)
+                .setAutoCancel(true)
+                .build();
+        manager.notify(7301, n);
+    }
 
     private void updateNotification() {
         NotificationManager manager = getSystemService(NotificationManager.class);

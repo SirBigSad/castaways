@@ -2095,6 +2095,8 @@ public final class Sim {
         // One person sheltering from a storm is worth a line; eight in a row are not.
         if (EventLog.WEATHER.equals(category) && personId >= 0
                 && Phrasing.usedWithin(this, claimed, 1440)) return;
+        // Routine chores are told now and then, not every time.
+        if (!EventLog.isPermanentCategory(category) && LogQuiet.skip(this, minute, personId, claimed)) return;
         Phrasing.markUsed(this, minute, claimed);
         log.add(minute, category, personId, claimed);
         // v1.7.3 sleep coherence: the engine checks its own invariant

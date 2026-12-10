@@ -802,10 +802,11 @@ public final class Livelihood {
         if (!sim.phase2cRng.chance(0.10)) return;
         reedsStock += 2;
         reedsGathered += 2;
-        sim.log(sim.elapsedMinutes, EventLog.DISCOVERY, -1, dayTag(sim, Phrasing.pickLog(sim, sim.phase2cRng,
-                "Someone cut reeds in the mangrove today — long, straight, good for thatching. The camp has " + reedsStock + " in store now.",
+        // v2.0: a chore, not a discovery, and no nameless "someone".
+        sim.log(sim.elapsedMinutes, EventLog.CRAFT, -1, dayTag(sim, Phrasing.pickLog(sim, sim.phase2cRng,
+                "Reeds were cut in the mangrove today — long, straight, good for thatching. The camp has " + reedsStock + " in store now.",
                 "Reeds came back from the mangrove, bundled tight for the thatch. The camp has " + reedsStock + " in store now.",
-                "They cut reeds at the mangrove's edge today, enough for the roofs. The camp has " + reedsStock + " in store now.")));
+                "A load of reeds came in from the mangrove's edge, enough for the roofs. The camp has " + reedsStock + " in store now.")));
     }
 
     /** Weaving at scale: reeds from the Mangrove become thatch for the

@@ -755,8 +755,10 @@ public final class SmallWorld {
             Person watcher = randomAliveAdult(sim);
             if (watcher != null) {
                 sim.log(now, EventLog.DISCOVERY, watcher.id,
-                        watcher.firstName + " saw " + f.name + " again, "
-                                + fishPlaceWords(f.place) + ".");
+                        watcher.firstName + " saw " + f.name + " again"
+                                + (f.place == Types.Place.COVE ? ", turning slow circles."
+                                        : ", " + fishPlaceWords(f.place) + "."));
+                break; // v2.0: one sighting a day is a story; two at the same minute is a glitch
             }
         }
         boolean hasReefFish = false;

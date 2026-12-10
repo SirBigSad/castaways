@@ -44,7 +44,7 @@ public interface CodexNav {
             // v2.0: the new Island tab, and the old deep-data pages kept
             // behind "All data" / "the full written log".
             PAGE_ISLAND = 111, PAGE_PERSON_DATA = 112, PAGE_FULL_LOG = 113,
-            PAGE_PERSON_RAW = 114, PAGE_PLACE_RAW = 115;
+            PAGE_PERSON_RAW = 114, PAGE_PLACE_RAW = 115, PAGE_CODEX_OLD = 116;
 
     /** One search result row for the Search tab (doc 5.6). */
     final class CodexSearchHit {

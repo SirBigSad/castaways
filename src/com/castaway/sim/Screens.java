@@ -934,7 +934,7 @@ final class Screens {
         }
 
         LinearLayout buttons = Ui.row(c);
-        buttons.addView(Ui.button(c, "Everything else", go(nav, CodexNav.PAGE_CODEX, 0)), Ui.weight());
+        buttons.addView(Ui.button(c, "More", go(nav, CodexNav.PAGE_CODEX, 0)), Ui.weight());
         buttons.addView(Ui.space(c, 12, 1));
         buttons.addView(Ui.button(c, "Search", go(nav, CodexNav.PAGE_SEARCH, 0)), Ui.weight());
         Ui.add(page, buttons, 22, true);

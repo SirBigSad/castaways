@@ -349,11 +349,15 @@ public final class Realism {
                 if (m.motherId == w.id || w.motherId == m.id || w.fatherId == m.id) continue;
                 if (m.motherId >= 0 && m.motherId == w.motherId) continue;
                 if (m.fatherId >= 0 && m.fatherId == w.fatherId) continue;
-                if (w.affinityTo(m.id) < 30 || m.affinityTo(w.id) < 30) continue;
+                // Liking now settles toward ~22 unless kept up, so "got on
+                // well" has to sit just above that; in a small group, where
+                // there are few to choose from, a little lower still.
+                double need = sim.aliveCount() <= 12 ? 23 : 26;
+                if (w.affinityTo(m.id) < need || m.affinityTo(w.id) < need) continue;
                 if (best == null || w.affinityTo(m.id) > w.affinityTo(best.id)) best = m;
             }
             if (best == null) continue;
-            if (IllnessToll.roll(sim, w, sim.dayNumber() * 131L + best.id, 73) >= 0.003) continue;
+            if (IllnessToll.roll(sim, w, sim.dayNumber() * 131L + best.id, 73) >= 0.004) continue;
             w.partnerId = best.id;
             best.partnerId = w.id;
             w.changeAffinity(best.id, 8);

@@ -122,6 +122,8 @@ public class MainActivity extends Activity {
     private static final long REFRESH_MS = 10_000;
     /** True while a live clock step is running off the UI thread. */
     private volatile boolean steppingClock;
+    /** True while the app is on screen (no news alerts then). */
+    static volatile boolean inFront;
     private static final int NOTIF_REQUEST = 1001;
     private static final int DRIVE_FOLDER_REQUEST = 1002;
 
@@ -298,6 +300,7 @@ public class MainActivity extends Activity {
     protected void onResume() {
         super.onResume();
         paused = false;
+        inFront = true;
         handler.postDelayed(refreshRunnable, REFRESH_MS);
         // v2.0: away for half an hour or more (five island hours)? Offer a catch-up.
         try {
@@ -331,6 +334,7 @@ public class MainActivity extends Activity {
     protected void onPause() {
         super.onPause();
         paused = true;
+        inFront = false;
         handler.removeCallbacks(refreshRunnable);
         // v2.0: remember when the user left, so the next visit can say
         // what happened since -- but only after a visit long enough to
@@ -555,7 +559,7 @@ public class MainActivity extends Activity {
     private void applyContentPadding(int kind) {
         if (content == null) return;
         boolean fresh = kind == HOME || kind == PERSON || kind == LOG || kind == PLACE
-                || kind == CodexNav.PAGE_PERSON_DATA
+                || kind == CodexNav.PAGE_PERSON_DATA || kind == CodexNav.PAGE_CODEX || kind == CodexNav.PAGE_SEARCH
                 || kind == CodexNav.PAGE_ROSTER || kind == CodexNav.PAGE_ISLAND;
         int side = fresh ? 0 : CodexTheme.dp(this, CodexTheme.SPACE_16);
         int top = insetTop + (kind == PERSON || kind == PLACE ? 0 : CodexTheme.dp(this, CodexTheme.SPACE_4));
@@ -895,8 +899,9 @@ public class MainActivity extends Activity {
                     case TREATMENT: CodexPagesB.renderTreatment(codexNav, sim, content); break;
                     case PAIRS: CodexPagesB.renderPairFormation(codexNav, sim, content); break;
                     case CodexNav.PAGE_ROSTER: Screens.people(codexNav, sim, content); break;
-                    case CodexNav.PAGE_CODEX: CodexCodex.render(codexNav, sim, content, worldControls); break;
-                    case CodexNav.PAGE_SEARCH: CodexSearch.render(codexNav, sim, content); break;
+                    case CodexNav.PAGE_CODEX: Extras.more(codexNav, sim, content, worldControls); break;
+                    case CodexNav.PAGE_CODEX_OLD: CodexCodex.render(codexNav, sim, content, worldControls); break;
+                    case CodexNav.PAGE_SEARCH: Extras.search(codexNav, sim, content); break;
                     // v1.8.11: new pages match no tab, so the tab bar
                     // renders all five tabs inactive for them, exactly
                     // as for entity pages. Page id: Replay = 0-based
