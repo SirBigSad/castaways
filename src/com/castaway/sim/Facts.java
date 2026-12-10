@@ -92,7 +92,12 @@ final class Facts {
         if (p.activity == Types.Activity.TEND_FIRE || p.activity == Types.Activity.MAKE_FIRE
                 || p.activity == Types.Activity.COOK) return "At the fire";
         String n = place(p.location).toLowerCase();
-        return (p.location == Types.Place.BEACH || p.location == Types.Place.FAR_BEACH ? "On the " : "At the ") + n;
+        Types.Place l = p.location;
+        String prep = l == Types.Place.BEACH || l == Types.Place.FAR_BEACH || l == Types.Place.HILLTOP
+                || l == Types.Place.CLIFFS || l == Types.Place.BIRD_ROCKS ? "On the "
+                : l == Types.Place.JUNGLE || l == Types.Place.DEEP_JUNGLE || l == Types.Place.VALLEY
+                || l == Types.Place.MANGROVE || l == Types.Place.CAVE || l == Types.Place.CRATER ? "In the " : "At the ";
+        return prep + n;
     }
 
     static String doing(Person p) {
