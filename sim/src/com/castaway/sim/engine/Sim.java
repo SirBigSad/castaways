@@ -333,6 +333,8 @@ public final class Sim {
     // v1.6 customs: weddings, funeral rites, trials, exile, council,
     // ownership, trade, hoarding, inheritance.
     public final Customs customs = new Customs();
+    /** v2.0 bigger island: the out-camp on the far side of the island. */
+    public final Outpost outpost = new Outpost();
     // v1.5 X1-X6 macro: the sun, the sky, and catastrophe.
     public final Macro macro = new Macro();
     // v1.6 small world: named pigs, ant colonies, notable fish, camp birds.
@@ -1356,7 +1358,7 @@ public final class Sim {
     private void dispatchDaytimeSystems() {
         long day = elapsedMinutes / DAY_MINUTES;
         long minuteOfDay = elapsedMinutes % DAY_MINUTES;
-        if (minuteOfDay == daytimeSlot(day, 0)) Customs.daily(this);
+        if (minuteOfDay == daytimeSlot(day, 0)) { Customs.daily(this); Outpost.daily(this); }
         if (minuteOfDay == daytimeSlot(day, 1)) Escape.maybeLogPendingRaftSummaries(this);
         if (minuteOfDay == daytimeSlot(day, 2) && V17_G2_FAITH_ART) faithArt.tickDaily(this);
         if (minuteOfDay == daytimeSlot(day, 3) && V17_G7_BEYOND_ISLAND) beyondIsland.tickDaily(this);
@@ -2871,6 +2873,7 @@ public final class Sim {
         // defaults (no weddings, trials or customs yet) are what a
         // fresh v1.6 world starts from anyway.
         m.put("customs", customs.toJson());
+        m.put("outpost", outpost.toJson());
         // v1.5 X1-X6 macro: the sun, the sky, and catastrophe.
         m.put("macro", macro.toJson());
         // v1.6 smallworld: named pigs, ant colonies, notable fish, camp
@@ -3089,6 +3092,7 @@ public final class Sim {
         sim.planning.fromJson(Json.obj(m, "planning"));
         // v1.6 customs: older saves have no "customs" key.
         sim.customs.fromJson(Json.obj(m, "customs"));
+        sim.outpost.fromJson(Json.obj(m, "outpost"));
         // v1.5 X1-X6 macro: older saves have no "macro" key — the
         // defaults (a normal year, a quiet volcano, no catastrophe yet)
         // are what a fresh v1.5 world starts from anyway.

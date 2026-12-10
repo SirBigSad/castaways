@@ -1130,6 +1130,9 @@ public final class Escape {
      *  ever named as chatting, eating, working or watching in camp. */
     public static boolean isAway(Sim sim, int personId) {
         if (isAtSea(sim, personId)) return true;
+        // v2.0 out-camp: living on the far side of the island is away from camp too.
+        Person op = sim.getPerson(personId);
+        if (op != null && Outpost.living(op)) return true;
         return Sim.V17_G7_BEYOND_ISLAND && BeyondIsland.isMissing(sim, personId);
     }
 

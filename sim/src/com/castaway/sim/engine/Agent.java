@@ -47,6 +47,17 @@ public final class Agent {
             tickInfant(sim, p);
             return;
         }
+        // v2.0 out-camp: someone living on the far side of the island keeps
+        // the out-camp's hours; the body runs as it does anywhere.
+        if (Outpost.living(p)) {
+            Outpost.tick(sim, p);
+            updateVitals(sim, p);
+            progressConditions(sim, p);
+            Blood.tick(sim, p);
+            if (p.alive) Pain.update(sim, p);
+            checkDeath(sim, p);
+            return;
+        }
         // v2.0 geography: turning up somewhere new means having walked there.
         if (p.lastPlace != null && p.lastPlace != p.location) Geography.moved(sim, p, p.lastPlace, p.location);
         p.lastPlace = p.location;

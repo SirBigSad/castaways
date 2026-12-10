@@ -1020,6 +1020,14 @@ final class Screens {
                     p.setStyle(android.graphics.Paint.Style.FILL);
                     p.setColor(campHere ? Ui.CORAL : n > 0 ? Ui.TEXT : 0xFF8E8E96);
                     cv.drawCircle(x, y, (campHere ? 7 : n > 0 ? 5.5f : 4) * u, p);
+                    if (pl == sim.outpost.place) {
+                        // The out-camp: a second fire on the map.
+                        p.setStyle(android.graphics.Paint.Style.STROKE);
+                        p.setStrokeWidth((sim.outpost.hut ? 2.2f : 1.4f) * u);
+                        p.setColor(Ui.CORAL);
+                        cv.drawCircle(x, y, 8.5f * u, p);
+                        p.setStyle(android.graphics.Paint.Style.FILL);
+                    }
                     if (n > 0) {
                         p.setColor(Ui.BG);
                         p.setTextAlign(android.graphics.Paint.Align.CENTER);
@@ -1430,6 +1438,14 @@ final class Screens {
         two.addView(numberTile(c, pl == Types.Place.BEACH ? "Camp" : walk >= 90 ? String.format("%.1f h", walk / 60.0)
                 : walk + " min", pl == Types.Place.BEACH ? "where they live" : "walk from camp"), Ui.weight());
         Ui.add(page, two, 20, true);
+        if (pl == sim.outpost.place) {
+            long since = Facts.day(sim.outpost.foundedMinute) + 1;
+            Ui.add(page, Ui.text(c, (sim.outpost.hut
+                    ? "The second camp. There is a hut here, a smoking rack and a fire ring."
+                    : "The out-camp. People walk out from the beach to fish here for days at a time.")
+                    + " First used on day " + since + "; " + sim.outpost.stays
+                    + (sim.outpost.stays == 1 ? " stay" : " stays") + " so far.", 15, Ui.CORAL, Ui.W_SEMI), 16, true);
+        }
 
         if (res != null && res.length > 0) {
             List<View> chips = new ArrayList<>();
