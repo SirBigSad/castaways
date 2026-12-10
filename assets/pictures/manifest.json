@@ -1,0 +1,233 @@
+{
+  "images": [
+    {
+      "category": "portrait",
+      "depicts": "Bust portrait of Frank Delgado, 63, retired accountant, grey hair, glasses, on a solid terracotta background.",
+      "file": "portraits/frank-delgado.webp",
+      "subject": "Frank Delgado"
+    },
+    {
+      "category": "portrait",
+      "depicts": "Bust portrait of Maya Thompson, 19, fast-food worker, dark hair in a ponytail, on a solid sage green background.",
+      "file": "portraits/maya-thompson.webp",
+      "subject": "Maya Thompson"
+    },
+    {
+      "category": "portrait",
+      "depicts": "Bust portrait of Hannah Brooks, 29, seven months pregnant, long brown hair, on a solid dusty blue background.",
+      "file": "portraits/hannah-brooks.webp",
+      "subject": "Hannah Brooks"
+    },
+    {
+      "category": "portrait",
+      "depicts": "Bust portrait of Kevin Osei, 34, rideshare driver, short hair, on a solid mustard yellow background.",
+      "file": "portraits/kevin-osei.webp",
+      "subject": "Kevin Osei"
+    },
+    {
+      "category": "portrait",
+      "depicts": "Bust portrait of Rosa Jimenez, 45, hairdresser, shoulder-length dark hair with grey strands, on a solid dusty rose background.",
+      "file": "portraits/rosa-jimenez.webp",
+      "subject": "Rosa Jimenez"
+    },
+    {
+      "category": "portrait",
+      "depicts": "Bust portrait of Daniel Park, 27, software developer, glasses, neat dark hair, on a solid teal background.",
+      "file": "portraits/daniel-park.webp",
+      "subject": "Daniel Park"
+    },
+    {
+      "category": "portrait",
+      "depicts": "Bust portrait of Grace Whitfield, 58, retired librarian, silver hair in a bun, reading glasses, on a solid lavender grey background.",
+      "file": "portraits/grace-whitfield.webp",
+      "subject": "Grace Whitfield"
+    },
+    {
+      "category": "portrait",
+      "depicts": "Bust portrait of Tyler Nguyen, 23, barista, messy dark hair, on a solid olive green background.",
+      "file": "portraits/tyler-nguyen.webp",
+      "subject": "Tyler Nguyen"
+    },
+    {
+      "category": "portrait",
+      "depicts": "Bust portrait of Marcus Webb, 38, warehouse worker, broad build, short beard, on a solid rust brown background.",
+      "file": "portraits/marcus-webb.webp",
+      "subject": "Marcus Webb"
+    },
+    {
+      "category": "portrait",
+      "depicts": "Bust portrait of Sophie Laurent, 31, photographer, curly brown hair, on a solid soft coral background.",
+      "file": "portraits/sophie-laurent.webp",
+      "subject": "Sophie Laurent"
+    },
+    {
+      "category": "place",
+      "depicts": "Wide landscape of the tropical island beach, pale sand, turquoise waves, leaning palm trees.",
+      "file": "places/beach.webp",
+      "subject": "Beach"
+    },
+    {
+      "category": "place",
+      "depicts": "Wide landscape of dense tropical jungle, layered green foliage, vines, a narrow dirt path.",
+      "file": "places/jungle.webp",
+      "subject": "Jungle"
+    },
+    {
+      "category": "place",
+      "depicts": "Wide landscape of a clear freshwater stream winding through the island, smooth stones and ferns.",
+      "file": "places/stream.webp",
+      "subject": "Stream"
+    },
+    {
+      "category": "place",
+      "depicts": "Wide landscape of a small natural spring, a calm clear pool in a hollow of grey rocks with ferns.",
+      "file": "places/spring.webp",
+      "subject": "Spring"
+    },
+    {
+      "category": "place",
+      "depicts": "Wide landscape of a dark cave mouth in a tall grey rock face, jungle plants around the entrance.",
+      "file": "places/cave.webp",
+      "subject": "Cave"
+    },
+    {
+      "category": "place",
+      "depicts": "Wide landscape from a grassy hilltop looking out over jungle, beach, and blue sea.",
+      "file": "places/hilltop.webp",
+      "subject": "Hilltop"
+    },
+    {
+      "category": "place",
+      "depicts": "Wide landscape of tall grey sea cliffs, waves breaking white against the rocks below, seabirds circling.",
+      "file": "places/cliffs.webp",
+      "subject": "Cliffs"
+    },
+    {
+      "category": "place",
+      "depicts": "Wide landscape of a small sheltered hidden cove, calm turquoise water between rocky outcrops.",
+      "file": "places/hidden-cove.webp",
+      "subject": "Hidden cove"
+    },
+    {
+      "category": "thing",
+      "depicts": "A campfire pit: a circle of grey stones with stacked firewood and small flames, on a plain sand background.",
+      "file": "things/fire-pit.webp",
+      "subject": "Fire pit"
+    },
+    {
+      "category": "thing",
+      "depicts": "A hand-built lean-to hut of wooden poles and layered palm leaves, on a plain sand background.",
+      "file": "things/shelter.webp",
+      "subject": "Shelter"
+    },
+    {
+      "category": "thing",
+      "depicts": "A handmade fishing spear, long wooden shaft with sharpened tip and a small fish, on a plain sand background.",
+      "file": "things/fishing-spear.webp",
+      "subject": "Fishing spear"
+    },
+    {
+      "category": "thing",
+      "depicts": "A handmade snare trap, a bent sapling held by a rope loop with bait leaves, on a plain sand background.",
+      "file": "things/trap.webp",
+      "subject": "Trap / snare"
+    },
+    {
+      "category": "thing",
+      "depicts": "A handmade rainwater collector, large leaves funneling water into a hollowed coconut shell, on a plain sand background.",
+      "file": "things/water-collector.webp",
+      "subject": "Water collector"
+    },
+    {
+      "category": "thing",
+      "depicts": "A handmade stone tool, a sharpened grey stone blade bound with vine to a wooden handle, on a plain sand background.",
+      "file": "things/stone-tool.webp",
+      "subject": "Stone tool"
+    },
+    {
+      "category": "thing",
+      "depicts": "A handmade woven palm-fibre basket filled with tropical fruit, on a plain sand background.",
+      "file": "things/woven-basket.webp",
+      "subject": "Woven basket"
+    },
+    {
+      "category": "thing",
+      "depicts": "A wooden drying rack with thin fish strips drying in the sun, on a plain sand background.",
+      "file": "things/drying-rack.webp",
+      "subject": "Drying rack"
+    },
+    {
+      "category": "event",
+      "depicts": "A violent tropical storm: dark clouds, heavy rain, wind-bent palms, rough waves on the beach.",
+      "file": "events/storm.webp",
+      "subject": "Storm"
+    },
+    {
+      "category": "event",
+      "depicts": "A small group of shipwrecked people around their first campfire on the beach at dusk, relief and quiet joy.",
+      "file": "events/first-fire.webp",
+      "subject": "First fire"
+    },
+    {
+      "category": "event",
+      "depicts": "An injured person sitting on the beach with a bandaged arm while a companion kneels beside them helping.",
+      "file": "events/injury.webp",
+      "subject": "Injury"
+    },
+    {
+      "category": "event",
+      "depicts": "A quiet memorial on a beach at sunset: a small cairn of stacked stones with wildflowers beside it.",
+      "file": "events/memorial.webp",
+      "subject": "Death / memorial"
+    },
+    {
+      "category": "event",
+      "depicts": "A newborn baby wrapped in a soft cloth blanket held gently in its mother's arms inside a palm-leaf shelter.",
+      "file": "events/birth.webp",
+      "subject": "Birth"
+    },
+    {
+      "category": "event",
+      "depicts": "A proud person on the beach holding up a large fish while two companions cheer.",
+      "file": "events/first-catch.webp",
+      "subject": "First big catch"
+    },
+    {
+      "category": "event",
+      "depicts": "Two people arguing face to face on a beach, tense, with two others watching uneasily.",
+      "file": "events/argument.webp",
+      "subject": "Argument / fight"
+    },
+    {
+      "category": "event",
+      "depicts": "Four people sitting in a close circle talking seriously by firelight at night, an alliance forming.",
+      "file": "events/faction-forming.webp",
+      "subject": "Faction forming"
+    },
+    {
+      "category": "event",
+      "depicts": "A lone person sitting awake beside a small campfire at night, hugging their knees, afraid and lonely.",
+      "file": "events/night-fear.webp",
+      "subject": "Night fear"
+    },
+    {
+      "category": "event",
+      "depicts": "One person pulling another up from a rocky shoreline, relief and urgency.",
+      "file": "events/rescue.webp",
+      "subject": "Rescue / help"
+    },
+    {
+      "category": "event",
+      "depicts": "A person pushing aside jungle leaves to discover a hidden clear spring pool, wonder on their face.",
+      "file": "events/discovery.webp",
+      "subject": "Discovery of a place"
+    },
+    {
+      "category": "event",
+      "depicts": "A group of people celebrating around a campfire on the beach at dusk, sharing food and laughing.",
+      "file": "events/celebration.webp",
+      "subject": "Celebration / feast"
+    }
+  ],
+  "style": "Flat-vector illustration, warm muted palette, soft rounded shapes. No text in any image."
+}

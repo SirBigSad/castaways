@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Castaway</string>
+    <string name="notification_title">Castaway</string>
+    <string name="notification_text">Castaway — the island keeps going</string>
+    <string name="notification_channel_name">Island simulation</string>
+    <string name="notification_channel_description">Keeps the island simulation running while the app is closed.</string>
+</resources>

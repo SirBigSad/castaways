@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Night twin of values/themes.xml: identical items and dark
+         Material parent, so the app looks the same under either
+         system mode. Colors resolve from values-night/colors.xml. -->
+    <style name="Theme.Castaway" parent="android:Theme.Material.NoActionBar">
+        <item name="android:colorPrimary">@color/sea</item>
+        <item name="android:colorPrimaryDark">@color/sea_dark</item>
+        <item name="android:colorAccent">@color/coral</item>
+        <item name="android:windowBackground">@color/window_bg</item>
+        <item name="android:textColorPrimary">@color/text_primary</item>
+        <item name="android:textColorSecondary">@color/text_secondary</item>
+        <item name="android:statusBarColor">#202122</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:navigationBarColor">#202122</item>
+        <item name="android:windowLightNavigationBar">false</item>
+    </style>
+</resources>

@@ -1,0 +1,5 @@
+build/
+out/
+*.keystore
+KEYSTORE.txt
+Castaway_v*.apk

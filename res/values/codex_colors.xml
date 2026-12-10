@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Castaway Codex design tokens (CODEX-DESIGN.md section 3.1 / 9.3).
+     Mirrors CodexTheme.java exactly; layouts/resources use these, code
+     uses CodexTheme. New file only — colors.xml is untouched. -->
+<resources>
+    <!-- Backgrounds -->
+    <color name="codex_bg_page">#0F1110</color>
+    <color name="codex_bg_surface">#181B19</color>
+    <color name="codex_bg_raised">#22262A</color>
+    <color name="codex_bg_chip">#2A2F2B</color>
+    <color name="codex_line_hairline">#2E332F</color>
+    <!-- Text -->
+    <color name="codex_text_primary">#ECE7DA</color>
+    <color name="codex_text_secondary">#A9A596</color>
+    <color name="codex_text_muted">#8C897E</color>
+    <!-- Accent -->
+    <color name="codex_accent_ember">#E8823A</color>
+    <color name="codex_accent_ember_soft">#26E8823A</color>
+    <!-- Stat colours (data only) -->
+    <color name="codex_stat_health">#6FBF73</color>
+    <color name="codex_stat_water">#5BA8D6</color>
+    <color name="codex_stat_food">#E3B04B</color>
+    <color name="codex_stat_energy">#B48CE0</color>
+    <color name="codex_stat_danger">#F0607A</color>
+    <!-- Status colours (tokens: status.good / watch / critical / inactive) -->
+    <color name="codex_status_good">#A9A596</color>
+    <color name="codex_status_watch">#F2C94C</color>
+    <color name="codex_status_critical">#F0607A</color>
+    <color name="codex_status_inactive">#8C897E</color>
+    <!-- Reserve palette (categories only, doc 9.3 order) -->
+    <color name="codex_reserve_teal">#4FB3A6</color>
+    <color name="codex_reserve_rose">#D9789A</color>
+    <color name="codex_reserve_sand">#C9B48A</color>
+    <color name="codex_reserve_slate">#8FA3BF</color>
+    <color name="codex_reserve_moss">#9DBF6F</color>
+</resources>

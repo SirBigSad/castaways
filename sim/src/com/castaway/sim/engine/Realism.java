@@ -1,0 +1,337 @@
+package com.castaway.sim.engine;
+
+/**
+ * v2.0 behaviour pass (Pedro, 2026-12-09): small, shared rules that make
+ * the camp act like people — sleep at night, keep the fire, do what you
+ * said you would. No RNG of its own.
+ */
+final class Realism {
+    private Realism() {}
+
+    /** Nine at night to five in the morning. */
+    static boolean isDeepNight(Sim sim) {
+        int h = sim.hourOfDay();
+        return h >= 21 || h < 5;
+    }
+
+    /** Minutes from now until about half past five. */
+    static int minutesToDawn(Sim sim) {
+        int nowMin = sim.minuteOfDay();
+        int dawn = 5 * 60 + 30;
+        int m = nowMin >= 21 * 60 ? (24 * 60 - nowMin) + dawn : dawn - nowMin;
+        return Math.max(90, m);
+    }
+
+    /** Embers under the ash: the fire burned down by itself within the last 16 hours. */
+    static boolean hasEmbers(Sim sim) {
+        long out = sim.island.fireBurnedOutMinute;
+        return !sim.island.fireLit && out >= 0 && sim.elapsedMinutes - out < 16 * 60
+                && !sim.island.storm;
+    }
+
+    /** The lit fire wants a hand: getting low, or dusk and not yet banked. */
+    static boolean fireNeedsHand(Sim sim, Person p) {
+        if (!sim.island.fireLit) return false;
+        if (p.ageYears < 13 || p.body.energy <= 10) return false;
+        if (sim.island.resource(Types.Resource.FIREWOOD) < 1) return false;
+        int h = sim.hourOfDay();
+        if (sim.island.fireFuel < 35) return true;
+        return h >= 19 && h < 21 && sim.island.fireFuel < 85;
+    }
+
+    /** True when the camp has a pressing shared need — no fire, or less
+     *  than half a meal a head in store. Idle musing waits. */
+    static boolean campInNeed(Sim sim) {
+        return !sim.island.fireLit
+                || sim.island.totalMeals(sim.elapsedMinutes) * 2 < sim.aliveCount();
+    }
+
+    // ------------------------------------------------------------ promises
+
+    static final long PROMISE_LIFE_MINUTES = 14 * 60;
+
+    /** Record that p said, to listener, that they would do this. */
+    static void promise(Sim sim, Person p, Types.Activity a, Person listener) {
+        if (p == null || a == null) return;
+        p.promiseActivity = a;
+        p.promiseMinute = sim.elapsedMinutes;
+        p.promiseToId = listener == null ? -1 : listener.id;
+    }
+
+    /** A promise not yet acted on and still fresh, if now is a sensible time for it. */
+    static Types.Activity duePromise(Sim sim, Person p) {
+        if (p.promiseActivity == null || p.promiseMinute < 0) return null;
+        if (sim.elapsedMinutes - p.promiseMinute > PROMISE_LIFE_MINUTES) return null;
+        Types.Activity a = p.promiseActivity;
+        if (sim.isNight() && a != Types.Activity.MAKE_FIRE) return null;
+        if (sim.island.storm && a != Types.Activity.MAKE_FIRE) return null;
+        if (a == Types.Activity.MAKE_FIRE && sim.island.fireLit) return null;
+        return a;
+    }
+
+    /** True once the person has set off to do what they promised. */
+    static boolean promiseStarted(Person p) {
+        return p.promiseActivity != null && p.promiseMinute <= -2;
+    }
+
+    /** Minute they set off, valid when {@link #promiseStarted}. */
+    static long promiseStartMinute(Person p) {
+        return -2 - p.promiseMinute;
+    }
+
+    /** Made, never started, and now too old to count. */
+    static boolean promiseLapsed(Sim sim, Person p) {
+        return p.promiseActivity != null && p.promiseMinute >= 0
+                && sim.elapsedMinutes - p.promiseMinute > PROMISE_LIFE_MINUTES;
+    }
+
+    static void clearPromise(Person p) {
+        p.promiseActivity = null;
+        p.promiseMinute = -1;
+        p.promiseToId = -1;
+    }
+
+    static int promiseMinutes(Types.Activity a) {
+        switch (a) {
+            case MAKE_FIRE: case COLLECT_WATER: return 45;
+            case COLLECT_FIREWOOD: return 60;
+            default: return 120;
+        }
+    }
+
+    static String promiseDetail(Types.Activity a) {
+        switch (a) {
+            case MAKE_FIRE: return "tries to make a fire, as promised.";
+            case COLLECT_WATER: return "goes for water, as promised.";
+            case COLLECT_FIREWOOD: return "goes for dry wood, as promised.";
+            case FISH: return "goes down to the shallows, as promised.";
+            default: return "goes out for food, as promised.";
+        }
+    }
+
+    // ------------------------------------------------------------ mourning
+
+    /** The dead person this one is mourning: a partner, parent or child, or
+     *  someone they were close to, lost in the last three weeks. Or null. */
+    static Person mourned(Sim sim, Person p) {
+        Person best = null;
+        for (Person d : sim.people) {
+            if (d.alive || d.deathCause == null || d.id == p.id) continue;
+            if (sim.elapsedMinutes - d.deathMinute > 21L * 1440) continue;
+            boolean kin = d.id == p.partnerId || p.partnerId >= 0 && d.partnerId == p.id
+                    || d.motherId == p.id || d.fatherId == p.id || p.motherId == d.id || p.fatherId == d.id;
+            if (!kin && (p.affinityTo(d.id) < 60 || d.ageYears < 5)) continue; // friends, yes; the whole camp, no
+            if (best == null || d.deathMinute > best.deathMinute) best = d;
+        }
+        return best;
+    }
+
+    /** Has anyone's visit to a grave already been written up today? */
+    static boolean graveLineToday(Sim sim) {
+        for (EventLog.Entry e : sim.log.since(sim.elapsedMinutes - 1440)) {
+            if (EventLog.SOCIAL.equals(e.category) && (e.text.contains("'s grave and did no work")
+                    || e.text.contains("'s grave again and stayed") || e.text.contains(" is buried."))) return true;
+        }
+        return false;
+    }
+
+    /** Does grief take this stretch of the day? Kin grieve harder and longer.
+     *  A reproducible roll per person per three-hour stretch. */
+    static boolean griefTakesThisHour(Sim sim, Person p, Person dead) {
+        long days = (sim.elapsedMinutes - dead.deathMinute) / 1440;
+        boolean kin = dead.id == p.partnerId || dead.motherId == p.id || dead.fatherId == p.id
+                || p.motherId == dead.id || p.fatherId == dead.id;
+        double share = (days < 4 ? 0.40 : days < 10 ? 0.22 : 0.08) * (kin ? 1.4 : 0.5);
+        return IllnessToll.roll(sim, p, sim.elapsedMinutes / 180, 61) < share;
+    }
+
+    // ------------------------------------------------------------ who does the work
+
+    /** Jobs each person brought home in the last five days (food, fire,
+     *  water, shelter, craft entries in the log). Index = person id. */
+    static java.util.Map<Integer, Integer> contributions(Sim sim) {
+        java.util.Map<Integer, Integer> c = new java.util.HashMap<>();
+        for (EventLog.Entry e : sim.log.since(sim.elapsedMinutes - 5L * 1440)) {
+            if (e.personId < 0) continue;
+            String k = e.category;
+            if (!(EventLog.FOOD.equals(k) || EventLog.FIRE.equals(k) || EventLog.WATER.equals(k)
+                    || EventLog.SHELTER.equals(k) || EventLog.CRAFT.equals(k))) continue;
+            c.merge(e.personId, 1, Integer::sum);
+        }
+        return c;
+    }
+
+    /** Fit to work: grown, here, not laid up, not far gone with child, not in mourning. */
+    static boolean ableBodied(Sim sim, Person p) {
+        if (!p.alive || p.departed || p.exiled || Escape.isAway(sim, p.id)) return false;
+        if (p.ageYears < 16 || p.ageYears > 66) return false;
+        if (p.pregnant && p.dueMinute - sim.elapsedMinutes < 90L * 1440) return false;
+        if (Pain.needsRest(p) || p.body.overallHealth() < 55) return false;
+        if (p.body.hasCondition(Types.ConditionType.FRACTURE) || p.body.hasCondition(Types.ConditionType.FEVER)
+                || p.body.hasCondition(Types.ConditionType.ILLNESS)) return false;
+        return mourned(sim, p) == null;
+    }
+
+    /** The one able adult who has brought home next to nothing while others
+     *  carried the camp, or null when the work is shared fairly enough. */
+    static Person shirker(Sim sim) {
+        if (sim.dayNumber() < 10) return null;
+        java.util.Map<Integer, Integer> c = contributions(sim);
+        int max = 0, able = 0;
+        Person low = null; int lowN = Integer.MAX_VALUE;
+        for (Person p : sim.people) {
+            if (!ableBodied(sim, p)) continue;
+            able++;
+            int n = c.getOrDefault(p.id, 0);
+            if (n > max) max = n;
+            if (n < lowN) { lowN = n; low = p; }
+        }
+        if (able < 4 || max < 6 || lowN > 1) return null;
+        return low;
+    }
+
+    // ------------------------------------------------------------ daily ripples
+
+    private static boolean said(Sim sim, int a, int b, long salt) {
+        return (sim.dayNumber() + a * 3L + b * 5L + salt) % 7 == 0;
+    }
+
+    /** Once a day: what people did today changes how others feel about them. */
+    static void tickDaily(Sim sim) {
+        long now = sim.elapsedMinutes;
+        java.util.Set<Integer> fedCamp = new java.util.HashSet<>();
+        for (EventLog.Entry e : sim.log.since(now - 1440)) {
+            if (e.personId >= 0 && EventLog.FOOD.equals(e.category)
+                    && !e.text.contains("nothing") && !e.text.contains("empty")) fedCamp.add(e.personId);
+        }
+        // Someone laid up is fed by particular people — and remembers who.
+        for (Person laid : sim.people) {
+            if (!laid.alive || laid.departed || laid.ageYears < 13) continue;
+            BodyCondition fx = laid.body.getCondition(Types.ConditionType.FRACTURE);
+            boolean down = Pain.needsRest(laid) || fx != null || laid.body.overallHealth() < 45;
+            if (!down) continue;
+            long downDays = fx == null ? 0 : (now - fx.onsetMinute) / 1440;
+            for (int wid : fedCamp) {
+                Person w = sim.getPerson(wid);
+                if (w == null || !w.alive || w.id == laid.id) continue;
+                if (said(sim, laid.id, w.id, 1)) {
+                    laid.mind.rememberEvent(w.firstName + " kept bringing food back while I could not get up.",
+                            Memory.KINDNESS_RECEIVED, 45, now, w.id);
+                    laid.changeAffinity(w.id, 2);
+                }
+                if (downDays > 10 && w.mind.agreeableness < 45 && said(sim, w.id, laid.id, 3)) {
+                    w.mind.rememberEvent("I have been carrying " + laid.firstName + "'s share for days now.",
+                            Memory.CONFLICT, 30, now, laid.id);
+                }
+            }
+        }
+        settleCouples(sim);
+        // Someone fit who brings nothing home gets noticed by those who do.
+        Person idle = shirker(sim);
+        if (idle != null) {
+            for (int wid : fedCamp) {
+                Person w = sim.getPerson(wid);
+                if (w == null || !w.alive || w.id == idle.id || !said(sim, w.id, idle.id, 5)) continue;
+                w.mind.rememberEvent("I have not seen " + idle.firstName + " bring anything back all week.",
+                        Memory.CONFLICT, 35, now, idle.id);
+                w.changeAffinity(idle.id, -2);
+            }
+        }
+    }
+
+    /** v2.0 realism: on a small island, free adults who like each other
+     *  do not stay single for a decade. A free man and woman who have
+     *  got on well for months settle together, quietly — on average
+     *  within a year or so. (Measured before: three fertile women and
+     *  three men, no couple for eight years.) Hash roll, no RNG. */
+    private static void settleCouples(Sim sim) {
+        if (sim.dayNumber() < 150) return;
+        for (Person w : sim.people) {
+            if (!w.alive || w.departed || w.exiled || !w.female || w.ageYears < 18) continue;
+            if (!PairFormation.freeToPair(sim, w) || Escape.isAway(sim, w.id)) continue;
+            Person best = null;
+            for (Person m : sim.people) {
+                if (!m.alive || m.departed || m.exiled || m.female || m.ageYears < 18) continue;
+                if (!PairFormation.freeToPair(sim, m) || Escape.isAway(sim, m.id)) continue;
+                if (Math.abs(m.ageYears - w.ageYears) > 22) continue;
+                if (m.motherId == w.id || w.motherId == m.id || w.fatherId == m.id) continue;
+                if (m.motherId >= 0 && m.motherId == w.motherId) continue;
+                if (m.fatherId >= 0 && m.fatherId == w.fatherId) continue;
+                if (w.affinityTo(m.id) < 30 || m.affinityTo(w.id) < 30) continue;
+                if (best == null || w.affinityTo(m.id) > w.affinityTo(best.id)) best = m;
+            }
+            if (best == null) continue;
+            if (IllnessToll.roll(sim, w, sim.dayNumber() * 131L + best.id, 73) >= 0.003) continue;
+            w.partnerId = best.id;
+            best.partnerId = w.id;
+            w.changeAffinity(best.id, 8);
+            best.changeAffinity(w.id, 8);
+            sim.log(sim.elapsedMinutes, EventLog.SOCIAL, w.id,
+                    w.firstName + " and " + best.firstName + " have been spending their evenings together for a long while now. "
+                    + "Today they moved their bedding side by side, and nobody in camp was surprised.");
+        }
+    }
+
+    // ------------------------------------------------------------ the evening meal
+
+    private static String names(java.util.List<String> n) {
+        if (n.size() == 1) return n.get(0);
+        if (n.size() == 2) return n.get(0) + " and " + n.get(1);
+        return n.get(0) + ", " + n.get(1) + " and " + n.get(2);
+    }
+
+    /** At dusk the camp comes together, and the log says how it was: who
+     *  fed them today, who was missing, what hung over the meal. Built
+     *  only from what happened. One line a day. */
+    static void eveningGathering(Sim sim) {
+        long now = sim.elapsedMinutes;
+        int present = 0;
+        java.util.List<String> providers = new java.util.ArrayList<>(), laidUp = new java.util.ArrayList<>();
+        java.util.Set<Integer> seen = new java.util.HashSet<>();
+        for (EventLog.Entry e : sim.log.since(now - 14 * 60)) {
+            if (e.personId < 0 || !EventLog.FOOD.equals(e.category)) continue;
+            if (e.text.contains("nothing") || e.text.contains("empty") || !seen.add(e.personId)) continue;
+            Person w = sim.getPerson(e.personId);
+            if (w != null && w.alive && providers.size() < 3) providers.add(w.firstName);
+        }
+        Person lost = null;
+        for (Person p : sim.people) {
+            if (!p.alive) {
+                if (p.deathCause != null && now - p.deathMinute < 4L * 1440
+                        && (lost == null || p.deathMinute > lost.deathMinute)) lost = p;
+                continue;
+            }
+            if (p.departed || p.exiled || Escape.isAway(sim, p.id) || p.ageYears < 1) continue;
+            present++;
+            if ((Pain.needsRest(p) || p.body.hasCondition(Types.ConditionType.FEVER)) && laidUp.size() < 2) laidUp.add(p.firstName);
+        }
+        if (present < 3) return;
+        int meals = (int) sim.island.totalMeals(now);
+        StringBuilder sb = new StringBuilder();
+        sb.append(sim.island.fireLit ? "They ate together by the fire as the light went" : "They ate cold, close together, as the light went");
+        if (!providers.isEmpty()) sb.append(" — what ").append(names(providers)).append(" had brought back");
+        else sb.append(" — what little there was");
+        sb.append(". ");
+        if (!laidUp.isEmpty()) sb.append(names(laidUp)).append(laidUp.size() == 1 ? " was" : " were").append(" too poorly to sit up for it. ");
+        if (lost != null) {
+            long since = (now - lost.deathMinute) / 1440;
+            boolean small = lost.ageYears < 3;
+            if (since < 1) sb.append(small ? "Nobody could look at " + lost.firstName + "'s mother." : "Nobody sat where " + lost.firstName + " used to sit.");
+            else if (since < 2) sb.append("It was a quiet meal. Nobody had much to say yet.");
+            else sb.append("Somebody said " + lost.firstName + "'s name, and for a while nobody said anything else.");
+        }
+        else if (meals * 2 < present) sb.append("There was not enough to go round, and nobody said so.");
+        else if (sim.island.storm) sb.append("The wind did most of the talking.");
+        else if (!sim.island.fireLit) sb.append("Somebody said they would try the fire again in the morning.");
+        else {
+            // An ordinary evening is not news every night: about one in four gets a line.
+            long d = sim.dayNumber();
+            if (laidUp.isEmpty() && d % 4 != 0) return;
+            String[] close = {"For an hour it felt almost ordinary.", "Somebody told a story from home, and the rest let them.",
+                    "Nobody was in a hurry to go to bed.", "It was a quiet meal, and a full one.",
+                    "The talk ran on long after the food was gone."};
+            sb.append(close[(int) ((d / 4) % close.length)]);
+        }
+        sim.log(now, EventLog.DAILY, -1, sb.toString().trim());
+    }
+}

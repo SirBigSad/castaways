@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="sea">#1F4E5F</color>
+    <color name="sea_dark">#3366CC</color>
+    <color name="coral">#FF6B35</color>
+    <color name="sand">#F2D8A7</color>
+    <color name="palm">#2E8B57</color>
+    <color name="window_bg">#202122</color>
+    <color name="text_primary">#EAECF0</color>
+    <color name="text_secondary">#A2A9B1</color>
+    <color name="card_bg">#2A2B2E</color>
+    <color name="bar_track">#54595D</color>
+    <color name="divider_color">#54595D</color>
+    <color name="link_blue">#8AB4F8</color>
+</resources>

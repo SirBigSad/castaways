@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Adaptive icon foreground: island scene — sun, palm, sand mound. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <!-- sun -->
+    <path android:fillColor="#FFE066" android:pathData="M80,24 m-9,0 a9,9 0 1,0 18,0 a9,9 0 1,0 -18,0"/>
+    <!-- sand mound -->
+    <path android:fillColor="#F2D8A7" android:pathData="M10,88 Q54,64 98,88 L98,108 L10,108 Z"/>
+    <!-- palm trunk -->
+    <path android:fillColor="#8A5A2B" android:pathData="M52,86 Q54,64 60,50 L65,52 Q61,66 59,86 Z"/>
+    <!-- palm fronds -->
+    <path android:fillColor="#2E8B57" android:pathData="M60,52 Q38,30 18,36 Q38,42 60,52 Z"/>
+    <path android:fillColor="#2E8B57" android:pathData="M60,52 Q36,46 20,58 Q40,54 60,52 Z"/>
+    <path android:fillColor="#2E8B57" android:pathData="M60,52 Q78,28 96,34 Q78,42 60,52 Z"/>
+    <path android:fillColor="#2E8B57" android:pathData="M60,52 Q80,46 94,58 Q74,54 60,52 Z"/>
+    <path android:fillColor="#2E8B57" android:pathData="M60,52 Q56,28 66,16 Q64,36 60,52 Z"/>
+</vector>
