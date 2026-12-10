@@ -203,12 +203,31 @@ public final class Realism {
         }
     }
 
-    /** Where a job starts out from, when that is known before it is done (the job itself may range further). */
-    static Types.Place workPlace(Types.Activity a) {
+    /**
+     * Where a job is done, decided when it is started, so the person is
+     * really there for as long as it takes. People know their island:
+     * fruit from the best grove for the walk, water from the spring when
+     * the stream is low, deadwood from the deep jungle when the near
+     * woods are bare. Nobody sets out on a long walk late in the day.
+     */
+    static Types.Place workPlace(Sim sim, Person p, Types.Activity a) {
+        boolean late = sim.hourOfDay() >= 15 || sim.isNight();
         switch (a) {
-            case FORAGE: case HUNT: case GATHER_HERBS: case COLLECT_FIREWOOD: case EXPLORE: case PLANT_TREE:
+            case FORAGE: {
+                Types.Place g = sim.forest.bestGround(sim, p);
+                return g == null ? Types.Place.JUNGLE : g;
+            }
+            case COLLECT_FIREWOOD:
+                if (!late && sim.forest.fallenWood < 3 && sim.forest.fallenWoodDeep >= 3
+                        && sim.island.isDiscovered(Types.Place.DEEP_JUNGLE)) return Types.Place.DEEP_JUNGLE;
                 return Types.Place.JUNGLE;
-            case COLLECT_WATER: return Types.Place.STREAM;
+            case COLLECT_WATER:
+                if (!late && sim.water.collectChance(sim) < 1.0) {
+                    if (sim.island.isDiscovered(Types.Place.SPRING)) return Types.Place.SPRING;
+                    if (sim.island.isDiscovered(Types.Place.FALLS)) return Types.Place.FALLS;
+                }
+                return Types.Place.STREAM;
+            case HUNT: case GATHER_HERBS: case EXPLORE: case PLANT_TREE: return Types.Place.JUNGLE;
             case TEND_FARM: return Types.Place.VALLEY;
             case FISH: return Types.Place.BEACH;
             default: return null;

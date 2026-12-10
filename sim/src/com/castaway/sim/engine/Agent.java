@@ -1629,7 +1629,7 @@ public final class Agent {
         // while still standing at the cliffs, because only outdoor jobs
         // ever moved a person. Now anything done at camp brings them home
         // first (and the walk is booked like any other).
-        Types.Place goesTo = Realism.campActivity(a) ? Types.Place.BEACH : Realism.workPlace(a);
+        Types.Place goesTo = Realism.campActivity(a) ? Types.Place.BEACH : Realism.workPlace(sim, p, a);
         if (!p.exiled && goesTo != null && p.location != goesTo) {
             Types.Place was = p.location;
             p.location = goesTo;
@@ -1669,6 +1669,12 @@ public final class Agent {
         // small visible moment. Display only — no stat effects — and it
         // draws only on aliveRng, never the world RNG.
         if (sim.aliveRng.chance(0.03)) Aliveness.maybeMoment(sim, p);
+        // v2.0 interaction realism: a long walk to a far place is made in
+        // company when a friend is free -- and the friend does the job too.
+        if (goesTo != null && !p.exiled) {
+            Person friend = Geography.bringCompany(sim, p, goesTo);
+            if (friend != null) startActivity(sim, friend, a, minutes, "goes along with " + p.firstName + ".");
+        }
     }
 
     // v1.6.2 variety (worker F): how many OTHER living people are right
