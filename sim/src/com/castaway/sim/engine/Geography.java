@@ -74,12 +74,46 @@ public final class Geography {
         if (sim.isNight()) minutes = (int) (minutes * 1.4);          // slower in the dark
         if (p.ageYears < 10 || p.ageYears > 65) minutes = (int) (minutes * 1.3);
         if (p.body.overallHealth() < 60) minutes = (int) (minutes * 1.3);
+        if (walkMinutes(Types.Place.BEACH, to) > 60 && !sim.isNight()) bringCompany(sim, p, to);
         int extra = Math.max(0, minutes - 20);                      // the short walks are already in the work
         if (extra <= 0) return;
         p.walkDebt = Math.min(240, p.walkDebt + extra);
         p.walkFrom = from;
         p.body.energy = Body.clamp(p.body.energy - extra * 0.05, 0, 100);
         p.body.thirst = Body.clamp(p.body.thirst - extra * 0.03, 0, 100);
+    }
+
+    /**
+     * v2.0 interaction realism: nobody sensible walks an hour or more
+     * across the island alone if someone will come along. Measured
+     * before this, two thirds of the time spent far from camp was spent
+     * alone. When a person turns up somewhere far and finds nobody
+     * there, the friend at camp with nothing pressing to do is taken to
+     * have gone too (and walks the same path). No random draws.
+     */
+    private static void bringCompany(Sim sim, Person p, Types.Place to) {
+        if (p.ageYears < 13) return;
+        for (Person q : sim.people) {
+            if (q.id != p.id && q.alive && !q.departed && q.location == to) return; // not alone there
+        }
+        Person best = null;
+        for (Person q : sim.people) {
+            if (q.id == p.id || !q.alive || q.departed || q.exiled || q.ageYears < 13 || q.ageYears > 65) continue;
+            if (q.location != Types.Place.BEACH || walking(sim, q)) continue;
+            if (q.activity != Types.Activity.IDLE && q.activity != Types.Activity.REST
+                    && q.activity != Types.Activity.SOCIALIZE) continue;
+            if (q.body.overallHealth() < 60 || q.body.energy < 35 || q.pregnant && q.pregnancyStage >= 3) continue;
+            if (Realism.tooSickToWork(q) || Pain.needsRest(q)) continue;
+            if (q.affinityTo(p.id) < 8) continue;
+            if (best == null || q.affinityTo(p.id) > best.affinityTo(p.id)) best = q;
+        }
+        if (best == null) return;
+        best.location = to;                 // the next tick books best's own walk
+        p.changeAffinity(best.id, 1);
+        best.changeAffinity(p.id, 1);
+        String where = to.name().toLowerCase().replace('_', ' ');
+        sim.log(sim.elapsedMinutes, EventLog.SOCIAL, p.id, p.firstName + " and " + best.firstName
+                + " walked out to the " + where + " together rather than go alone.");
     }
 
     /** True while the person is still on the path to where they were last placed. */

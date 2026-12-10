@@ -40,6 +40,7 @@ final class LogQuiet {
         {"tool-mend", 0, 2 * DAY, "It will hold", "working again"},
         {"lend", 0, 3 * DAY, " back to ", "lent the ", "paid back the meal"},
         {"tree-line", 1, 20 * DAY, "stood at the tree line"},
+        {"together-trip", 0, 2 * DAY, "together rather than go alone"},
         {"plant", 1, 10 * DAY, "planted a "},
         {"haul", 1, DAY, " of fruit.", " worth.", " fish.", " reef fish", "shellfish in the shallows"},
     };

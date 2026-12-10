@@ -50,6 +50,16 @@ public final class Agent {
         // v2.0 geography: turning up somewhere new means having walked there.
         if (p.lastPlace != null && p.lastPlace != p.location) Geography.moved(sim, p, p.lastPlace, p.location);
         p.lastPlace = p.location;
+        // v2.0 interaction realism: getting hurt or falling ill in the
+        // middle of a job ends the job.
+        if (p.activityMinutesLeft > 5 && p.activity != Types.Activity.REST && p.activity != Types.Activity.SLEEP
+                && ((Realism.badHand(p) && Realism.handWork(p.activity))
+                        || (Realism.tooSickToWork(p) && Realism.hardWork(p.activity)))
+                && !(sim.island.totalMeals(sim.elapsedMinutes) < 1 && p.body.hunger < 30)) {
+            p.activity = Types.Activity.REST;
+            p.activityMinutesLeft = 60;
+            p.activityDetail = "stops work and sits down — in no state to carry on.";
+        }
         decayNeeds(sim, p);
         // v1.8.2 survival instincts (Pedro): when a vital need goes
         // critical mid-activity, the person drops the non-essential
@@ -1562,6 +1572,34 @@ public final class Agent {
         // The barred start becomes a visible limp/rest instead — the
         // person stays in camp, and the log says why. Deterministic on
         // state; the limp line is picked on aliveRng (display-only).
+        // v2.0 interaction realism: a body that cannot do the job does not
+        // do it. Measured before this, people with a fever or a gut
+        // illness spent a third of their sick hours on hard work, and
+        // people with a badly hurt hand kept fishing, hunting and building.
+        // Hunger overrides both: with nothing to eat, people work hurt.
+        boolean starvingCamp = sim.island.totalMeals(sim.elapsedMinutes) < 1 && p.body.hunger < 30;
+        if (!starvingCamp && Realism.tooSickToWork(p) && Realism.hardWork(a)) {
+            p.activity = Types.Activity.REST;
+            p.activityMinutesLeft = 90;
+            p.activityElapsed = 0;
+            p.activityTargetId = -1;
+            p.activityDetail = Phrasing.pick(sim,
+                    "lies down again — too ill to be any use today.",
+                    "gets as far as standing up, and sits back down, grey in the face.",
+                    "stays under the shelter and lets the others do the work today.");
+            return;
+        }
+        if (!starvingCamp && Realism.badHand(p) && Realism.handWork(a)) {
+            p.activity = Types.Activity.REST;
+            p.activityMinutesLeft = 60;
+            p.activityElapsed = 0;
+            p.activityTargetId = -1;
+            p.activityDetail = Phrasing.pick(sim,
+                    "keeps the bad hand still and leaves that job to someone else.",
+                    "tries to grip, winces, and gives it up for today.",
+                    "holds the hurt hand against " + Phrasing.poss(p) + " chest and watches the others work.");
+            return;
+        }
         if (hasLegInjury(p) && (a == Types.Activity.HUNT || a == Types.Activity.EXPLORE
                 || a == Types.Activity.CLIMB || a == Types.Activity.COLLECT_WATER)) {
             p.activity = Types.Activity.REST;
@@ -1585,6 +1623,18 @@ public final class Agent {
                     "sits this one out. The baby is too heavy for hauling and hunting now.",
                     "stays near camp — heavy work is past " + Phrasing.obj(p) + " at this stage.");
             return;
+        }
+        // v2.0 geography: camp life happens at camp. Before, someone who
+        // had been out at the cliffs "ate", "slept" and "tended the fire"
+        // while still standing at the cliffs, because only outdoor jobs
+        // ever moved a person. Now anything done at camp brings them home
+        // first (and the walk is booked like any other).
+        Types.Place goesTo = Realism.campActivity(a) ? Types.Place.BEACH : Realism.workPlace(a);
+        if (!p.exiled && goesTo != null && p.location != goesTo) {
+            Types.Place was = p.location;
+            p.location = goesTo;
+            Geography.moved(sim, p, was, goesTo);
+            p.lastPlace = goesTo;
         }
         // v2.0 geography: any walking still owed comes first.
         if (p.walkDebt > 0) {

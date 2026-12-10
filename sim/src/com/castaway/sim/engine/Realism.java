@@ -167,6 +167,74 @@ public final class Realism {
         }
     }
 
+    /** A fever or a gut illness bad enough to keep someone lying down. */
+    static boolean tooSickToWork(Person p) {
+        for (BodyCondition c : p.body.conditions) {
+            if (c.severity < 30) continue;
+            if (c.type == Types.ConditionType.FEVER || c.type == Types.ConditionType.ILLNESS
+                    || c.type == Types.ConditionType.FOOD_POISONING) return true;
+        }
+        return false;
+    }
+
+    /** A hand or arm hurt badly enough that it cannot grip or pull. */
+    static boolean badHand(Person p) {
+        for (BodyCondition c : p.body.conditions) {
+            if (c.part == null || c.severity < 30 || WoundCare.isInsectBite(c)) continue;
+            String part = c.part.name();
+            if (!(part.startsWith("HAND") || part.startsWith("ARM"))) continue;
+            if (c.type == Types.ConditionType.CUT || c.type == Types.ConditionType.BURN
+                    || c.type == Types.ConditionType.FRACTURE || c.type == Types.ConditionType.SPRAIN
+                    || c.type == Types.ConditionType.BITE) return true;
+        }
+        return false;
+    }
+
+    /** Things that are done at camp, by the fire and the shelter. */
+    static boolean campActivity(Types.Activity a) {
+        switch (a) {
+            case SLEEP: case EAT: case DRINK: case COOK: case TEND_FIRE: case MAKE_FIRE: case DRY_FOOD:
+            case MAKE_TOOL: case MAINTAIN: case BUILD_SHELTER: case CARE_FOR_BABY: case TEACH: case MAKE_SALT:
+            case MAKE_CLOTHES: case TEND_WOUND: case TREAT_TOOTH: case LEAD: case DIG_LATRINE:
+            case BUILD_COLLECTOR: case BUILD_RAFT: case GIVE_BIRTH: case SOCIALIZE: case COMFORT: case REST:
+            case IDLE: case WITHDRAWN: case ARGUE: case WATCH_SEA: case SWIM: case MAKE_SOS:
+                return true;
+            default: return false;
+        }
+    }
+
+    /** Where a job starts out from, when that is known before it is done (the job itself may range further). */
+    static Types.Place workPlace(Types.Activity a) {
+        switch (a) {
+            case FORAGE: case HUNT: case GATHER_HERBS: case COLLECT_FIREWOOD: case EXPLORE: case PLANT_TREE:
+                return Types.Place.JUNGLE;
+            case COLLECT_WATER: return Types.Place.STREAM;
+            case TEND_FARM: return Types.Place.VALLEY;
+            case FISH: return Types.Place.BEACH;
+            default: return null;
+        }
+    }
+
+    static boolean hardWork(Types.Activity a) {
+        switch (a) {
+            case FORAGE: case FISH: case HUNT: case EXPLORE: case CLIMB: case SWIM: case BUILD_SHELTER:
+            case BUILD_RAFT: case COLLECT_FIREWOOD: case COLLECT_WATER: case MAKE_TOOL: case DIG_LATRINE:
+            case PLANT_TREE: case TEND_FARM: case BUILD_COLLECTOR:
+                return true;
+            default: return false;
+        }
+    }
+
+    /** Jobs that need two working hands (foraging and herb-picking can be done with one). */
+    static boolean handWork(Types.Activity a) {
+        switch (a) {
+            case FISH: case HUNT: case CLIMB: case BUILD_SHELTER: case BUILD_RAFT: case COLLECT_FIREWOOD:
+            case MAKE_TOOL: case MAKE_CLOTHES: case DIG_LATRINE: case BUILD_COLLECTOR: case MAINTAIN:
+                return true;
+            default: return false;
+        }
+    }
+
     /** The stress a person's present situation warrants (5-85). */
     static double stressRest(Sim sim, Person p) {
         double s = 16 + ((p.id * 41) % 13 - 6);
