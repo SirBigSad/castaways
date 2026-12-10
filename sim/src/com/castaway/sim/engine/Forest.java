@@ -263,8 +263,15 @@ public final class Forest {
             double walk = Geography.walkMinutes(Types.Place.BEACH, pl);
             // A meal of fruit is worth roughly twenty minutes of walking; nobody
             // sets off on a long trip late in the day.
-            double score = Math.min(12, fruit[pl.ordinal()]) - walk / 20.0;
-            if (sim.hourOfDay() >= 15 && walk > 60) score -= 6;
+            // One trip brings home three meals at most however much hangs, so
+            // a far grove only wins once the near trees are nearly bare. On
+            // the bigger island an hour's extra walking each way costs about
+            // what a meal is worth. (The first rule here valued a meal at
+            // twenty minutes' walk and sent whole camps to the deep jungle
+            // for fruit they could not carry; twelve people starved in six
+            // weeks across twelve test islands.)
+            double score = Math.min(3, fruit[pl.ordinal()]) - walk / 60.0;
+            if (sim.hourOfDay() >= 13 && walk > 60) score -= 6;
             if (best == null || score > bestScore) { best = pl; bestScore = score; }
         }
         return best;
@@ -284,6 +291,25 @@ public final class Forest {
         sim.soil.deplete(sim, t.place, 0.05 * found);
         mirrorFruit(sim);
         return found;
+    }
+
+    /**
+     * v2.0 bigger island: nobody walks an hour to pick one fruit. On a
+     * long trip the forager fills the basket -- up to {@code more} extra
+     * meals from the trees at that place, if they are hanging there.
+     */
+    public int harvestMore(Sim sim, Types.Place place, int more) {
+        int got = 0;
+        for (Tree t : trees) {
+            if (got >= more) break;
+            if (!t.alive || !t.bearsFruit() || t.place != place) continue;
+            int take = (int) Math.min(t.fruit, more - got);
+            if (take <= 0) continue;
+            t.fruit -= take;
+            got += take;
+        }
+        if (got > 0) mirrorFruit(sim);
+        return got;
     }
 
     /** Gather firewood: fallen wood first, then — only when there is

@@ -1282,9 +1282,12 @@ public final class Agent {
             // raft; people who think it is a waste of time simply do
             // not pick it up, and say so elsewhere.
             if (!sim.isNight()) {
-                // v2.0 first days: nobody starts a raft in the first fortnight --
+                // v2.0 first days: nobody starts a raft in the first months --
                 // there is water, food, fire and shelter to find first.
-                if (sim.dayNumber() >= 14 && Escape.raftCanWork(sim, p)) {
+                // (Tried a fortnight: rafts sailed around day 35 and on three test
+                // islands in twelve took two or three founders with them. People
+                // give rescue a season before they bet their lives on logs.)
+                if (sim.dayNumber() >= 100 && Escape.raftCanWork(sim, p)) {
                     options.add(new Object[]{Types.Activity.BUILD_RAFT, 360,
                             (int) Math.round(10 * Escape.raftEnthusiasm(sim, p)), "works on the raft."});
                 }
@@ -1641,6 +1644,20 @@ public final class Agent {
         // ever moved a person. Now anything done at camp brings them home
         // first (and the walk is booked like any other).
         Types.Place goesTo = Realism.campActivity(a) ? Types.Place.BEACH : Realism.workPlace(sim, p, a);
+        // v2.0 bigger island: caught far out when the light goes, people
+        // camp where they are and walk home in the morning.
+        if (!p.exiled && Geography.farOut(p.location) && (sim.isNight() || sim.hourOfDay() >= 18)) {
+            goesTo = null;
+            if (a == Types.Activity.SLEEP) {
+                String where = p.location.name().toLowerCase().replace('_', ' ');
+                sim.log(sim.elapsedMinutes, EventLog.SOCIAL, p.id, p.firstName + " slept out at the " + where
+                        + " rather than walk back in the dark.");
+            } else if (a != Types.Activity.REST && a != Types.Activity.DRINK && a != Types.Activity.IDLE) {
+                a = Types.Activity.REST;
+                minutes = 60;
+                detail = "waits for morning, too far from camp to walk back in the dark.";
+            }
+        }
         if (!p.exiled && goesTo != null && p.location != goesTo) {
             Types.Place was = p.location;
             p.location = goesTo;
@@ -2249,6 +2266,8 @@ public final class Agent {
                 // v2.0 geography: the forager is wherever the fruit was.
                 Types.Place ground = sim.forest.lastHarvestPlace;
                 p.location = ground;
+                int tripWalk = Geography.walkMinutes(Types.Place.BEACH, ground);
+                if (tripWalk > 40) found += sim.forest.harvestMore(sim, ground, tripWalk > 90 ? 3 : 2);
                 FoodLocation.stashHaul(sim, p, Types.FoodKind.FRUIT, found, now + 3 * 1440, ground);
                 if (sim.rng.chance(0.3)) {
                     sim.log(now, EventLog.FOOD, p.id, groundWords(ground, Phrasing.pick(sim,
@@ -2311,11 +2330,14 @@ public final class Agent {
      *  untouched, and the choice is made before the catch roll so the
      *  draw order of resolveFish is unchanged. */
     static Types.Wildlife fishingStock(Sim sim) {
+        // v2.0 bigger island: the far beach and the mangrove are hours
+        // away now -- a morning's decision, not an afternoon whim.
+        boolean early = !sim.isNight() && sim.hourOfDay() < 12;
         if (sim.island.isDiscovered(Types.Place.FAR_BEACH) && sim.valleyRng.chance(0.25)) {
-            return Types.Wildlife.REEF_FISH;
+            if (early && sim.hourOfDay() < 10) return Types.Wildlife.REEF_FISH;
         }
         if (sim.island.isDiscovered(Types.Place.MANGROVE) && sim.valleyRng.chance(0.20)) {
-            return Types.Wildlife.MUDFISH;
+            if (early) return Types.Wildlife.MUDFISH;
         }
         return Types.Wildlife.FISH;
     }
@@ -2861,7 +2883,9 @@ public final class Agent {
             int walk = Geography.walkMinutes(from, found);
             if (sim.isNight()) return;
             if (walk > 90 && sim.hourOfDay() >= 14) return;
-            double reach = walk > 120 ? 0.35 : walk > 60 ? 0.6 : 1.0;
+            // On the bigger island the far corners take an early start and luck.
+            if (walk > 180 && sim.hourOfDay() >= 11) return;
+            double reach = walk > 180 ? 0.12 : walk > 120 ? 0.25 : walk > 60 ? 0.5 : 1.0;
             if (IllnessToll.roll(sim, p, now, 97) >= reach) return;
             p.location = found;
             sim.island.discovered[found.ordinal()] = true;

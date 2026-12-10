@@ -950,11 +950,11 @@ final class Screens {
     /** The island from above: coast, high ground, paths from camp, every found place and who is there. */
     private static View islandMap(final CodexNav nav, final Sim sim, final int[] counts) {
         final Context c = nav.context();
-        final float[][] coast = {{0.1f,0.9f},{0.3f,1.6f},{0.55f,2.6f},{0.6f,3.6f},{0.9f,4.15f},{1.6f,4.2f},{2.4f,3.9f},
-                {3.2f,3.7f},{3.8f,3.1f},{4.5f,2.5f},{4.75f,1.9f},{4.4f,1.3f},{4.0f,0.9f},{3.7f,0.25f},{3.0f,0.08f},
-                {2.2f,0.05f},{1.3f,0.2f},{0.6f,0.5f}};
-        final float[][] high = {{2.0f,2.2f},{2.2f,2.9f},{2.6f,3.4f},{3.1f,3.3f},{3.5f,2.7f},{3.3f,2.1f},{2.7f,1.9f}};
-        final float kmW = 4.9f, kmH = 4.3f;
+        final float[][] coast = {{1.0f,1.2f},{1.2f,2.6f},{1.6f,4.2f},{1.8f,6.2f},{2.4f,7.6f},{3.4f,8.05f},{5.0f,8.15f},
+                {6.2f,7.5f},{7.4f,6.6f},{8.6f,5.4f},{9.6f,4.4f},{9.9f,3.4f},{9.2f,2.4f},{8.6f,1.6f},{7.8f,0.9f},
+                {6.6f,0.4f},{5.2f,0.25f},{3.8f,0.5f},{2.4f,0.7f}};
+        final float[][] high = {{4.9f,3.8f},{5.0f,5.6f},{5.6f,6.6f},{6.6f,6.4f},{7.4f,5.2f},{7.0f,4.0f},{5.9f,3.5f}};
+        final float kmW = 10.9f, kmH = 8.5f;
         final android.graphics.Typeface tf = Ui.text(c, "", 11, Ui.TEXT, Ui.W_SEMI).getTypeface();
         View v = new View(c) {
             final android.graphics.Paint p = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
@@ -1013,7 +1013,7 @@ final class Screens {
                     }
                     p.setColor(n > 0 || campHere ? Ui.TEXT : Ui.SUB);
                     p.setTextSize(9.5f * u);
-                    boolean left = q[0] > 3.6;
+                    boolean left = q[0] > 7.9;
                     p.setTextAlign(left ? android.graphics.Paint.Align.RIGHT : android.graphics.Paint.Align.LEFT);
                     cv.drawText(campHere ? "Camp" : Facts.place(pl), x + (left ? -9 : 9) * u, y + 3.5f * u, p);
                 }

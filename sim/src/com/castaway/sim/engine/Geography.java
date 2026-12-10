@@ -22,26 +22,30 @@ public final class Geography {
 
     /** Map position of each place in kilometres: x east, y north. Camp is on the south beach. */
     public static double[] at(Types.Place p) {
+        // v2.0 "bigger island": about ten kilometres across. The places the
+        // camp lives off (jungle, stream, cove) stay close; the rest of the
+        // island is a real journey, and the far north is more than a
+        // morning's walk each way.
         switch (p) {
-            case BEACH: return new double[]{2.0, 0.3};
-            case JUNGLE: return new double[]{2.2, 1.1};
-            case STREAM: return new double[]{1.5, 1.2};
-            case SPRING: return new double[]{1.2, 1.9};
-            case CAVE: return new double[]{2.9, 1.6};
-            case HILLTOP: return new double[]{2.4, 2.4};
-            case CLIFFS: return new double[]{3.8, 1.4};
-            case COVE: return new double[]{3.4, 0.5};
-            case CRATER: return new double[]{2.8, 3.2};
-            case FAR_BEACH: return new double[]{1.0, 3.9};
-            case MANGROVE: return new double[]{0.4, 1.0};
-            case VALLEY: return new double[]{1.9, 2.9};
-            case OLD_SETTLEMENT: return new double[]{3.3, 2.6};
-            case FALLS: return new double[]{1.4, 2.6};
-            case SIGNAL_POINT: return new double[]{4.4, 2.0};
-            case DEEP_JUNGLE: return new double[]{2.0, 2.0};
-            case LAGOON: return new double[]{3.95, 0.8};
-            case BIRD_ROCKS: return new double[]{1.9, 4.0};
-            default: return new double[]{2.0, 0.3};
+            case BEACH: return new double[]{5.0, 0.6};
+            case JUNGLE: return new double[]{5.2, 1.3};
+            case STREAM: return new double[]{4.4, 1.3};
+            case COVE: return new double[]{6.6, 0.9};
+            case LAGOON: return new double[]{7.4, 1.3};
+            case SPRING: return new double[]{3.8, 2.4};
+            case CAVE: return new double[]{6.3, 2.6};
+            case DEEP_JUNGLE: return new double[]{5.0, 2.5};
+            case MANGROVE: return new double[]{1.8, 1.6};
+            case HILLTOP: return new double[]{5.6, 4.2};
+            case VALLEY: return new double[]{4.2, 5.0};
+            case FALLS: return new double[]{3.0, 4.4};
+            case CLIFFS: return new double[]{8.4, 2.8};
+            case OLD_SETTLEMENT: return new double[]{7.0, 4.8};
+            case CRATER: return new double[]{6.0, 6.0};
+            case SIGNAL_POINT: return new double[]{9.4, 3.8};
+            case FAR_BEACH: return new double[]{3.0, 7.4};
+            case BIRD_ROCKS: return new double[]{5.2, 7.7};
+            default: return new double[]{5.0, 0.6};
         }
     }
 
@@ -76,10 +80,10 @@ public final class Geography {
         if (p.body.overallHealth() < 60) minutes = (int) (minutes * 1.3);
         int extra = Math.max(0, minutes - 20);                      // the short walks are already in the work
         if (extra <= 0) return;
-        p.walkDebt = Math.min(240, p.walkDebt + extra);
+        p.walkDebt = Math.min(360, p.walkDebt + extra);
         p.walkFrom = from;
-        p.body.energy = Body.clamp(p.body.energy - extra * 0.05, 0, 100);
-        p.body.thirst = Body.clamp(p.body.thirst - extra * 0.03, 0, 100);
+        p.body.energy = Body.clamp(p.body.energy - Math.min(extra, 240) * 0.05, 0, 100);
+        p.body.thirst = Body.clamp(p.body.thirst - Math.min(extra, 240) * 0.03, 0, 100);
     }
 
     /**
@@ -114,6 +118,11 @@ public final class Geography {
         sim.log(sim.elapsedMinutes, EventLog.SOCIAL, p.id, p.firstName + " and " + best.firstName
                 + " walked out to the " + where + " together rather than go alone.");
         return best;
+    }
+
+    /** Too far from camp to walk home tonight (more than two hours). */
+    public static boolean farOut(Types.Place where) {
+        return walkMinutes(Types.Place.BEACH, where) > 120;
     }
 
     /** True while the person is still on the path to where they were last placed. */
