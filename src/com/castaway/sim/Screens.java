@@ -997,7 +997,17 @@ final class Screens {
                 for (Types.Place pl : Types.Place.values()) {
                     if (pl == Types.Place.BEACH || !sim.island.isDiscovered(pl)) continue;
                     double[] q = com.castaway.sim.engine.Geography.at(pl);
-                    cv.drawLine(sx((float) camp[0]), sy((float) camp[1]), sx((float) q[0]), sy((float) q[1]), p);
+                    // Trails branch: each place joins the nearest known place that is closer to camp.
+                    double[] via = camp;
+                    double own = Math.hypot(q[0] - camp[0], q[1] - camp[1]), best = own;
+                    for (Types.Place o : Types.Place.values()) {
+                        if (o == pl || o == Types.Place.BEACH || !sim.island.isDiscovered(o)) continue;
+                        double[] r = com.castaway.sim.engine.Geography.at(o);
+                        if (Math.hypot(r[0] - camp[0], r[1] - camp[1]) >= own - 0.3) continue;
+                        double d = Math.hypot(r[0] - q[0], r[1] - q[1]);
+                        if (d < best) { best = d; via = r; }
+                    }
+                    cv.drawLine(sx((float) via[0]), sy((float) via[1]), sx((float) q[0]), sy((float) q[1]), p);
                 }
                 p.setPathEffect(null);
                 p.setTypeface(tf);
@@ -1021,12 +1031,12 @@ final class Screens {
                     p.setColor(n > 0 || campHere ? Ui.TEXT : Ui.SUB);
                     p.setTextSize(9.5f * u);
                     // Labels sit on whichever side keeps them clear of their neighbours.
-                    boolean left = q[0] > 7.9 || pl == Types.Place.STREAM || pl == Types.Place.SPRING
+                    boolean left = q[0] > 7.9 && pl != Types.Place.CLIFFS || pl == Types.Place.STREAM || pl == Types.Place.SPRING
                             || pl == Types.Place.DEEP_JUNGLE || pl == Types.Place.FALLS
                             || pl == Types.Place.CRATER || pl == Types.Place.LAKE || pl == Types.Place.VALLEY
                             || pl == Types.Place.OLD_SETTLEMENT || pl == Types.Place.IRONWOOD_STAND;
                     float dy = pl == Types.Place.JUNGLE || pl == Types.Place.LAGOON ? -5f
-                            : pl == Types.Place.COVE ? 9f : pl == Types.Place.DEEP_JUNGLE || pl == Types.Place.IRONWOOD_STAND ? -3f : 3.5f;
+                            : pl == Types.Place.COVE || pl == Types.Place.STREAM ? 9f : pl == Types.Place.DEEP_JUNGLE ? -3f : pl == Types.Place.IRONWOOD_STAND ? 13f : 3.5f;
                     if (campHere) {
                         p.setTextAlign(android.graphics.Paint.Align.CENTER);
                         cv.drawText("Camp", x, y + 17 * u, p);
