@@ -16,7 +16,7 @@ rm -rf build && mkdir -p build/classes build/dex build/res-compiled build/apk bu
 "$BT/aapt2" compile --dir res -o build/res-compiled/res.zip
 "$BT/aapt2" link -o build/apk/unsigned.apk -I "$ANDROID_JAR" --manifest AndroidManifest.xml \
   -R build/res-compiled/res.zip --java build/gen -A assets --auto-add-overlay \
-  --min-sdk-version 26 --target-sdk-version 35
+  --min-sdk-version 26 --target-sdk-version 35 ${BUILD_NUMBER:+--version-code $((1000 + BUILD_NUMBER))}
 find src sim/src build/gen -name '*.java' > build/sources.txt
 javac -nowarn -encoding UTF-8 -source 17 -target 17 -cp "$ANDROID_JAR" -d build/classes @build/sources.txt
 "$BT/d8" --lib "$ANDROID_JAR" --min-api 26 --output build/dex $(find build/classes -name '*.class')
@@ -39,3 +39,4 @@ else
 fi
 "$BT/apksigner" verify --print-certs "$OUT"
 ls -la "$OUT"
+cp "$OUT" Castaway.apk

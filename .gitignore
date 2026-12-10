@@ -3,3 +3,5 @@ out/
 *.keystore
 KEYSTORE.txt
 Castaway_v*.apk
+Castaway.apk
+signing/
