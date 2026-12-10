@@ -90,7 +90,13 @@ public final class RelationshipStore {
      *  to call on every access; only fills gaps. */
     public synchronized void ensureSeeded(Sim sim) {
         if (sim == null) return;
-        if (seededForCastSize == sim.people.size() && !pairs.isEmpty()) return;
+        // v2.0: count the people who can have relationships (not babies), so a
+        // first birthday fills that child's pairs here and now. Counting
+        // everyone meant a running island left the gap until the next
+        // newcomer while a reloaded one filled it at once, and the two drifted.
+        int cast = 0;
+        for (Person q : sim.people) if (q.ageYears > 0) cast++;
+        if (seededForCastSize == cast && !pairs.isEmpty()) return;
         for (Person a : sim.people) {
             if (a.ageYears == 0) continue; // babies have no relationships yet
             for (Person b : sim.people) {
@@ -103,7 +109,7 @@ public final class RelationshipStore {
                 conflicts.put(a.id, Conflict.seededConflicts(a));
             }
         }
-        seededForCastSize = sim.people.size();
+        seededForCastSize = cast;
     }
 
     /** Starting texture for one directed pair, read off the seeded

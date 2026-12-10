@@ -33,6 +33,8 @@ public final class Outpost {
     public static boolean living(Person p) { return p.outSince >= 0; }
 
     private static boolean ENABLED = true;
+    /** True while the out-camp writes its own lines, so the log does not hide them as "about someone away". */
+    static boolean speaking = false;
 
     // ---- daily -------------------------------------------------------
 
@@ -197,7 +199,106 @@ public final class Outpost {
                     "A good day's catch at " + siteName(place) + ", by the look of the smoke.",
                     p.firstName + " mended the lines at " + siteName(place) + " and set them again before dark."));
         }
-        if (home) comeHome(sim, out, now, why);
+        if (home) { comeHome(sim, out, now, why); return; }
+        // Days and nights with nobody else for miles: people grow closer, or find out they cannot.
+        for (Person a : out) for (Person b : out) if (a != b) a.changeAffinity(b.id, a.affinityTo(b.id) < -10 ? -0.2 : 0.3);
+        speaking = true;
+        try {
+            if (out.size() >= 2 && sim.rng.chance(0.30)) byTheFire(sim, out, now);
+            if (sim.rng.chance(0.02)) lookAround(sim, out, now);
+        } finally { speaking = false; }
+    }
+
+    /** Something said at the out-camp fire, drawn from how the stay is actually going. */
+    private void byTheFire(Sim sim, List<Person> out, long now) {
+        Person a = out.get(sim.rng.nextInt(out.size()));
+        Person b = a;
+        while (b == a) b = out.get(sim.rng.nextInt(out.size()));
+        int n = out.size();
+        long daysLeft = Math.max(1, (a.outUntil - now) / Sim.DAY_MINUTES);
+        long daysOut = (now - a.outSince) / Sim.DAY_MINUTES;
+        String at = siteName(place);
+        List<String[]> can = new ArrayList<>();
+        Person missed = null;
+        Person partner = a.partnerId >= 0 ? sim.getPerson(a.partnerId) : null;
+        if (partner != null && partner.alive && !partner.departed && !out.contains(partner)) missed = partner;
+        if (missed == null) {
+            for (Person q : sim.people) {
+                if (q.alive && !q.departed && !out.contains(q) && (q.motherId == a.id || q.fatherId == a.id)) { missed = q; break; }
+            }
+        }
+        if (missed != null && daysOut >= 2) {
+            can.add(new String[]{"I keep wondering how " + missed.firstName + " is getting on back at the beach.",
+                    daysLeft <= 1 ? "You can ask tomorrow. We are nearly done here."
+                            : "A few more days and you can ask " + Phrasing.obj(missed) + " yourself."});
+        }
+        if (haul >= 9.0 * n) {
+            can.add(new String[]{"The racks are nearly full. We could not carry much more than this.",
+                    "Then we start back as soon as the weather holds."});
+        } else if (daysOut >= 4 && haul < 1.5 * n) {
+            can.add(new String[]{"Days out here and hardly anything to show for it.",
+                    "The fish are there. They are just not biting for us."});
+        }
+        if (!hut && sim.island.rainMmPerHour > 0.5) {
+            can.add(new String[]{"If we are going to keep coming out to " + at + " we need a roof.",
+                    "Next time we stay long enough to build one."});
+        }
+        if (!hut && personDays >= 90) {
+            can.add(new String[]{"A few more stays and there will be a proper hut here.",
+                    "I have already picked the spot. Up off the wet ground."});
+        }
+        if (hut && daysOut >= 3) {
+            can.add(new String[]{"It is quiet out here. I did not know how loud the camp was until I left it.",
+                    "Give it a week. You will miss the noise."});
+        }
+        double warmth = a.affinityTo(b.id);
+        if (warmth >= 40 && daysOut >= 2) {
+            can.add(new String[]{"I am glad it was you who came out here with me.", "So am I."});
+        } else if (warmth < -5) {
+            can.add(new String[]{"You have barely said a word since we left the beach.",
+                    "I came out here to fish, not to talk."});
+        }
+        if (sim.isNight() || sim.hourOfDay() >= 18) {
+            can.add(new String[]{"You can see the whole sky from here.", "I had forgotten there were that many."});
+        }
+        if (stays >= 3) {
+            can.add(new String[]{"I know this water better than the cove now.", "It knows us too. The easy fish are gone."});
+        }
+        java.util.Collections.shuffle(can, new java.util.Random(sim.rng.nextInt(1 << 30)));
+        for (String[] lines : can) {
+            if (Phrasing.usedWithin(sim, lines[0], 40L * Sim.DAY_MINUTES)) continue;
+            Phrasing.markUsed(sim, lines[0]);
+            List<String> said = new ArrayList<>();
+            said.add(Voice.say(a, lines[0]));
+            said.add(Voice.say(b, lines[1]));
+            sim.dialogues.add(new Dialogue(now, a.id, b.id, said));
+            while (sim.dialogues.size() > Aliveness.MAX_DIALOGUES) sim.dialogues.remove(0);
+            sim.log(now, EventLog.DIALOGUE, a.id, a.firstName + ": \"" + said.get(0) + "\" " + b.firstName + ": \"" + said.get(1) + "\"");
+            double d = warmth < -5 ? -0.5 : 0.5;
+            a.changeAffinity(b.id, d);
+            b.changeAffinity(a.id, d);
+            return;
+        }
+    }
+
+    /** Living on the far side, people find what the camp never walked far enough to see. */
+    private void lookAround(Sim sim, List<Person> out, long now) {
+        Types.Place found = null;
+        int best = 150;
+        for (Types.Place q : Types.Place.values()) {
+            if (sim.island.isDiscovered(q) || !Geography.reachable(sim, q)) continue;
+            int w = Geography.walkMinutes(place, q);
+            if (w < best) { best = w; found = q; }
+        }
+        if (found == null) return;
+        Person p = out.get(sim.rng.nextInt(out.size()));
+        sim.island.discovered[found.ordinal()] = true;
+        sim.island.discoveredMinute[found.ordinal()] = now;
+        sim.log(now, EventLog.DISCOVERY, p.id, p.firstName + " found " + Agent.describePlace(found)
+                + ", walking out from the out-camp at " + siteName(place) + ".");
+        for (Person q : sim.people) {
+            if (q.alive) q.mind.remember("The day " + p.firstName + " found " + Agent.describePlace(found) + ".");
+        }
     }
 
     private void comeHome(Sim sim, List<Person> out, long now, String why) {

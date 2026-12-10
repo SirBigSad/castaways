@@ -652,6 +652,7 @@ public final class BeyondIsland {
             stranger.mind.remember("I sailed here from the far island, and found people.");
             sim.people.add(stranger);
             arrivals.add(stranger.id);
+            stranger.cameMinute = sim.elapsedMinutes;
             strangersArrived++;
             sim.log(sim.elapsedMinutes, EventLog.DISCOVERY, stranger.id, Phrasing.pick(sim,
                     "A small boat came in from the far island today, with " + first + " in it — a stranger, sunburned and smiling, who has been alone on the other island for months.",

@@ -959,6 +959,7 @@ public final class Escape {
         if (p.body.overallHealth() < 30) return false;
         if (hasNursingBaby(sim, p)) return false;
         if (tiedToIsland(sim, p)) return false;
+        if (!Realism.wouldRaft(sim, p)) return false;
         return p.mind.hope >= 60 || p.mind.willToLive <= 40;
     }
 
@@ -1027,7 +1028,7 @@ public final class Escape {
         for (Person p : sim.people) {
             if (crew.size() >= Math.min(3, canGo)) break;
             if (!p.alive || p.id == launcher.id || p.ageYears < 18) continue;
-            if (tiedToIsland(sim, p)) continue;
+            if (tiedToIsland(sim, p) || !Realism.wouldRaft(sim, p)) continue;
             if (p.pregnant || p.mind.hasGivenUp() || p.body.overallHealth() < 30) continue;
             if (hasNursingBaby(sim, p)) continue;
             if (p.affinityTo(launcher.id) >= 20 && p.mind.hope >= 50 && sim.rng.chance(0.5)) {

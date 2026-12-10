@@ -1298,7 +1298,7 @@ public final class Agent {
                 // (Tried a fortnight: rafts sailed around day 35 and on three test
                 // islands in twelve took two or three founders with them. People
                 // give rescue a season before they bet their lives on logs.)
-                if (sim.dayNumber() >= 100 && Escape.raftCanWork(sim, p)) {
+                if (sim.dayNumber() >= 100 && Realism.wouldRaft(sim, p) && Escape.raftCanWork(sim, p)) {
                     options.add(new Object[]{Types.Activity.BUILD_RAFT, 360,
                             (int) Math.round(10 * Escape.raftEnthusiasm(sim, p)), "works on the raft."});
                 }

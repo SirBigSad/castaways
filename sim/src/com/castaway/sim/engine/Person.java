@@ -178,6 +178,8 @@ public final class Person {
     // started, and until when the person is on the path.
     public int walkDebt = 0;
     public long walkingUntil = -1;
+    /** v2.0: the minute a newcomer came ashore (0 for the founders and anyone from an older save). */
+    public long cameMinute = 0;
     /** v2.0 out-camp: minute they went to live at the out-camp (-1 = at home), and when they mean to come back. */
     public long outSince = -1;
     public long outUntil = -1;
@@ -325,6 +327,8 @@ public final class Person {
         m.put("promiseMinute", promiseMinute);
         m.put("walkDebt", walkDebt);
         m.put("walkingUntil", walkingUntil);
+        m.put("cameMinute", cameMinute);
+        m.put("lastPlace", lastPlace == null ? "" : lastPlace.name());
         m.put("outSince", outSince);
         m.put("outUntil", outUntil);
         m.put("walkFrom", walkFrom == null ? null : walkFrom.name());
@@ -460,6 +464,11 @@ public final class Person {
         p.promiseMinute = Json.lng(m, "promiseMinute", -1);
         p.walkDebt = Json.integer(m, "walkDebt", 0);
         p.walkingUntil = Json.lng(m, "walkingUntil", -1);
+        p.cameMinute = Json.lng(m, "cameMinute", 0);
+        try {
+            String lpl = Json.str(m, "lastPlace", "");
+            p.lastPlace = lpl.isEmpty() ? null : Types.Place.valueOf(lpl);
+        } catch (IllegalArgumentException e) { p.lastPlace = null; }
         p.outSince = Json.lng(m, "outSince", -1);
         p.outUntil = Json.lng(m, "outUntil", -1);
         String wf = Json.str(m, "walkFrom", null);

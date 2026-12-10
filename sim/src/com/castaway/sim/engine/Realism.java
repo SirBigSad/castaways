@@ -528,4 +528,30 @@ public final class Realism {
         }
         sim.log(now, EventLog.DAILY, -1, sb.toString().trim());
     }
+
+    /** Years this person has lived on the island: all their life if born
+     *  here, since the wreck for the founders, since landing for a newcomer. */
+    public static double yearsHere(Sim sim, Person p) {
+        if (p.motherId >= 0) return p.ageYears;
+        return Math.max(0, sim.elapsedMinutes - p.cameMinute) / (365.0 * Sim.DAY_MINUTES);
+    }
+
+    /**
+     * Would this person still risk a raft? A raft is a thing of the early
+     * years and of people with nothing holding them. Nobody past their
+     * mid fifties paddles into open sea, nobody born here leaves the only
+     * home they know that way, and after a decade the island is the life
+     * they have. (Measured before: sixty-four-year-olds sailed off after
+     * twenty-five years, three and five at a time, and a colony of
+     * sixteen went down to five.)
+     */
+    public static boolean wouldRaft(Sim sim, Person p) {
+        if (p.ageYears > 55 || p.motherId >= 0) return false;
+        double y = yearsHere(sim, p);
+        if (y >= 10) return false;
+        // After the fifth year only the truly unhappy still look at the horizon.
+        if (y >= 5 && p.mind.homesickness < 55) return false;
+        Person partner = p.partnerId >= 0 ? sim.getPerson(p.partnerId) : null;
+        return partner == null || !partner.alive || partner.departed || y < 2;
+    }
 }

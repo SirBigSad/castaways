@@ -532,7 +532,18 @@ public final class Arrivals {
                 "Rescue is on the beach. A " + ship + " answered the signal, and its crew is waiting to take people home."));
         List<Person> leavers = new ArrayList<>();
         List<Person> stayers = new ArrayList<>();
+        // v2.0: a couple answers together. (Before, each rolled alone and
+        // one would sail home while the other stood on the beach.)
         for (Person p : adults) {
+            if (leavers.contains(p) || stayers.contains(p)) continue;
+            Person partner = p.partnerId >= 0 ? sim.getPerson(p.partnerId) : null;
+            if (partner != null && partner.alive && adults.contains(partner) && partner.partnerId == p.id) {
+                double s = (leaveScore(sim, p) + leaveScore(sim, partner)) / 2;
+                boolean go = s >= 80 || (s > 20 && sim.arrivalsRng.nextDouble() * 100 < s);
+                (go ? leavers : stayers).add(p);
+                (go ? leavers : stayers).add(partner);
+                continue;
+            }
             if (decidesToLeave(sim, p)) leavers.add(p);
             else stayers.add(p);
         }
@@ -602,6 +613,9 @@ public final class Arrivals {
         }
         s -= 15 * Math.min(children, 2);
         if (p.motherId >= 0) s -= 20; // born on the island: it is home
+        // v2.0: the longer someone has lived here, the less "home" means
+        // anywhere else. Nothing for the first three years, then steadily.
+        s -= Math.min(30, Math.max(0, Realism.yearsHere(sim, p) - 3) * 2.5);
         if (p.mind.personality.faith >= 70) s -= 10;
         if (p.mind.willToLive < 30) s -= 15;
         if (p.mind.hope >= 70) s += 10;
@@ -770,6 +784,7 @@ public final class Arrivals {
         p.mind.remember("The day I came to this island, and found people already here.");
         sim.people.add(p);
         arrivalIds.add(p.id);
+        p.cameMinute = sim.elapsedMinutes;
         // The camp takes them in: a warm welcome on both sides. A
         // stranger with no ties is the camp's least-liked person on
         // day one — and the scapegoating path (LoveGriefPower, no

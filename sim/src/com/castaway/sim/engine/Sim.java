@@ -2103,7 +2103,7 @@ public final class Sim {
         // a foot race at ten. Their camp lines are dropped here, at the one
         // place every line passes; lines about the sea itself are kept.
         if (!EventLog.isPermanentCategory(category) && !EventLog.DAILY.equals(category)
-                && awayLeak(personId, claimed)) return;
+                && !Outpost.speaking && awayLeak(personId, claimed)) return;
         // Routine chores are told now and then, not every time.
         if (!EventLog.isPermanentCategory(category) && LogQuiet.skip(this, minute, personId, claimed)) return;
         Phrasing.markUsed(this, minute, claimed);
@@ -3214,7 +3214,12 @@ public final class Sim {
         // bases missing from it; a save without the key rebuilds the
         // window from its history, so a base used 2 days ago cannot
         // repeat the day after loading).
+        // v2.0: only for a save without the stored map. Filling in from the
+        // log on every load made a reloaded island remember lines the
+        // running one had not marked, so the two drifted apart.
+        boolean storedBases = !Json.obj(m, "baseLastUsed").isEmpty();
         for (EventLog.Entry e : sim.log.entries()) {
+            if (storedBases) break;
             if (e.text == null) continue;
             long bh = Phrasing.baseHash(sim, e.text);
             Long prev = sim.baseLastUsed.get(bh);
