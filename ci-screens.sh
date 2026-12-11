@@ -40,9 +40,14 @@ tap 658 2190; shot 10-island; up; shot 11-island-b
 adb shell input swipe 540 700 540 1900 300; sleep 2; tap 300 1500; shot 11b-place; up; shot 11c-place-b
 # Scroll down until this text is on screen, then tap it.
 stt() {
-  for i in 1 2 3 4 5 6 7 8 9 10; do
+  for i in 1 2 3 4 5 6 7 8 9 10 11 12; do
     adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1
-    if adb shell cat /sdcard/u.xml | grep -q "text=\"$1\""; then tt "$1"; return; fi
+    b=$(adb shell cat /sdcard/u.xml | tr '>' '\n' | grep "text=\"$1\"" | head -1 | sed -E 's/.*bounds="\[([0-9]+),([0-9]+)\]\[([0-9]+),([0-9]+)\]".*/\1 \2 \3 \4/')
+    read x1 y1 x2 y2 <<< "$b"
+    # The dump lists rows that are scrolled off screen too; only tap one that is really showing.
+    if [ -n "${y2:-}" ] && [ "$y2" -gt "$y1" ] && [ $(( (y1+y2)/2 )) -gt 260 ] && [ $(( (y1+y2)/2 )) -lt 1980 ]; then
+      adb shell input tap $(( (x1+x2)/2 )) $(( (y1+y2)/2 )); sleep 3; return
+    fi
     adb shell input swipe 540 1500 540 900 400; sleep 2
   done
   echo "never found: $1"
