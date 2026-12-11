@@ -32,7 +32,12 @@ public final class UtilityScorer {
         f *= Beliefs.activityBias(sim, p, a);
         f *= purposeFactor(sim, a);
         f *= routineFactor(sim, a);
-        return Math.max(0.5, Math.min(1.6, f));
+        f = Math.max(0.5, Math.min(1.6, f));
+        // v2.0 "their own person": what this person is drawn to, applied after the old clamp
+        // so that a calling shows. Food work moves least: the camp's meals depend on it.
+        double own = Self.calling(p, a);
+        if (a == Types.Activity.FORAGE || a == Types.Activity.FISH) own = Math.max(0.8, Math.min(1.3, own));
+        return f * own;
     }
 
     /** Need deficit: the job that answers the loudest need scores

@@ -571,6 +571,22 @@ final class Self {
         return out.toArray(new String[0]);
     }
 
+    /** What a very small child is taken up with. Each one has two of these and not the others. */
+    private static final String[][] OBSESSION = {
+        {"Crab! Crab crab crab.", "The crab went in the hole. I am waiting.", "I have a crab. It has me too."},
+        {"The fire is too bright. I look anyway.", "Fire. Hot. Not touch. I know.", "The fire makes everybody orange."},
+        {"My stick. Mine.", "This stick is the best stick.", "I hit the sand with my stick. The sand lost."},
+        {"Pig! Big pig.", "The pig said something. I said it back.", "I want to ride the pig. Nobody lets me."},
+        {"Shell. Another shell. Another.", "I put the shell in my mouth. Not food.", "This one is mine. That one is mine too."},
+        {"Wet feet. Again again.", "The big water is loud.", "The water runs away and comes back. Every time."},
+        {"Where did the bird go?", "Bird! Up there. Gone.", "I flapped. Didn't work."},
+        {"Warm sand. Warm.", "I made a hole. A big hole.", "Sand in my hair. Don't care."},
+        {"Up. I want up.", "I climbed it. Nobody saw. Doing it again.", "Higher. Higher than that."},
+        {"More fruit.", "Sticky hands. Good.", "That's mine. I was eating that."},
+        {"Everybody is tall.", "Whose legs are these? Not the right legs.", "I know all the faces. All of them."},
+        {"Not sleepy. Not.", "The stars are holes. I can see through.", "Dark now. Where's the fire?"},
+    };
+
     /** Things only someone who had lived in the old world could think. */
     private static final Pattern OLD_WORLD = Pattern.compile(
             "back home|from home|since home|way home|led home|far from home|home now|go home|get home|going home|my own bed"
@@ -703,12 +719,24 @@ final class Self {
             if (q.id == p.id || !q.alive || q.departed || q.ageYears < 3) continue;
             if (closest == null || p.affinityTo(q.id) > p.affinityTo(closest.id)) closest = q;
         }
-        if (closest != null && p.affinityTo(closest.id) < 15) closest = null;
+        if (closest != null && p.affinityTo(closest.id) < 15 && p.ageYears >= 4) closest = null;
         Personality sh = p.mind.personality;
         List<String> out = new ArrayList<>();
         String food = one(p, 41, FAVFOOD), creature = one(p, 42, CREATURE);
         if (islandBorn(p)) {
-            if (p.ageYears < 5) return new String[0];
+            if (p.ageYears < 4) {
+                // A toddler: the two things they cannot leave alone, and the person they follow about.
+                // by birth order, so children who are small at the same time are taken with different things
+                int a1 = Math.floorMod(p.id, OBSESSION.length);
+                int a2 = (a1 + 5) % OBSESSION.length;
+                for (String l : OBSESSION[a1]) out.add(l);
+                for (String l : OBSESSION[a2]) out.add(l);
+                if (closest != null) {
+                    out.add(closest.firstName + ". Where " + closest.firstName + "?");
+                    out.add("I follow " + closest.firstName + ". " + closest.firstName + " is slow enough.");
+                }
+                return out.toArray(new String[0]);
+            }
             quirks(p, QUIRK, p.ageYears < 9 ? 5 : 8, out);
             String treasure = one(p, 43, TREASURE);
             Person mum = sim.getPerson(p.motherId), dad = p.fatherId >= 0 ? sim.getPerson(p.fatherId) : null;
@@ -769,7 +797,7 @@ final class Self {
                 // Half from their own nature, half from being a child of this place at this age.
                 String own = null;
                 double r = sim.thoughtRng.nextDouble();
-                if (r < 0.5) own = fresh(sim, p, mine(sim, p), 25);
+                if (r < 0.5 || p.ageYears < 4) own = fresh(sim, p, mine(sim, p), p.ageYears < 4 ? 12 : 25);
                 if (own == null && r < 0.75 && p.ageYears >= 4) own = fresh(sim, p, temper(p, p.ageYears < 9), 30);
                 if (own == null) own = fresh(sim, p, islandPool(p), 40);
                 if (own != null) own = fill(sim, p, own);
@@ -1021,20 +1049,112 @@ final class Self {
         return out.toArray(new String[0]);
     }
 
+    // ---- what they would rather be doing -------------------------------------
+
+    private static double fav(Types.Activity a, double m, Types.Activity... which) {
+        for (Types.Activity w : which) if (w == a) return m;
+        return 1.0;
+    }
+
+    /**
+     * How much this person leans toward a job, as a multiplier on its weight.
+     * Measured before: every founder spent their days within about 14% of the
+     * camp's average on every job; Grace the plant-woman gathered herbs no more
+     * than Marcus did. Each founder now has the work they are drawn to and the
+     * work they leave to others, taken from their sheet; everyone else gets
+     * theirs from their nature and from a calling of their own.
+     */
+    static double calling(Person p, Types.Activity a) {
+        if (a == null || p == null) return 1.0;
+        double f = 1.0;
+        final Types.Activity FORAGE = Types.Activity.FORAGE, FISH = Types.Activity.FISH, HUNT = Types.Activity.HUNT,
+                EXPLORE = Types.Activity.EXPLORE, WOOD = Types.Activity.COLLECT_FIREWOOD, WATER = Types.Activity.COLLECT_WATER,
+                HERBS = Types.Activity.GATHER_HERBS, TOOL = Types.Activity.MAKE_TOOL, SHELTER = Types.Activity.BUILD_SHELTER,
+                COOK = Types.Activity.COOK, FIRE = Types.Activity.TEND_FIRE, TALK = Types.Activity.SOCIALIZE,
+                TEACH = Types.Activity.TEACH, COMFORT = Types.Activity.COMFORT, CLOTHES = Types.Activity.MAKE_CLOTHES,
+                DRY = Types.Activity.DRY_FOOD, SALT = Types.Activity.MAKE_SALT, MEND = Types.Activity.MAINTAIN,
+                WOUND = Types.Activity.TEND_WOUND, BABY = Types.Activity.CARE_FOR_BABY, RAIN = Types.Activity.BUILD_COLLECTOR,
+                LATRINE = Types.Activity.DIG_LATRINE, FARM = Types.Activity.TEND_FARM, PLANT = Types.Activity.PLANT_TREE,
+                SWIM = Types.Activity.SWIM, CLIMB = Types.Activity.CLIMB, LEAD = Types.Activity.LEAD;
+        if (p.id >= 0 && p.id < FOUNDER.length && p.cameMinute == 0 && !islandBorn(p)) {
+            switch (p.id) {
+                case 0: // Frank: patient, exact work near camp; his knees keep him off the long walks
+                    f *= fav(a, 1.7, DRY, SALT, MEND) * fav(a, 1.4, TEACH, COOK, TOOL) * fav(a, 0.5, EXPLORE, HUNT, CLIMB, SWIM); break;
+                case 1: // Maya: stays near the fire, learning to cook
+                    f *= fav(a, 1.7, COOK, FIRE) * fav(a, 1.3, FORAGE, TALK) * fav(a, 0.7, HUNT, LATRINE); break;
+                case 2: // Hannah: teaches, tends, puts things in order
+                    f *= fav(a, 1.8, TEACH, WOUND, BABY) * fav(a, 1.4, COMFORT, MEND, FARM) * fav(a, 0.7, HUNT, EXPLORE); break;
+                case 3: // Kevin: keeps things moving; smoke is bad for his chest
+                    f *= fav(a, 1.7, WATER, WOOD) * fav(a, 1.3, LEAD, FISH) * fav(a, 0.5, FIRE, Types.Activity.MAKE_FIRE); break;
+                case 4: // Rosa: busy hands, other people's troubles
+                    f *= fav(a, 1.9, CLOTHES, COMFORT) * fav(a, 1.4, COOK, WOUND, BABY) * fav(a, 0.7, EXPLORE, CLIMB); break;
+                case 5: // Daniel: builds things that work
+                    f *= fav(a, 1.9, TOOL, RAIN) * fav(a, 1.5, SHELTER, MEND) * fav(a, 0.6, HUNT, COMFORT); break;
+                case 6: // Grace: the plants
+                    f *= fav(a, 2.0, HERBS) * fav(a, 1.5, TEACH, FARM, PLANT) * fav(a, 0.4, HUNT, CLIMB, SWIM); break;
+                case 7: // Tyler: anything far away
+                    f *= fav(a, 2.0, EXPLORE) * fav(a, 1.4, HUNT, SWIM, CLIMB) * fav(a, 0.6, FIRE, DRY, SALT, CLOTHES); break;
+                case 8: // Marcus: the heavy end
+                    f *= fav(a, 1.8, WOOD, SHELTER, LATRINE) * fav(a, 1.4, HUNT, WATER) * fav(a, 0.6, TALK, TEACH, CLOTHES); break;
+                case 9: // Sophie: detail, and what others walk past; nothing with a shell in it
+                    f *= fav(a, 1.6, EXPLORE, HERBS) * fav(a, 1.4, CLOTHES, FORAGE, MEND) * fav(a, 0.6, FISH, HUNT); break;
+                default: break;
+            }
+        } else {
+            // Everyone else: two things they are drawn to and one they leave to others, their own.
+            Types.Activity[] jobs = {FORAGE, FISH, HUNT, EXPLORE, WOOD, WATER, HERBS, TOOL, SHELTER, COOK, FIRE, CLOTHES, DRY, FARM, MEND, TEACH};
+            Types.Activity like1 = jobs[(int) (h(p, 70) * jobs.length) % jobs.length];
+            Types.Activity like2 = jobs[(int) (h(p, 71) * jobs.length) % jobs.length];
+            Types.Activity leave = jobs[(int) (h(p, 72) * jobs.length) % jobs.length];
+            if (a == like1) f *= 1.8;
+            else if (a == like2) f *= 1.5;
+            else if (a == leave && leave != FORAGE && leave != FISH) f *= 0.6;
+        }
+        // Nature, for everyone, on top of the small levers the scorer already has.
+        Mind m = p.mind;
+        double e = (m.extraversion - 50) / 50, o = (m.openness - 50) / 50, n = (m.neuroticism - 50) / 50,
+                ag = (m.agreeableness - 50) / 50, c = (m.conscientiousness - 50) / 50;
+        if (a == TALK || a == TEACH || a == LEAD) f *= 1 + 0.35 * e;
+        if (a == EXPLORE) f *= 1 + 0.4 * o - 0.25 * n;
+        if (a == HUNT || a == SWIM || a == CLIMB) f *= 1 - 0.3 * n;
+        if (a == COMFORT || a == WOUND || a == BABY) f *= 1 + 0.35 * ag;
+        if (a == MEND || a == DRY || a == SALT || a == LATRINE || a == WATER || a == WOOD) f *= 1 + 0.2 * c;
+        return Math.max(0.35, Math.min(2.4, f));
+    }
+
     // ---- speech ------------------------------------------------------------
 
-    /** How each founder tends to start a sentence: {joined with a comma, standing alone}. */
-    private static final String[][] OPENER = {
-        {"If you ask me, ", "Well now. "},        // Frank
-        {"Okay, so ", "Honestly? "},              // Maya
-        {"Listen, ", "All right. "},              // Hannah
-        {"Look, ", "Real talk. "},                // Kevin
-        {"Honey, ", "I'll tell you what. "},      // Rosa
-        {"Right, so ", "Okay. "},                 // Daniel
-        {"As it happens, ", "Well. "},            // Grace
-        {"I mean, ", "Dude. "},                   // Tyler
-        {null, "Right. "},                        // Marcus: few words
-        {"You know, ", "Oh. "},                   // Sophie
+    /** How each founder tends to start a sentence: {joined with a comma...}, {standing alone...}. */
+    private static final String[][][] OPENER = {
+        {{"If you ask me, ", "By my reckoning, ", "Mark my words, "}, {"Well now. ", "Hm. ", "Let me see. "}},          // Frank
+        {{"Okay, so ", "Honestly, ", "Wait, "}, {"Honestly? ", "Okay. ", "Ugh. "}},                                      // Maya
+        {{"Listen, ", "All right, ", "Now, "}, {"All right. ", "Okay, everybody. ", "Right. "}},                         // Hannah
+        {{"Look, ", "Trust me, ", "Thing is, "}, {"Real talk. ", "Okay, okay. ", "Listen. "}},                           // Kevin
+        {{"Honey, ", "I'm telling you, ", "Sweetheart, "}, {"I'll tell you what. ", "Ay. ", "Please. "}},                // Rosa
+        {{"Right, so ", "Technically, ", "In theory, "}, {"Okay. ", "So. ", "Hang on. "}},                               // Daniel
+        {{"As it happens, ", "I should say ", "If I may, "}, {"Well. ", "Indeed. ", "Goodness. "}},                      // Grace
+        {{"I mean, ", "Like, ", "No, seriously, "}, {"Dude. ", "Whatever. ", "Okay, cool. "}},                           // Tyler
+        {{}, {"Right. ", "Fine. ", "Yeah. "}},                                                                           // Marcus: few words
+        {{"You know, ", "Funny thing, ", "See, "}, {"Oh. ", "Look. ", "Huh. "}},                                         // Sophie
+    };
+    /** Island-born and newcomers pick one of each of these, their own. */
+    private static final String[] ISLAND_COMMA = {"By the tide, ", "True as rain, ", "Hear me, ", "Here, ", "I say ", "Swear on the reef, ", "Plain as sand, ", "So, "};
+    private static final String[] ISLAND_STOP = {"Ha. ", "So. ", "Tch. ", "Look here. ", "Easy. ", "Hoy. ", "Well then. ", "Sea's truth. "};
+    private static final String[] COMER_COMMA = {"Well, ", "Now, ", "See, ", "Truth is, ", "Tell you this, ", "Where I'm from, we'd say ", "Mind, ", "Forgive me, "};
+    private static final String[] COMER_STOP = {"Mm. ", "Ah. ", "So. ", "Aye. ", "Hm. ", "Just so. ", "As you say. ", "Well. "};
+
+    /** Words each founder reaches for: {plain, theirs}. Whole words only. */
+    private static final String[][][] WORDS = {
+        {{"a lot of", "a good many"}, {"a few", "three or four"}, {"Thanks", "Much obliged"}},                 // Frank
+        {{"very", "so"}, {"I think", "I feel like"}, {"Yes.", "Yeah, totally."}},                             // Maya
+        {{"everyone", "everybody"}, {"children", "little ones"}, {"Good.", "Good. Well done."}},               // Hannah
+        {{"I think", "I reckon"}, {"quickly", "quick"}, {"Yes.", "Yeah, yeah."}},                             // Kevin
+        {{"very", "real"}, {"everyone", "everybody"}, {"I think", "I'm telling you"}},                         // Rosa
+        {{"I think", "my guess is"}, {"probably", "most likely"}, {"the problem", "the issue"}},               // Daniel
+        {{"a lot", "a great deal"}, {"I think", "I rather think"}, {"very", "quite"}, {"kids", "children"}},   // Grace
+        {{"very", "super"}, {"I think", "I guess"}, {"Yes.", "Yeah, sure."}},                                  // Tyler
+        {{"Thank you", "Thanks"}, {"Yes.", "Yeah."}, {"I suppose", "Guess"}},                                  // Marcus
+        {{"I think", "I'd say"}, {"beautiful", "gorgeous"}, {"Yes.", "Oh, yes."}},                             // Sophie
     };
 
     private static final java.util.Set<String> SAFE_LOWER = new java.util.HashSet<>(java.util.Arrays.asList(
@@ -1043,24 +1163,67 @@ final class Self {
             "Nothing", "Something", "My", "Your", "Our", "Give", "Take", "Let's", "It's", "That's", "There's",
             "We're", "You're", "They're", "Don't", "Can't", "Won't"));
 
+    private static String swapWord(String text, String plain, String theirs) {
+        StringBuilder sb = new StringBuilder();
+        int from = 0;
+        while (true) {
+            int i = text.indexOf(plain, from);
+            if (i < 0) break;
+            int end = i + plain.length();
+            boolean left = i == 0 || !Character.isLetter(text.charAt(i - 1));
+            boolean right = end >= text.length() || !Character.isLetter(text.charAt(end))
+                    || !Character.isLetter(plain.charAt(plain.length() - 1));
+            // "I think the fire is low" changes; a trailing ", I think." is left as it is.
+            if (plain.startsWith("I ") && (end >= text.length() || text.charAt(end) != ' ')) right = false;
+            sb.append(text, from, i);
+            if (left && right) {
+                boolean sentenceStart = i == 0 || (i >= 2 && text.charAt(i - 1) == ' ' && ".!?".indexOf(text.charAt(i - 2)) >= 0);
+                sb.append(sentenceStart ? Character.toUpperCase(theirs.charAt(0)) + theirs.substring(1) : theirs);
+            } else {
+                sb.append(plain);
+            }
+            from = end;
+        }
+        sb.append(text.substring(from));
+        return sb.toString();
+    }
+
     /**
-     * A spoken line with this founder's turn of phrase on it, about one
-     * line in four. Decided from the line itself, so the same line is
-     * always said the same way and nothing random is drawn.
+     * A spoken line the way this person would say it: their own words for
+     * things, and on about one line in four their own way of starting. Decided
+     * from the line itself, so the same line is always said the same way and
+     * nothing random is drawn.
      */
     static String speak(Person speaker, String line) {
         String out = Voice.say(speaker, line);
         if (speaker == null || out == null || out.length() < 12) return out;
-        if (speaker.id < 0 || speaker.id >= OPENER.length || speaker.cameMinute != 0 || islandBorn(speaker)) return out;
+        boolean founder = speaker.id >= 0 && speaker.id < OPENER.length && speaker.cameMinute == 0 && !islandBorn(speaker);
+        if (founder) {
+            for (String[] w : WORDS[speaker.id]) out = swapWord(out, w[0], w[1]);
+            // Marcus does not announce that he is thinking.
+            if (speaker.id == 8 && out.startsWith("I think ") && out.length() > 10) {
+                out = Character.toUpperCase(out.charAt(8)) + out.substring(9);
+            }
+        } else if (islandBorn(speaker)) {
+            out = out.replace("back home", "in the old world").replace("Back home", "In the old world");
+        }
+        if (speaker.ageYears < 6) return out;
         int hash = (out.hashCode() ^ (speaker.id * 7919)) & 0x7fffffff;
-        if (hash % 4 != 0) return out;
+        if (hash % (founder ? 4 : 5) != 0) return out;
         if (out.endsWith("?") && out.length() < 30) return out; // short questions stay short
-        String[] o = OPENER[speaker.id];
+        String[] commas, stops;
+        if (founder) { commas = OPENER[speaker.id][0]; stops = OPENER[speaker.id][1]; }
+        else if (islandBorn(speaker)) {
+            commas = new String[]{one(speaker, 90, ISLAND_COMMA)}; stops = new String[]{one(speaker, 91, ISLAND_STOP)};
+        } else {
+            commas = new String[]{one(speaker, 90, COMER_COMMA)}; stops = new String[]{one(speaker, 91, COMER_STOP)};
+        }
+        int pick = hash / 8;
         int sp = out.indexOf(' ');
         String first = sp > 0 ? out.substring(0, sp) : out;
-        if (o[0] != null && SAFE_LOWER.contains(first) && (hash / 4) % 2 == 0) {
-            return o[0] + Character.toLowerCase(out.charAt(0)) + out.substring(1);
+        if (commas.length > 0 && SAFE_LOWER.contains(first) && (hash / 4) % 2 == 0) {
+            return commas[pick % commas.length] + Character.toLowerCase(out.charAt(0)) + out.substring(1);
         }
-        return o[1] + out;
+        return stops[pick % stops.length] + out;
     }
 }
