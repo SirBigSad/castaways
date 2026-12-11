@@ -834,8 +834,24 @@ public final class Sim {
      *  therefore no longer follows the phone's clock; it keeps its
      *  own day and night, each island day lasting 2 h 24 min of ours. */
     public static final int TIME_SCALE = 10;
-    /** Real milliseconds one island minute takes. */
-    public static final long WALL_MS_PER_SIM_MINUTE = 60_000L / TIME_SCALE;
+    /** v2.0 — the speed the island is running at: 1 is real time (a day
+     *  there is a day here), TIME_SCALE is fast. Pedro switches between
+     *  them from the app. Saved with the island. */
+    public int timeScale = 1;
+    /** Real milliseconds one island minute takes at the current speed. */
+    public long wallMsPerMinute() { return 60_000L / Math.max(1, timeScale); }
+
+    /** Change speed without the island clock jumping: settle what is
+     *  owed at the old speed up to this instant, then measure from here
+     *  at the new one. */
+    public void setTimeScale(long nowMillis, int scale) {
+        advanceToNow(nowMillis);
+        if (nowMillis > speedAnchorWallMillis && simMinutesDue(nowMillis) - elapsedMinutes < MAX_CATCHUP_MINUTES) {
+            speedAnchorWallMillis = nowMillis;
+            speedAnchorElapsedMinutes = elapsedMinutes;
+        }
+        timeScale = Math.max(1, scale);
+    }
 
     /** Wall-clock instant the current 1x segment is measured from. */
     public long speedAnchorWallMillis;
@@ -849,7 +865,7 @@ public final class Sim {
      *  nothing new. Real time, always: one wall minute is one sim
      *  minute (v1.8.9 — the speed layer is gone). */
     public long simMinutesDue(long nowMillis) {
-        long wallMinutes = (nowMillis - speedAnchorWallMillis) / WALL_MS_PER_SIM_MINUTE;
+        long wallMinutes = (nowMillis - speedAnchorWallMillis) / wallMsPerMinute();
         if (wallMinutes < 0) wallMinutes = 0;
         return speedAnchorElapsedMinutes + wallMinutes;
     }
@@ -938,7 +954,7 @@ public final class Sim {
         // the settled minutes, so the sub-minute remainder stays owed
         // and nothing is lost or double-counted.
         if (minutes > 0) {
-            speedAnchorWallMillis += (long) minutes * WALL_MS_PER_SIM_MINUTE;
+            speedAnchorWallMillis += (long) minutes * wallMsPerMinute();
             speedAnchorElapsedMinutes = elapsedMinutes;
         }
     }
@@ -2757,6 +2773,7 @@ public final class Sim {
         // "speedBeforePause" keys are gone in v1.8.9 — the speed layer
         // was removed, and a v1.8.8 save's keys are ignored on load.
         m.put("speedAnchorWallMillis", speedAnchorWallMillis);
+        m.put("timeScale", timeScale);
         m.put("speedAnchorElapsedMinutes", speedAnchorElapsedMinutes);
         m.put("lastSeenMinute", lastSeenMinute);
         m.put("rngState", rng.getState());
@@ -2984,6 +3001,8 @@ public final class Sim {
         }
         if (anchorElapsed > sim.elapsedMinutes) anchorElapsed = sim.elapsedMinutes;
         sim.speedAnchorWallMillis = anchorWall;
+        // A save from before the speed switch was running fast.
+        sim.timeScale = Math.max(1, Json.integer(m, "timeScale", TIME_SCALE));
         sim.speedAnchorElapsedMinutes = anchorElapsed;
         sim.lastSeenMinute = Json.lng(m, "lastSeenMinute", 0);
         sim.rng.setState(Json.lng(m, "rngState", 1));

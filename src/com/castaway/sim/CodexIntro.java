@@ -38,8 +38,8 @@ public final class CodexIntro {
     /** About text, verbatim (MainActivity.showAboutDialog). */
     private static final String ABOUT_TEXT =
             "Ten people are stranded on an island, and they live their lives "
-            + "whether you are watching or not. One day of yours is ten days "
-            + "for them. Tap anyone to see how they are doing.";
+            + "whether you are watching or not. A day for you is a day for them, "
+            + "and you can speed that up under More. Tap anyone to see how they are doing.";
 
     /** Show the intro. Callers (the shell chunk) show it when the
      *  intro has not been seen yet. */

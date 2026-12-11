@@ -1121,8 +1121,7 @@ public final class CodexIsland {
         } else {
             content.addView(CodexWidgets.sectionHeader(ctx, "Welcome to the island"));
             addBodyText(content, "Ten people woke on a beach they do not know. "
-                    + "The boat is gone. Time runs faster there — "
-                    + "one day of yours is ten days on the island — even while "
+                    + "The boat is gone. Time passes there as it does here, even while "
                     + "the app is closed. Tap any name to open that person's page.");
         }
     }

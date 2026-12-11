@@ -104,6 +104,23 @@ final class Extras {
             }
         }));
         set.addView(rule(c));
+        final boolean fast = sim.timeScale > 1;
+        set.addView(menuRow(c, "Island speed", fast
+                ? "Fast: one day of yours is " + sim.timeScale + " days on the island."
+                : "Real time: one day of yours is one day on the island.",
+                fast ? sim.timeScale + "\u00d7" : "1\u00d7", fast ? Ui.AMBER : Ui.GREEN, new View.OnClickListener() {
+            @Override public void onClick(final View v) {
+                v.setEnabled(false);
+                new Thread(new Runnable() {
+                    @Override public void run() {
+                        try { SimStore.setSpeed(fast ? 1 : Sim.TIME_SCALE); }
+                        catch (Exception e) { android.util.Log.e("Extras", "speed switch failed", e); }
+                        v.post(new Runnable() { @Override public void run() { nav.refresh(); } });
+                    }
+                }, "castaway-speed").start();
+            }
+        }));
+        set.addView(rule(c));
         set.addView(menuRow(c, "Start a new island", "Day " + (Facts.today(sim) + 1) + " of this one. "
                 + "Its story is kept under Past islands.", "Start", Ui.CORAL, new View.OnClickListener() {
             @Override public void onClick(View v) {

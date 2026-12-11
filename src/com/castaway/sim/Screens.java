@@ -47,7 +47,7 @@ final class Screens {
     /** The island minute the user last saw, or -1. */
     private static long seenUpTo(Sim sim) {
         if (catchUpFromMs <= 0) return -1;
-        long gone = Math.max(0, System.currentTimeMillis() - catchUpFromMs) / Sim.WALL_MS_PER_SIM_MINUTE;
+        long gone = Math.max(0, System.currentTimeMillis() - catchUpFromMs) / sim.wallMsPerMinute();
         return Math.max(0, sim.elapsedMinutes - Math.min(gone, 60L * Sim.DAY_MINUTES));
     }
     /** How far back History reaches; grows with "Show earlier days". */

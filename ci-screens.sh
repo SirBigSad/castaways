@@ -7,13 +7,16 @@ adb shell pm grant com.castaway.sim android.permission.POST_NOTIFICATIONS || tru
 adb shell am start -n com.castaway.sim/.MainActivity
 sleep 25
 adb exec-out screencap -p > shots/00-first-launch.png
-# Jump the clock forward so the island has months of history, then let it catch up.
+# Swap in an island five years old, with a second camp people are living at.
 adb shell am force-stop com.castaway.sim
 adb root || true; sleep 5
-adb shell settings put global auto_time 0
-adb shell "date $(date -d '+25 days' +%m%d%H%M%Y.%S)" || true
+D=/data/data/com.castaway.sim/files
+OWNER=$(adb shell stat -c %u:%g $D | tr -d '\r')
+adb push old-island.json /data/local/tmp/castaway-state.json
+adb shell "cp /data/local/tmp/castaway-state.json $D/castaway-state.json && chown $OWNER $D/castaway-state.json && chmod 600 $D/castaway-state.json && restorecon $D/castaway-state.json"
+adb shell ls -la $D
 adb shell am start -n com.castaway.sim/.MainActivity
-sleep 150
+sleep 45
 shot() { adb exec-out screencap -p > "shots/$1.png"; }
 tap() { adb shell input tap "$1" "$2"; sleep 3; }
 up() { adb shell input swipe 540 1700 540 600 400; sleep 2; }
@@ -35,7 +38,8 @@ tap 300 900; up; up; up; up; shot 09-person-end
 adb shell input tap 780 1970; sleep 3; shot 09b-person-detail; up; shot 09c-person-detail-b
 tap 658 2190; shot 10-island; up; shot 11-island-b
 adb shell input swipe 540 700 540 1900 300; sleep 2; tap 300 1500; shot 11b-place; up; shot 11c-place-b
-tap 658 2190; up; up; up; up; tt More; shot 14-more; up; shot 14b-more-b
+tap 658 2190; up; tt Lake; shot 11d-lake; up; shot 11e-lake-b
+tap 658 2190; up; up; up; up; up; up; tt More; shot 14-more; tt "Island speed"; sleep 4; shot 14a-more-fast; tt "Island speed"; sleep 4; up; shot 14b-more-b
 adb shell input swipe 540 700 540 1900 300; sleep 2; tt "Search people, places and events"; adb shell input text "fire"; sleep 3; shot 15-search
 adb shell input keyevent 4; adb shell input keyevent 4; sleep 2
 tap 894 2190; shot 12-history; up; shot 12b-history-b; adb shell input swipe 540 700 540 1900 300; sleep 2

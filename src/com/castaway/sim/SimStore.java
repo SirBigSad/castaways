@@ -133,13 +133,13 @@ public final class SimStore {
         // thread (screen, service start) never waits more than a moment.
         // Holding the lock for the whole catch-up froze the app and got
         // the background service killed after a few weeks away.
-        final long dayMs = Sim.DAY_MINUTES * Sim.WALL_MS_PER_SIM_MINUTE;
         long target = System.currentTimeMillis();
         for (int guard = 0; guard < 366; guard++) {
             long upTo;
             synchronized (LOCK) {
                 Sim s = simLocked();
                 if (appContext != null && CodexPrefs.isPaused(appContext)) break;
+                final long dayMs = Sim.DAY_MINUTES * s.wallMsPerMinute();
                 if (target - s.speedAnchorWallMillis <= 2 * dayMs) break;
                 catchingUp = true;
                 upTo = s.speedAnchorWallMillis + dayMs;
@@ -166,6 +166,17 @@ public final class SimStore {
             long before = s.elapsedMinutes;
             s.advanceToNow(now);
             long advanced = s.elapsedMinutes - before;
+            // v2.0: back to real time, once. An island from before the
+            // speed switch was running fast; the time away is caught up
+            // at that speed (above), and from here it keeps real time
+            // unless Pedro switches it back under More.
+            if (appContext != null) {
+                android.content.SharedPreferences sp = appContext.getSharedPreferences("castaway-extras", Context.MODE_PRIVATE);
+                if (!sp.getBoolean("speed-real-time-default", false)) {
+                    if (s.timeScale != 1) { s.setTimeScale(now, 1); saveLocked(); }
+                    sp.edit().putBoolean("speed-real-time-default", true).apply();
+                }
+            }
             if (advanced > 0) {
                 Log.i(TAG, "advanceToNow: advanced " + advanced + " min; now day "
                         + (s.dayNumber() + 1) + " " + s.hourOfDay() + ":"
@@ -319,13 +330,28 @@ public final class SimStore {
      * stamped exactly at that instant is not included). Returns a copy, so
      * the caller can iterate it without holding {@link #LOCK}.
      */
+    /** The speed the island is running at: 1 = real time, Sim.TIME_SCALE = fast. */
+    public static int speed() {
+        synchronized (LOCK) { return simLocked().timeScale; }
+    }
+
+    /** Switch speed. Whatever is owed at the old speed is lived first, so the island clock never jumps. */
+    public static void setSpeed(int scale) {
+        advanceToNow();
+        synchronized (LOCK) {
+            Sim s = simLocked();
+            s.setTimeScale(Math.max(System.currentTimeMillis(), s.speedAnchorWallMillis), scale);
+            saveLocked();
+        }
+    }
+
     public static List<EventLog.Entry> eventsSince(long epochMs) {
         synchronized (LOCK) {
             Sim s = simLocked();
             // v2.0: island time runs Sim.TIME_SCALE times faster than
             // ours, so count back from now rather than forward from the start.
             long minute = Math.max(0, s.elapsedMinutes
-                    - Math.max(0, System.currentTimeMillis() - epochMs) / Sim.WALL_MS_PER_SIM_MINUTE);
+                    - Math.max(0, System.currentTimeMillis() - epochMs) / s.wallMsPerMinute());
             // EventLog.since() is inclusive ("from a minute onwards");
             // minute + 1 gives strictly-after semantics.
             return new ArrayList<>(s.log.since(minute + 1));
