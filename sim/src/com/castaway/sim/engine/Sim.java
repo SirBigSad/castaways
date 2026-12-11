@@ -2096,6 +2096,10 @@ public final class Sim {
     }
 
     public void log(long minute, String category, int personId, String text) {
+        if (text != null) {
+            if (EventLog.THOUGHT.equals(category) && !Realism.thoughtFits(this, text)) return;
+            text = Realism.timeFix(this, text);
+        }
         // v2.0: some older lines end "(Day 61)". The log already shows the day.
         if (text != null && text.endsWith(")")) {
             int k = text.lastIndexOf(" (Day ");

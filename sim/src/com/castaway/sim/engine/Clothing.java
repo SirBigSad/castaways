@@ -286,7 +286,7 @@ public final class Clothing {
         String what = kind.displayName();
         if (p.clothesProgress < GARMENT_SESSIONS) {
             sim.log(now, EventLog.CRAFT, p.id, Phrasing.pick(sim,
-                    p.firstName + " worked on a new " + what + " — it is taking shape, a session at a time.",
+                    p.firstName + " worked on " + (what.endsWith("s") ? "new " : "a new ") + what + " — it is taking shape, a session at a time.",
                     p.firstName + " wove a little more of the new " + what + ". Another session or two and it will be wearable.",
                     "The " + what + " " + p.firstName + " is weaving is coming along, row by row."));
             return;

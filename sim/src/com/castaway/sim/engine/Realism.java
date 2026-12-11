@@ -589,4 +589,45 @@ public final class Realism {
             default: return false;
         }
     }
+
+    // ---- one place where a line is checked against the clock and the calendar ----
+
+    private static final java.util.regex.Pattern SETTLED = java.util.regex.Pattern.compile(
+            "by heart|have learned|I've learned|stopped thinking|used to |still surprises|any ?more|these days|same as ever"
+            + "|every morning|I know the difference|is mine now|when it became me");
+
+    /** A thought only someone who had been here a while, or had what it mentions, could have. */
+    static boolean thoughtFits(Sim sim, String text) {
+        long day = sim.dayNumber();
+        if (text.contains("roof leaks") && !sim.island.hasShelter()) return false;
+        if (text.contains("waiting room") && day < 90) return false;
+        if (day < 30 && SETTLED.matcher(text).find()) return false;
+        if (day < 10 && (text.contains("in weeks") || text.contains("lose track") || text.contains("closest thing to normal")
+                || text.contains("plant names"))) return false;
+        return true;
+    }
+
+    /** Rewords the handful of lines that name a time of day, when they are written at another. */
+    static String timeFix(Sim sim, String text) {
+        int h = sim.hourOfDay();
+        boolean morning = h >= 4 && h < 10;
+        if (!morning && text.indexOf("bit") >= 0) {
+            text = text.replace(" was bitten half a dozen times by insects in the night.", " has half a dozen fresh insect bites.")
+                    .replace(" spent the night swatting at insects and woke up bitten all over.", " has been swatting at insects for hours and is bitten all over.")
+                    .replace(" woke up covered in ant bites.", " is covered in ant bites.")
+                    .replace(" woke up with new bites all over", " has new bites all over");
+            if (text.contains("covered in ant bites") && text.endsWith(" in the night.")) {
+                text = text.substring(0, text.length() - " in the night.".length()) + ".";
+            }
+        }
+        if (!morning) text = text.replace(" has angry red bites from the night.", " has angry red bites.");
+        if (text.contains("all afternoon")) {
+            if (h < 13) text = text.replace("all afternoon", "all morning");
+            else if (h >= 19) text = text.replace("all afternoon", "all evening");
+        }
+        if (h < 17 && h >= 5) text = text.replace("covered the coals with ash for the night.", "covered the coals with ash to keep them.");
+        if (h >= 7 && h < 21) text = text.replace(" while the camp was still asleep,", " before the day's work,");
+        if (sim.dayNumber() < 4) text = text.replace("hasn't eaten properly in days", "has hardly eaten since the wreck");
+        return text;
+    }
 }

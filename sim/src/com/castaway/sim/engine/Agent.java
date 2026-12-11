@@ -2268,6 +2268,14 @@ public final class Agent {
         return d >= 60 && d < 160;
     }
 
+    /** At most three egg trips a day: takes one of three daily slots, or says there is none left. */
+    private static boolean eggTripFree(Sim sim) {
+        for (String k : new String[]{"egg-trip-1", "egg-trip-2", "egg-trip-3"}) {
+            if (!Phrasing.usedWithin(sim, k, Sim.DAY_MINUTES)) { Phrasing.markUsed(sim, k); return true; }
+        }
+        return false;
+    }
+
     private static void resolveForage(Sim sim, Person p) {
         long now = sim.elapsedMinutes;
         p.location = Types.Place.JUNGLE;
@@ -2286,13 +2294,15 @@ public final class Agent {
         }
         ToolWear.wearTool(sim, p, Types.ToolType.BASKET, 0.5); // v1.5 H18: carrying the haul wears the basket
         if (ok && sim.island.isDiscovered(Types.Place.BIRD_ROCKS) && eggSeason(sim)
-                && sim.forest.bestGround(sim, p) == null && !sim.isNight()) {
-            // v2.0: no fruit hanging anywhere, but the seabirds are nesting.
+                && sim.forest.bestGround(sim, p) == null && sim.hourOfDay() >= 9 && sim.hourOfDay() < 17
+                && eggTripFree(sim)) {
+            // v2.0: no fruit hanging anywhere, but the seabirds are nesting. The rocks are
+            // most of a day's walk north, so it is a few people's whole day, not everyone's errand.
             p.location = Types.Place.BIRD_ROCKS;
-            int eggs = 1 + (int) (IllnessToll.roll(sim, p, now, 91) * 2.99);
+            int eggs = 3 + (int) (IllnessToll.roll(sim, p, now, 91) * 3.99);
             sim.island.foodStores.add(new FoodItem(Types.FoodKind.MEAT, eggs, now + 3 * 1440));
             InjuryEvents.maybeFall(sim, p, Types.Activity.CLIMB);
-            sim.log(now, EventLog.FOOD, p.id, p.firstName + " climbed the bird rocks and came back with eggs — "
+            sim.log(now, EventLog.FOOD, p.id, p.firstName + " walked north to the bird rocks, climbed them, and is carrying back eggs — "
                     + eggs + " meal" + (eggs > 1 ? "s" : "") + " worth, carried in a shirt.");
             p.body.energy = Body.clamp(p.body.energy - 10, 0, 100);
             return;
@@ -2692,7 +2702,16 @@ public final class Agent {
         } else {
             Structure shelter = new Structure(Types.StructureType.SHELTER, Types.Place.BEACH, now, "a shelter of woven branches with a thatched roof");
             shelter.ownerId = p.id; // v1.6 customs: who built it owns it
+            int already = 0;
+            for (Structure s0 : sim.island.structures) if (s0.type == Types.StructureType.SHELTER) already++;
             sim.island.structures.add(shelter);
+            // v2.0: the second and third are "another", not "a proper shelter at last" twice in a minute.
+            if (already > 0) {
+                sim.log(now, EventLog.SHELTER, p.id, Phrasing.pick(sim,
+                        p.firstName + " finished another shelter. More of the camp can sleep dry now.",
+                        p.firstName + " got another shelter up beside the first.",
+                        p.firstName + " finished a shelter of " + Phrasing.poss(p) + " own, a few steps from the others."));
+            } else
             sim.log(now, EventLog.SHELTER, p.id, Phrasing.pick(sim,
                     p.firstName + " finished a proper shelter.",
                     p.firstName + " finished a proper shelter, woven branches and a thatched roof.",

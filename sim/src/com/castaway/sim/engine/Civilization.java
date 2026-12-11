@@ -644,14 +644,14 @@ public final class Civilization {
                 marketTrades++;
                 recordTrade(sim, seller, buyer);
                 sim.log(sim.elapsedMinutes, EventLog.SOCIAL, seller.id, Phrasing.pick(sim, sim.civilizationRng,
-                        seller.firstName + " sold " + buyer.firstName + " a meal from " + Phrasing.poss(seller) + " own store for " + price + " shells.",
-                        buyer.firstName + " paid " + seller.firstName + " " + price + " shells for a meal, and ate better for it.",
-                        "On market day " + seller.firstName + " traded a meal to " + buyer.firstName + " for " + price + " shells.",
-                        seller.firstName + " handed " + buyer.firstName + " a meal and took " + price + " shells for it, counted out in the open.",
-                        buyer.firstName + " bought a meal off " + seller.firstName + " for " + price + " shells, and nobody thought it strange any more.",
-                        "A meal changed hands on market day: " + price + " shells from " + buyer.firstName + " to " + seller.firstName + ".",
-                        seller.firstName + " sold a meal to " + buyer.firstName + " for " + price + " shells, and both of them walked off satisfied.",
-                        buyer.firstName + " counted out " + price + " shells to " + seller.firstName + " for a meal from the store."));
+                        seller.firstName + " sold " + buyer.firstName + " a meal from " + Phrasing.poss(seller) + " own store for " + price + (price == 1 ? " shell" : " shells") + ".",
+                        buyer.firstName + " paid " + seller.firstName + " " + price + (price == 1 ? " shell" : " shells") + " for a meal, and ate better for it.",
+                        "On market day " + seller.firstName + " traded a meal to " + buyer.firstName + " for " + price + (price == 1 ? " shell" : " shells") + ".",
+                        seller.firstName + " handed " + buyer.firstName + " a meal and took " + price + (price == 1 ? " shell" : " shells") + " for it, counted out in the open.",
+                        buyer.firstName + " bought a meal off " + seller.firstName + " for " + price + (price == 1 ? " shell" : " shells") + ", and nobody thought it strange any more.",
+                        "A meal changed hands on market day: " + price + (price == 1 ? " shell" : " shells") + " from " + buyer.firstName + " to " + seller.firstName + ".",
+                        seller.firstName + " sold a meal to " + buyer.firstName + " for " + price + (price == 1 ? " shell" : " shells") + ", and both of them walked off satisfied.",
+                        buyer.firstName + " counted out " + price + (price == 1 ? " shell" : " shells") + " to " + seller.firstName + " for a meal from the store."));
                 return true;
             }
         }

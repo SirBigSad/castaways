@@ -208,6 +208,15 @@ public final class Maturity {
         return worst;
     }
 
+    private static boolean causeFits(Sim sim, String cause) {
+        long day = sim.dayNumber();
+        if (cause.contains("raft")) return day >= 100;
+        if (cause.contains("any more") || cause.contains("ever come")) return day >= 30;
+        if (cause.contains("last night") || cause.contains("again")) return day >= 2;
+        if (cause.contains("tools")) return day >= 5;
+        return true;
+    }
+
     private static final String[] ARGUMENT_CAUSES = {
         "who ate the last of the fish",
         "the fire going out again",
@@ -279,6 +288,9 @@ public final class Maturity {
         final String[] chosenCause = new String[1];
         String line = unique(sim, () -> {
             String cause = pick(sim, ARGUMENT_CAUSES);
+            // v2.0: only things that exist yet. Nobody argues about a raft on the first morning.
+            for (int tries = 0; tries < 6 && !causeFits(sim, cause); tries++) cause = pick(sim, ARGUMENT_CAUSES);
+            if (!causeFits(sim, cause)) cause = "who does the work around here";
             chosenCause[0] = cause;
             String outburst = pick(sim, ARGUMENT_OUTBURSTS);
             String aftermath = pick(sim, ARGUMENT_AFTERMATHS);

@@ -547,7 +547,7 @@ public final class OutsideWorld {
         long now = sim.elapsedMinutes;
         sim.outside.ripTides++;
         sim.log(now, EventLog.HEALTH, p.id, Maturity.var(sim,
-                "The current took hold of " + p.firstName + " and pulled them out to sea, fast, past the breakers.",
+                "The current took hold of " + p.firstName + " and pulled " + Phrasing.obj(p) + " out to sea, fast, past the breakers.",
                 "A rip tide caught " + p.firstName + " — one moment they were standing in the shallows, the next the sea had them.",
                 p.firstName + " was pulled out by the current, arms flailing, the beach getting further away with every second."));
         Person rescuer = bestRescuer(sim, p);

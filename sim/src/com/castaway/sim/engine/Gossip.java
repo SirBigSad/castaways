@@ -117,6 +117,12 @@ public final class Gossip {
         }
         gist = gist.replace(" " + teller.firstName, " " + them);
         if (gist.contains(listener.firstName)) gist = gist.replace(listener.firstName, "you");
+        // v2.0 grammar: a deed recorded without its subject ("took the last meal while X went hungry")
+        // gets one, and "while him went hungry" becomes "while he went hungry".
+        if (!ownDeed && !gist.isEmpty() && Character.isLowerCase(gist.charAt(0)) && !gist.startsWith("you ")) {
+            gist = (about.id == listener.id ? "you" : about.id == teller.id ? they : about.firstName) + " " + gist;
+        }
+        gist = gist.replace(" while " + them + " went", " while " + they + " went");
         String line;
         if (gist.isEmpty()) {
             line = teller.firstName + " told " + listener.firstName + " about " + about.firstName + ".";

@@ -587,6 +587,8 @@ public final class FaithArt {
 
     private void maybeMakeJewelry(Sim sim, Person p) {
         if (sim.island.resource(Types.Resource.SHELLFISH) < 5) return;
+        // v2.0 first days: nobody strings a necklace in the first fortnight, parched and without a roof.
+        if (sim.dayNumber() < 14) return;
         if (!sim.faithArtRng.chance(0.04)) return;
         // v1.7.4 sleep coherence: a sleeping person does not make
         // jewellery. Chance roll above stays in draw order.
