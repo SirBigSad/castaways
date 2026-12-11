@@ -285,6 +285,7 @@ public final class NightSenses {
         List<Person> candidates = new ArrayList<>();
         for (Person p : sim.people) {
             if (!p.alive || p.ageYears < 18 || p.exiled || p.id == lastWatcherId) continue;
+            if (p.departed || Escape.isAway(sim, p.id)) continue; // v2.0: nobody keeps watch from the lake or the sea
             if (strict) {
                 if (p.body.hasCondition(Types.ConditionType.EXHAUSTION)) continue;
                 if (p.pregnant) continue;

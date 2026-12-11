@@ -749,6 +749,7 @@ public final class Civilization {
         ids.sort(Integer::compareTo);
         Person master = sim.getPerson(ids.get(sim.civilizationRng.nextInt(ids.size())));
         if (master == null || !master.alive || master.activity == Types.Activity.SLEEP) return;
+        if (!Realism.inCamp(sim, master)) return; // v2.0: nobody teaches from the far side of the island
         Types.Skill skill = null;
         for (Types.Skill s : Types.Skill.values()) {
             if (titleFor(s).equals(specialists.get(master.id))) { skill = s; break; }
@@ -774,7 +775,7 @@ public final class Civilization {
         }
         List<Person> learners = new ArrayList<>();
         for (Person p : sim.people) {
-            if (p.alive && p.ageYears >= 18 && p.id != master.id
+            if (p.alive && p.ageYears >= 18 && p.id != master.id && Realism.inCamp(sim, p)
                     && p.activity != Types.Activity.SLEEP
                     && p.skill(skill) < master.skill(skill) - 10) learners.add(p);
         }

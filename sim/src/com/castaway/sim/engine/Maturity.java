@@ -534,6 +534,9 @@ public final class Maturity {
         if (a.pregnant || b.pregnant) return false;
         if (a.motherId == b.id || b.motherId == a.id) return false;
         if (a.mind.isWithdrawing() || b.mind.isWithdrawing()) return false;
+        // v2.0: two people have to be in the same place. Both in camp, or both out at the out-camp.
+        if (Outpost.living(a) != Outpost.living(b)) return false;
+        if (!Outpost.living(a) && (!Realism.inCamp(sim, a) || !Realism.inCamp(sim, b))) return false;
         long now = sim.elapsedMinutes;
         if (now < INTIMACY_EARLIEST) return false;
         if (now - a.lastIntimacyMinute < INTIMACY_COOLDOWN
@@ -586,7 +589,17 @@ public final class Maturity {
             return s + " " + t
                     + (firstTime ? " Something has changed between them, and they both know it." : "");
         });
-        sim.log(now, EventLog.SOCIAL, a.id, line);
+        if (Outpost.living(a)) {
+            // Out at the out-camp there is no beach to walk down and no camp to notice.
+            Outpost.speaking = true;
+            try {
+                sim.log(now, EventLog.SOCIAL, a.id, "Out at " + Outpost.siteName(sim.outpost.place) + ", with nobody else for miles, "
+                        + a.firstName + " and " + b.firstName + " stopped pretending they only came for the fishing."
+                        + (firstTime ? " Something has changed between them, and they both know it." : ""));
+            } finally { Outpost.speaking = false; }
+        } else {
+            sim.log(now, EventLog.SOCIAL, a.id, line);
+        }
         // Jealousy: if either of them is partnered with someone else and
         // that partner notices, there are consequences.
         maybeJealousy(sim, a, b);

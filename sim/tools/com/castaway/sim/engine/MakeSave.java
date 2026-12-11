@@ -15,10 +15,15 @@ public class MakeSave {
             sim.advance(Sim.DAY_MINUTES);
             int out = 0;
             for (Person p : sim.people) if (p.alive && !p.departed && Outpost.living(p)) out++;
-            if (sim.outpost.hut && out >= 2 && sim.elapsedMinutes - sim.outpost.foundedMinute > 200L * Sim.DAY_MINUTES) break;
+            if (sim.outpost.hut && out >= 2 && sim.elapsedMinutes - sim.outpost.foundedMinute > 200L * Sim.DAY_MINUTES) {
+                // Stop in the middle of the day so the screens show people up and about,
+                // and only if they are still out there by then.
+                while (sim.hourOfDay() != 11) sim.advance(1);
+                out = 0;
+                for (Person p : sim.people) if (p.alive && !p.departed && Outpost.living(p)) out++;
+                if (out >= 2) break;
+            }
         }
-        // Stop in the middle of the day so the screens show people up and about.
-        while (sim.hourOfDay() != 11) sim.advance(1);
         sim.speedAnchorWallMillis = System.currentTimeMillis();
         sim.speedAnchorElapsedMinutes = sim.elapsedMinutes;
         Files.write(Paths.get(a[1]), sim.toJson().getBytes("UTF-8"));

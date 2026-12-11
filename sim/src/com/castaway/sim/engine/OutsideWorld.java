@@ -162,6 +162,8 @@ public final class OutsideWorld {
     public static void tickHourly(Sim sim) {
         for (Person p : new ArrayList<>(sim.people)) {
             if (!p.alive || p.ageYears == 0) continue;
+            // v2.0: these are the hazards of the camp's own shallows.
+            if (!Realism.inCamp(sim, p)) continue;
             if (p.activity == Types.Activity.FISH) {
                 // In the shallows, wading: sharks, currents, reef.
                 if (sim.rng.chance(SHARK_SIGHTING_PER_FISH_HOUR)) {
@@ -190,6 +192,9 @@ public final class OutsideWorld {
      *  hurricane may come in season. Called from {@code Sim.daily()}. */
     public static void tickDaily(Sim sim) {
         double driftP = DRIFTWOOD_DAILY_P * (sim.island.storm ? DRIFTWOOD_STORM_MULTIPLIER : 1.0);
+        // v2.0: the current sets into the sea caves. Once the camp knows them,
+        // somebody checks, and more of what the sea brings gets found.
+        if (sim.island.isDiscovered(Types.Place.SEA_CAVES)) driftP *= 1.4;
         if (sim.rng.chance(driftP)) triggerDriftwood(sim);
         if (sim.rng.chance(PLANE_DAILY_P)) triggerPlane(sim);
         if (Macro.hurricaneSeason(sim) && sim.rng.chance(HURRICANE_DAILY_P)) {

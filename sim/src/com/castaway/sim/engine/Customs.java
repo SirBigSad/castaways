@@ -839,7 +839,7 @@ public final class Customs {
             // Return: they come back and ask to be forgiven. A killing
             // is never forgiven this way.
             String reason = exileReasons.get(p.id);
-            if ("murder".equals(reason)) continue;
+            if ("murder".equals(reason)) { askAfterYears(sim, p, now); continue; }
             if (now - p.exileMinute < 7L * Sim.DAY_MINUTES) continue;
             if (!sim.rng.chance(0.04)) continue;
             double avgAffinity = avgAffinityFromCamp(sim, p);
@@ -861,6 +861,49 @@ public final class Customs {
                 q.changeTrust(p.id, -3);
             }
             p.mind.remember("The day I came back from the cliffs, and they let me in.");
+        }
+    }
+
+    /**
+     * v2.0: a killing is not forgiven in a season, but exile was for ever,
+     * which no small group manages. After three years the anger starts to
+     * dull in everyone it can dull in; about once a year the exile comes
+     * down and asks. The camp takes them back only if it has mostly let go
+     * and nobody still hates them outright -- and the person with most
+     * reason not to is the one who has to say yes.
+     */
+    private void askAfterYears(Sim sim, Person p, long now) {
+        long days = (now - p.exileMinute) / Sim.DAY_MINUTES;
+        if (days < 3 * 365) return;
+        Person hardest = null;
+        for (Person q : sim.people) {
+            if (!Realism.inCamp(sim, q) || q.id == p.id || q.ageYears < 12) continue;
+            if (q.affinityTo(p.id) < 0) q.changeAffinity(p.id, 0.02);
+            if (hardest == null || q.affinityTo(p.id) < hardest.affinityTo(p.id)) hardest = q;
+        }
+        if (hardest == null) return;
+        String key = "exile-asks-" + p.id;
+        if (Phrasing.usedWithin(sim, key, 365L * Sim.DAY_MINUTES) || !sim.rng.chance(0.004)) return;
+        Phrasing.markUsed(sim, key);
+        String[] nw = {"Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten", "Eleven", "Twelve"};
+        int y = (int) (days / 365);
+        String years = (y >= 3 && y <= 12 ? nw[y - 3] : "Many") + " years after the killing, ";
+        boolean yes = avgAffinityFromCamp(sim, p) >= -15 && hardest.affinityTo(p.id) >= -45;
+        if (!yes) {
+            p.mind.willToLive = Mind.clamp(p.mind.willToLive - 5);
+            sim.log(now, EventLog.SOCIAL, p.id, years + p.firstName + " came down from the cliffs, thinner and older, and stood at the edge "
+                    + "of the camp. " + hardest.firstName + " would not have it. " + p.firstName + " went back up without a word.");
+            return;
+        }
+        p.exiled = false;
+        p.location = Types.Place.BEACH;
+        exileReasons.remove(p.id);
+        exileReturns++;
+        sim.log(now, EventLog.MILESTONE, p.id, years + p.firstName + " came down from the cliffs, thinner and older, and stood at the edge "
+                + "of the camp. Nobody spoke for a long time. Then " + hardest.firstName + ", who had the most reason not to, said "
+                + Phrasing.subj(p) + " could stay.");
+        for (Person q : sim.people) {
+            if (q.alive && q.ageYears >= 6) q.mind.remember("The day " + p.firstName + " was let back into the camp.");
         }
     }
 
@@ -1478,7 +1521,8 @@ public final class Customs {
     private static List<Person> aliveAdults(Sim sim) {
         List<Person> out = new ArrayList<>();
         for (Person p : sim.alivePeople()) {
-            if (p.ageYears > 0 && !p.exiled) out.add(p);
+            // v2.0: the camp's customs are kept by the people who are in it.
+            if (p.ageYears > 0 && !p.exiled && !Escape.isAway(sim, p.id)) out.add(p);
         }
         return out;
     }

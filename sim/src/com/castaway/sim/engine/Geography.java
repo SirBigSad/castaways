@@ -111,6 +111,7 @@ public final class Geography {
         Person best = null;
         for (Person q : sim.people) {
             if (q.id == p.id || !q.alive || q.departed || q.exiled || q.ageYears < 13 || q.ageYears > 65) continue;
+            if (Escape.isAway(sim, q.id)) continue;
             if (q.location != Types.Place.BEACH || walking(sim, q)) continue;
             if (q.activity != Types.Activity.IDLE && q.activity != Types.Activity.REST
                     && q.activity != Types.Activity.SOCIALIZE && q.activity != Types.Activity.WATCH_SEA

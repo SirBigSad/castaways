@@ -457,6 +457,7 @@ public final class EndsOfLife {
         boolean needsCare = s.frailty > 40 || s.dementia >= 2;
         if (!needsCare) return;
         Person carer = caregiverOf(sim, p);
+        if (carer != null && !Realism.inCamp(sim, carer)) carer = null; // v2.0: cannot nurse from the far side of the island
         if (canCare(sim, carer)) {
             // Care is given: small, real, daily — and counted, so the
             // probe can tell care from a one-time assignment. The
@@ -532,7 +533,7 @@ public final class EndsOfLife {
         s.lastWordsLogged = true;
         lastWordsCount++;
         Person carer = caregiverOf(sim, p);
-        String with = carer != null && carer.alive
+        String with = carer != null && carer.alive && Realism.inCamp(sim, carer) == Realism.inCamp(sim, p)
                 ? " " + carer.firstName + " was holding " + Phrasing.poss(p) + " hand."
                 : "";
         // The line is stored as well as logged, so a memorial page can

@@ -1046,12 +1046,12 @@ final class Screens {
                     float dy = pl == Types.Place.JUNGLE || pl == Types.Place.LAGOON ? -5f
                             : pl == Types.Place.COVE || pl == Types.Place.STREAM ? 9f : pl == Types.Place.DEEP_JUNGLE ? -3f : pl == Types.Place.IRONWOOD_STAND ? 13f : 3.5f;
                     boolean below = pl == Types.Place.SIGNAL_POINT || pl == Types.Place.OLD_SETTLEMENT
-                            || pl == Types.Place.SEA_CAVES;
+                            || pl == Types.Place.SEA_CAVES || pl == Types.Place.ISLET || pl == Types.Place.IRONWOOD_STAND;
                     if (pl == Types.Place.HILLTOP) left = true;
                     if (campHere) {
                         p.setTextAlign(android.graphics.Paint.Align.CENTER);
                         cv.drawText("Camp", x, y + 17 * u, p);
-                    } else if (below || pl == Types.Place.IRONWOOD_STAND) {
+                    } else if (below || pl == Types.Place.DEEP_JUNGLE) {
                         p.setTextAlign(android.graphics.Paint.Align.CENTER);
                         cv.drawText(Facts.place(pl), x, y + (below ? 15 : -8) * u, p);
                     } else {

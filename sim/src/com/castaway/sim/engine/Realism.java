@@ -554,4 +554,9 @@ public final class Realism {
         Person partner = p.partnerId >= 0 ? sim.getPerson(p.partnerId) : null;
         return partner == null || !partner.alive || partner.departed || y < 2;
     }
+
+    /** Really in camp: alive, on the island, not cast out, not at sea and not living at the out-camp. */
+    public static boolean inCamp(Sim sim, Person p) {
+        return p != null && p.alive && !p.departed && !p.exiled && !Escape.isAway(sim, p.id);
+    }
 }

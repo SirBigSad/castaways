@@ -2239,6 +2239,12 @@ public final class Agent {
         return d >= 60 && d < 160;
     }
 
+    /** Turtles nest on the islet for about ninety days, late in the year. */
+    static boolean turtleSeason(Sim sim) {
+        int d = Calendar.dayOfYear(sim);
+        return d >= 200 && d < 290;
+    }
+
     private static void resolveForage(Sim sim, Person p) {
         long now = sim.elapsedMinutes;
         p.location = Types.Place.JUNGLE;
@@ -2266,6 +2272,20 @@ public final class Agent {
             sim.log(now, EventLog.FOOD, p.id, p.firstName + " climbed the bird rocks and came back with eggs — "
                     + eggs + " meal" + (eggs > 1 ? "s" : "") + " worth, carried in a shirt.");
             p.body.energy = Body.clamp(p.body.energy - 10, 0, 100);
+            return;
+        }
+        if (ok && sim.island.isDiscovered(Types.Place.ISLET) && turtleSeason(sim) && Ocean.seaState(sim) <= 1
+                && sim.forest.bestGround(sim, p) == null && !sim.isNight() && sim.hourOfDay() < 11
+                && !Phrasing.usedWithin(sim, "turtle-nest", 3L * Sim.DAY_MINUTES)) {
+            // v2.0: turtles come ashore on the islet for a couple of months a year.
+            // On a flat calm morning someone can wade out and dig one nest.
+            Phrasing.markUsed(sim, "turtle-nest");
+            p.location = Types.Place.ISLET;
+            int eggs = 3 + (int) (IllnessToll.roll(sim, p, now, 93) * 3.99);
+            sim.island.foodStores.add(new FoodItem(Types.FoodKind.MEAT, eggs, now + 4 * 1440));
+            sim.log(now, EventLog.FOOD, p.id, p.firstName + " waded out to the islet on the calm and dug a turtle nest above the tide line: "
+                    + eggs + " meals of eggs, carried back in a basket of wet sand.");
+            p.body.energy = Body.clamp(p.body.energy - 15, 0, 100);
             return;
         }
         if (ok) {
@@ -2902,11 +2922,16 @@ public final class Agent {
             // On the bigger island the far corners take an early start and luck.
             if (walk > 180 && sim.hourOfDay() >= 11) return;
             double reach = walk > 300 ? 0.025 : walk > 180 ? 0.05 : walk > 120 ? 0.10 : walk > 90 ? 0.2 : walk > 60 ? 0.4 : 1.0;
+            // v2.0: someone has stood on the high peak and seen the whole
+            // island laid out. What is left to find, they know where to look for.
+            if (sim.island.isDiscovered(Types.Place.HIGH_PEAK)) reach = Math.min(1.0, reach * 3);
             if (IllnessToll.roll(sim, p, now, 97) >= reach) return;
             p.location = found;
             sim.island.discovered[found.ordinal()] = true;
             sim.island.discoveredMinute[found.ordinal()] = now;
-            sim.log(now, EventLog.DISCOVERY, p.id, p.firstName + " found " + describePlace(found) + ".");
+            sim.log(now, EventLog.DISCOVERY, p.id, p.firstName + " found " + describePlace(found) + "."
+                    + (found == Types.Place.HIGH_PEAK ? " From the top the whole island lay open below: every shore, "
+                    + "and the corners nobody has walked to yet." : ""));
             for (Person q : sim.people) {
                 if (q.alive) q.mind.remember("The day " + p.firstName + " found " + describePlace(found) + ".");
             }

@@ -233,7 +233,7 @@ public final class Play {
      *  50 drinks, hunger under 55 eats), so nobody is pulled into play
      *  while survival is pending. */
     static boolean playable(Person p) {
-        return p != null && p.alive && p.activity != Types.Activity.SLEEP && p.ageYears >= 1
+        return p != null && p.alive && !p.departed && !Outpost.living(p) && p.activity != Types.Activity.SLEEP && p.ageYears >= 1
                 && p.body.thirst >= 50 && p.body.hunger >= 55;
     }
 

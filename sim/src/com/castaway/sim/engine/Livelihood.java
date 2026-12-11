@@ -655,7 +655,7 @@ public final class Livelihood {
         Person best = null;
         int fewest = Integer.MAX_VALUE;
         for (Person p : sim.people) {
-            if (!p.alive || p.ageYears < 10) continue;
+            if (!p.alive || p.ageYears < 10 || !Realism.inCamp(sim, p)) continue;
             int n = p.garments == null ? 0 : p.garments.size();
             if (n < fewest || (n == fewest && p == prefer)) { fewest = n; best = p; }
         }

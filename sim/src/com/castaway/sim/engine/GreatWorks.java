@@ -500,7 +500,7 @@ public final class GreatWorks {
     private Person pickBuilder(Sim sim) {
         List<Person> awake = new ArrayList<>();
         for (Person p : sim.alivePeople()) {
-            if (p.ageYears > 0 && p.activity != Types.Activity.SLEEP) awake.add(p);
+            if (p.ageYears > 0 && p.activity != Types.Activity.SLEEP && Realism.inCamp(sim, p)) awake.add(p);
         }
         if (awake.isEmpty()) return null;
         return awake.get(sim.greatWorksRng.nextInt(awake.size()));

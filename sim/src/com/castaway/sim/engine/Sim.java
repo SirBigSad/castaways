@@ -2119,7 +2119,10 @@ public final class Sim {
         // a foot race at ten. Their camp lines are dropped here, at the one
         // place every line passes; lines about the sea itself are kept.
         if (!EventLog.isPermanentCategory(category) && !EventLog.DAILY.equals(category)
-                && !Outpost.speaking && awayLeak(personId, claimed)) return;
+                && !Outpost.speaking && awayLeak(personId, claimed) && !ownBusiness(category, personId, claimed)) {
+            if (leakSink != null) leakSink.add(category + " | " + claimed);
+            return;
+        }
         // Routine chores are told now and then, not every time.
         if (!EventLog.isPermanentCategory(category) && LogQuiet.skip(this, minute, personId, claimed)) return;
         Phrasing.markUsed(this, minute, claimed);
@@ -2139,9 +2142,42 @@ public final class Sim {
         }
     }
 
+    /** Audit hook (tools only): collects the camp lines dropped for being about someone away. */
+    public static java.util.List<String> leakSink;
+
     private static final java.util.regex.Pattern SEA_WORDS = java.util.regex.Pattern.compile(
             "\\b(raft|sea|sail\\w*|paddl\\w*|horizon|adrift|voyage|waves?|canoe|shore|drift\\w*)\\b",
             java.util.regex.Pattern.CASE_INSENSITIVE);
+
+    private static final java.util.regex.Pattern CAMP_WORDS = java.util.regex.Pattern.compile(
+            "\\b(camp|council|beach|shallows|reef|coral|cove|shelter|woodpile|everyone|the others)\\b",
+            java.util.regex.Pattern.CASE_INSENSITIVE);
+
+    /**
+     * Someone living at the out-camp still thinks, dreams, gets bitten
+     * and gets toothache. Those lines are theirs and are kept, as long
+     * as they are not about the beach camp or anyone who is not out
+     * there with them.
+     */
+    private boolean ownBusiness(String category, int personId, String text) {
+        if (personId < 0 || category == null) return false;
+        if (!("thought".equals(category) || "dream".equals(category) || "health".equals(category) || "mind".equals(category))) return false;
+        Person me = getPerson(personId);
+        if (me == null) return false;
+        // Someone in camp remembering out loud may name a person who is away.
+        if ("mind".equals(category) && !Escape.isAway(this, personId)
+                && (text.contains(" said") || text.contains("went quiet"))) return true;
+        if (!Outpost.living(me)) return false;
+        if (CAMP_WORDS.matcher(text).find()) return false;
+        for (Person p : people) {
+            if (p.id == personId || Outpost.living(p)) continue;
+            int i = text.indexOf(p.firstName);
+            if (i < 0) continue;
+            int end = i + p.firstName.length();
+            if ((end >= text.length() || !Character.isLetter(text.charAt(end))) && (i == 0 || !Character.isLetter(text.charAt(i - 1)))) return false;
+        }
+        return true;
+    }
 
     /** True when a camp line is about, or names, someone who is away at sea or missing. */
     private boolean awayLeak(int personId, String text) {

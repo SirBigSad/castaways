@@ -1545,18 +1545,19 @@ public final class CodexPagesA {
                         + "ground on the island.";
             case LAKE:
                 return "Fresh, still water in the hills, more than the camp could ever drink. A long "
-                        + "day's walk from the beach.";
+                        + "day's walk from the beach, and the first place a grown colony sends people to live.";
             case HIGH_PEAK:
                 return "The highest ground on the island, above the crater rim. On a clear day the "
-                        + "whole coast is in sight.";
+                        + "whole coast is in sight, so whatever is still unfound gets found much sooner.";
             case NORTH_REEF:
                 return "A wide reef flat on the north shore, dry at low tide. The richest fishing on "
                         + "the island, for anyone who sets out early enough.";
             case SEA_CAVES:
-                return "Caves under the eastern cliffs, open only when the tide is out.";
+                return "Caves under the eastern cliffs, open only when the tide is out. The current "
+                        + "sets in here, and more of what the sea brings gets found.";
             case ISLET:
                 return "A scrap of sand and palms off the west coast. It can only be reached across "
-                        + "the shallows when the sea is flat calm.";
+                        + "the shallows when the sea is flat calm. Turtles nest here late in the year.";
             case BIRD_ROCKS:
                 return "Sea stacks off the north shore, white with seabirds. For a hundred days of the "
                         + "year there are eggs for anyone willing to make the climb.";

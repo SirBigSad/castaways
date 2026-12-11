@@ -449,7 +449,7 @@ public final class SmallWorld {
             if (fruit.meals <= 0) sim.island.foodStores.remove(fruit);
             pig.fedCount++;
             Person feeder = sim.getPerson(pig.namedBy);
-            if (feeder == null || !feeder.alive) feeder = randomAliveAdult(sim);
+            if (feeder == null || !Realism.inCamp(sim, feeder)) feeder = randomAliveAdult(sim);
             // v1.7.5 sleep coherence: the owner feeds their own pig
             // only if they are up — a sleeper does not feed a pig at
             // midnight. Fall back to any awake adult; if the whole camp
@@ -911,7 +911,7 @@ public final class SmallWorld {
             // no asleep fallback — the old fallback named a sleeper
             // when everyone slept, which the sleep probe counts as a
             // violation. Callers already handle null.
-            if (p.alive && p.ageYears > 0 && p.activity != Types.Activity.SLEEP) awake.add(p);
+            if (p.alive && p.ageYears > 0 && p.activity != Types.Activity.SLEEP && Realism.inCamp(sim, p)) awake.add(p);
         }
         if (awake.isEmpty()) return null;
         return awake.get(sim.smallWorldRng.nextInt(awake.size()));
