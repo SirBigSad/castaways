@@ -859,13 +859,9 @@ public final class CodexPagesA {
             if (structBmp != null) {
                 card.addView(pictureView(ctx, structBmp));
             }
-            LinearLayout row = new LinearLayout(ctx);
-            row.setOrientation(LinearLayout.HORIZONTAL);
-            row.setLayoutParams(matchWrap());
-            row.addView(headingText(ctx, pretty(s.type.name())));
-            row.addView(bodyText(ctx, " at "));
-            row.addView(nav.placeLink(s.place));
-            card.addView(row);
+            // v2.0: name, then where it stands, on two plain lines (the old one-row form left a tall blank gap).
+            card.addView(headingText(ctx, pretty(s.type.name())));
+            card.addView(smallText(ctx, Facts.place(s.place)));
             int conditionColor = s.condition >= 60 ? CodexTheme.STAT_HEALTH
                     : s.condition >= 35 ? CodexTheme.STAT_FOOD : CodexTheme.STAT_DANGER;
             card.addView(CodexWidgets.statChip(ctx, "Condition",

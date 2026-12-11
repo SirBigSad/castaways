@@ -233,13 +233,12 @@ public final class CodexWidgets {
     public static TextView statChip(Context ctx, String label, String value,
             int statColor, String trend) {
         TextView chipView = baseText(ctx, buildStatChipText(label, value, trend));
-        CodexTheme.setFace(chipView, CodexTheme.data(ctx));
+        CodexTheme.setFace(chipView, CodexTheme.label(ctx));
         chipView.setTextSize(TypedValue.COMPLEX_UNIT_SP, CodexTheme.TEXT_CHIP);
         chipView.setTextColor(CodexTheme.TEXT_PRIMARY);
-        chipView.setBackground(roundedDrawable(ctx, CodexTheme.BG_CHIP,
-                CodexTheme.LINE_HAIRLINE, CodexTheme.STROKE_1, CodexTheme.RADIUS_PILL));
+        chipView.setBackground(roundedDrawable(ctx, CodexTheme.BG_CHIP, 0, 0, CodexTheme.RADIUS_PILL));
         int padH = CodexTheme.dp(ctx, CodexTheme.SPACE_12);
-        int padV = CodexTheme.dp(ctx, CodexTheme.SPACE_4);
+        int padV = CodexTheme.dp(ctx, 6);
         chipView.setPadding(padH, padV, padH, padV);
         chipView.setLayoutParams(wrapWrap());
         return chipView;
@@ -260,7 +259,7 @@ public final class CodexWidgets {
     private static String buildStatChipText(String label, String value, String trend) {
         StringBuilder sb = new StringBuilder();
         if (label != null && !label.isEmpty()) {
-            sb.append(label.toUpperCase(Locale.ROOT)).append(" ");
+            sb.append(label).append(" ");
         }
         if (value != null) {
             sb.append(value);
