@@ -237,6 +237,7 @@ public final class CodexPagesB {
      *  the Search tab with the term prefilled. */
     private static void addCategoriesLine(final CodexNav nav, LinearLayout content,
             Context context, String... categories) {
+        if (!CodexEntity.showRaw) return;
         content.addView(CodexWidgets.sectionHeader(context, "Categories"));
         LinearLayout row = new LinearLayout(context);
         row.setOrientation(LinearLayout.HORIZONTAL);

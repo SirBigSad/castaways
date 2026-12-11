@@ -371,8 +371,7 @@ public final class CodexWidgets {
     /** Entry card (doc 6): bg.surface, 1px hairline, 14px radius, 16px padding. */
     public static LinearLayout entryCard(Context ctx) {
         LinearLayout card = vertical(ctx);
-        card.setBackground(roundedDrawable(ctx, CodexTheme.BG_SURFACE,
-                CodexTheme.LINE_HAIRLINE, CodexTheme.STROKE_1, CodexTheme.RADIUS_CARD));
+        card.setBackground(roundedDrawable(ctx, CodexTheme.BG_SURFACE, 0, 0, CodexTheme.RADIUS_CARD));
         int padding = CodexTheme.dp(ctx, CodexTheme.CARD_PADDING);
         card.setPadding(padding, padding, padding, padding);
         LinearLayout.LayoutParams lp = matchWrap();
@@ -557,11 +556,12 @@ public final class CodexWidgets {
 
     /** Day stamp with caller-formatted text (e.g. "D14 · 6:20 PM", doc 9.5). */
     public static TextView dayStamp(Context ctx, String text) {
-        TextView stamp = baseText(ctx, text == null ? "" : text.toUpperCase(Locale.ROOT));
-        CodexTheme.setFace(stamp, CodexTheme.data(ctx));
-        stamp.setTextSize(TypedValue.COMPLEX_UNIT_SP, CodexTheme.TEXT_DATA);
-        stamp.setTextColor(CodexTheme.ACCENT_EMBER);
-        stamp.setLetterSpacing(CodexTheme.LETTER_SPACING_LABEL);
+        String shown = text == null ? "" : text;
+        if (shown.startsWith("DAY ")) shown = "Day " + shown.substring(4);
+        TextView stamp = baseText(ctx, shown);
+        CodexTheme.setFace(stamp, CodexTheme.body(ctx));
+        stamp.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
+        stamp.setTextColor(CodexTheme.TEXT_SECONDARY);
         stamp.setLayoutParams(wrapWrap());
         return stamp;
     }
@@ -829,13 +829,18 @@ public final class CodexWidgets {
 
     /** Section label (doc 3.2): Inter 11/600, caps, +6% tracking, muted. */
     public static TextView sectionHeader(Context ctx, String label) {
-        TextView header = baseText(ctx, label == null ? "" : label.toUpperCase(Locale.ROOT));
-        CodexTheme.setFace(header, CodexTheme.label(ctx));
-        header.setTextSize(TypedValue.COMPLEX_UNIT_SP, CodexTheme.TEXT_LABEL);
-        header.setTextColor(CodexTheme.TEXT_MUTED);
-        header.setLetterSpacing(CodexTheme.LETTER_SPACING_LABEL);
+        // v2.0 look: a plain bold heading with room above it, like the new screens.
+        String shown = label == null ? "" : label;
+        if (shown.length() > 1 && shown.equals(shown.toUpperCase(Locale.ROOT))) {
+            shown = shown.charAt(0) + shown.substring(1).toLowerCase(Locale.ROOT);
+        }
+        TextView header = baseText(ctx, shown);
+        CodexTheme.setFace(header, CodexTheme.heading(ctx));
+        header.setTextSize(TypedValue.COMPLEX_UNIT_SP, 19);
+        header.setTextColor(CodexTheme.TEXT_PRIMARY);
         LinearLayout.LayoutParams lp = matchWrap();
-        lp.bottomMargin = CodexTheme.dp(ctx, CodexTheme.SPACE_8);
+        lp.topMargin = CodexTheme.dp(ctx, 22);
+        lp.bottomMargin = CodexTheme.dp(ctx, 10);
         header.setLayoutParams(lp);
         return header;
     }
@@ -863,19 +868,24 @@ public final class CodexWidgets {
      *  Single-line with end ellipsis and word-boundary breaks only: a chip
      *  must never wrap mid-word (the v1.6.2 Str/ea/m lesson, now in the
      *  chrome itself — the dock chips wrapped "Refresh" to "Refre/sh"). */
+    /** "STRUCTURES 10" reads as "Structures 10"; anything already mixed-case is left alone. */
+    private static String sentence(String t) {
+        if (t == null || t.length() < 2 || !t.equals(t.toUpperCase(Locale.ROOT))) return t;
+        return t.charAt(0) + t.substring(1).toLowerCase(Locale.ROOT);
+    }
+
     public static TextView chip(Context ctx, String text) {
-        TextView chipView = baseText(ctx, text);
-        CodexTheme.setFace(chipView, CodexTheme.data(ctx));
+        TextView chipView = baseText(ctx, sentence(text));
+        CodexTheme.setFace(chipView, CodexTheme.label(ctx));
         chipView.setTextSize(TypedValue.COMPLEX_UNIT_SP, CodexTheme.TEXT_CHIP);
         chipView.setTextColor(CodexTheme.TEXT_SECONDARY);
         chipView.setSingleLine(true);
         chipView.setEllipsize(TextUtils.TruncateAt.END);
         chipView.setBreakStrategy(android.text.Layout.BREAK_STRATEGY_SIMPLE);
         chipView.setHyphenationFrequency(android.text.Layout.HYPHENATION_FREQUENCY_NONE);
-        chipView.setBackground(roundedDrawable(ctx, CodexTheme.BG_CHIP,
-                CodexTheme.LINE_HAIRLINE, CodexTheme.STROKE_1, CodexTheme.RADIUS_PILL));
+        chipView.setBackground(roundedDrawable(ctx, CodexTheme.BG_CHIP, 0, 0, CodexTheme.RADIUS_PILL));
         int padH = CodexTheme.dp(ctx, CodexTheme.SPACE_12);
-        int padV = CodexTheme.dp(ctx, CodexTheme.SPACE_4);
+        int padV = CodexTheme.dp(ctx, 6);
         chipView.setPadding(padH, padV, padH, padV);
         chipView.setLayoutParams(wrapWrap());
         return chipView;
@@ -884,6 +894,12 @@ public final class CodexWidgets {
     /** Interactive chip: same styling, 44dp minimum touch target, tappable. */
     public static TextView chip(Context ctx, String text, View.OnClickListener onClick) {
         TextView chipView = chip(ctx, text);
+        // v2.0: the old page chrome (watch lists, notes, jump links) is gone from the reference pages.
+        if (!CodexEntity.showRaw && text != null && (text.equals("Watch") || text.equals("Unwatch")
+                || text.equals("Edit note") || text.equals("History") || text.equals("Talk"))) {
+            chipView.setVisibility(View.GONE);
+            return chipView;
+        }
         chipView.setClickable(true);
         chipView.setFocusable(true);
         chipView.setMinHeight(CodexTheme.dp(ctx, CodexTheme.CHIP_MIN_HEIGHT));

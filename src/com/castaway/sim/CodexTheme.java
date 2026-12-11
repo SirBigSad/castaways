@@ -126,7 +126,7 @@ public final class CodexTheme {
     // ------------------------------------------------------------- radii (dp)
 
     /** Cards and sheets. */
-    public static final int RADIUS_CARD = 14;
+    public static final int RADIUS_CARD = 20;
     /** Sheet top corners. */
     public static final int RADIUS_SHEET_TOP = 20;
     /** Portraits (round-cornered squares). */
@@ -186,7 +186,7 @@ public final class CodexTheme {
     /** Display number (key number). */
     public static final int TEXT_DISPLAY = 40;
     /** Title (entry names). */
-    public static final int TEXT_TITLE = 24;
+    public static final int TEXT_TITLE = 30;
     /** Heading (section headers). */
     public static final int TEXT_HEADING = 17;
     /** Body. */
@@ -203,7 +203,7 @@ public final class CodexTheme {
     public static final int TEXT_LABEL = 12;
 
     /** Body line-height multiplier (1.6). */
-    public static final float LINE_HEIGHT_BODY = 1.6f;
+    public static final float LINE_HEIGHT_BODY = 1.3f;
     /** Label letter tracking (+6%). */
     public static final float LETTER_SPACING_LABEL = 0.06f;
     /** Display-number letter tracking (mockup "DAY 14" is widely tracked). */
@@ -316,8 +316,8 @@ public final class CodexTheme {
      *  upright, then platform serif. */
     public static Typeface journal(Context ctx) {
         if (journalFace == null) {
-            Typeface fallback = loadFont(ctx, FONT_NOTO_SERIF, Typeface.SERIF);
-            journalFace = loadFont(ctx, FONT_FRAUNCES_REGULAR, fallback);
+            Typeface fallback = loadFont(ctx, FONT_NOTO_SANS, Typeface.DEFAULT);
+            journalFace = loadFont(ctx, FONT_INTER_REGULAR, fallback);
         }
         return journalFace;
     }

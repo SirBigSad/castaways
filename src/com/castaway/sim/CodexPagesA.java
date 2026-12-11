@@ -1255,6 +1255,7 @@ public final class CodexPagesA {
      *  the Search tab with the term prefilled. */
     private static void categoriesFooter(final CodexNav nav, Context ctx,
             LinearLayout content, List<String> cats) {
+        if (!CodexEntity.showRaw) return;
         content.addView(CodexWidgets.sectionHeader(ctx, "Categories"));
         List<TextView> chips = new ArrayList<>();
         for (final String cat : cats) {
@@ -1557,7 +1558,8 @@ public final class CodexPagesA {
                         + "sets in here, and more of what the sea brings gets found.";
             case ISLET:
                 return "A scrap of sand and palms off the west coast. It can only be reached across "
-                        + "the shallows when the sea is flat calm. Turtles nest here late in the year.";
+                        + "the shallows when the sea is flat calm. Turtles nest here where nobody digs them up, "
+                        + "so more of them come to the camp's beach each season.";
             case BIRD_ROCKS:
                 return "Sea stacks off the north shore, white with seabirds. For a hundred days of the "
                         + "year there are eggs for anyone willing to make the climb.";

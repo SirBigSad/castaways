@@ -631,6 +631,9 @@ public final class Ecology {
     /** Staged entry (also used by the probe): turtles nest on the beach. */
     public void forceTurtleSeason(Sim sim) {
         turtleNests = 3 + turtleReturns + sim.ecologyRng.nextInt(0, 3);
+        // v2.0 bigger island: turtles nest on the islet too, where nobody digs them up,
+        // so once the camp knows it there are always a couple more on the beach.
+        if (sim.island.isDiscovered(Types.Place.ISLET)) turtleNests += 2;
         turtleSeasonDaysLeft = 30;
         turtleSeasons++;
         lastTurtleSeasonMinute = sim.elapsedMinutes;

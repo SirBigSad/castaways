@@ -847,6 +847,13 @@ public class MainActivity extends Activity {
     /** Re-render the top page of the stack, preserving scroll position.
      *  v1.8.6: dispatches to the Codex renderers; the tab bar is rebuilt
      *  with the top page's tab active (entity pages match no tab). */
+    /** Pages still drawn by the older page code (everything not rebuilt as a new screen). */
+    private static boolean isOldPage(int kind) {
+        return kind != HOME && kind != PERSON && kind != PLACE && kind != LOG
+                && kind != CodexNav.PAGE_ISLAND && kind != CodexNav.PAGE_PERSON_DATA
+                && kind != CodexNav.PAGE_ROSTER && kind != CodexNav.PAGE_CODEX && kind != CodexNav.PAGE_SEARCH;
+    }
+
     private void renderCurrent() {
         if (stack.isEmpty() || !ready) return;
         refreshDriveLinkState(false);
@@ -856,6 +863,8 @@ public class MainActivity extends Activity {
         final long renderStart = android.os.SystemClock.uptimeMillis();
         content.removeAllViews();
         applyContentPadding(page.kind);
+        CodexEntity.showRaw = page.kind == CodexNav.PAGE_PERSON_RAW || page.kind == CodexNav.PAGE_PLACE_RAW
+                || page.kind == CodexNav.PAGE_FULL_LOG || page.kind == CodexNav.PAGE_CODEX_OLD;
         try {
             synchronized (SimStore.LOCK) {
                 Sim sim = SimStore.sim();
@@ -926,6 +935,16 @@ public class MainActivity extends Activity {
             CodexTheme.setFace(err, CodexTheme.body(this));
             err.setTextColor(CodexTheme.TEXT_PRIMARY);
             content.addView(err);
+        }
+        // v2.0: the older reference pages get the same round back button as the new screens.
+        if (isOldPage(page.kind) && stack.size() > 1) {
+            android.widget.LinearLayout bar = Ui.row(this);
+            bar.addView(Ui.iconButton(this, '<', Ui.CARD, new View.OnClickListener() {
+                @Override public void onClick(View v) { onBackPressed(); }
+            }), Ui.lp(Ui.dp(this, 44), Ui.dp(this, 44)));
+            android.widget.LinearLayout.LayoutParams bp = Ui.fill();
+            bp.bottomMargin = Ui.dp(this, 12);
+            content.addView(bar, 0, bp);
         }
         long renderMs = android.os.SystemClock.uptimeMillis() - renderStart;
         if (renderMs > 150) Log.i(TAG, "slow render: page " + page.kind + " took " + renderMs + " ms");

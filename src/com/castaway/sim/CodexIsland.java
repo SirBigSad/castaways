@@ -1760,6 +1760,7 @@ public final class CodexIsland {
 
     private static void addCategoriesFooter(CodexNav nav, LinearLayout content) {
         Context ctx = nav.context();
+        if (!CodexEntity.showRaw) return;
         content.addView(CodexWidgets.sectionHeader(ctx, "Categories"));
         LinearLayout row = new LinearLayout(ctx);
         row.setOrientation(LinearLayout.HORIZONTAL);

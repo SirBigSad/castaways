@@ -37,8 +37,13 @@ public final class CodexEntity {
      * instance field of each target, one level deep. Null targets are
      * skipped. Safe to call with any engine object.
      */
+    /** True only while one of the raw "everything recorded" pages is being drawn. */
+    public static boolean showRaw = false;
+
     public static void allData(CodexNav nav, LinearLayout content,
             String title, Object... targets) {
+        // v2.0: the field-by-field dump belongs on the "in detail" pages, not at the foot of every page.
+        if (!showRaw) return;
         Context ctx = nav.context();
         List<List<String>> rows = new ArrayList<>();
         for (Object target : targets) {
