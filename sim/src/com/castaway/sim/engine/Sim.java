@@ -517,11 +517,39 @@ public final class Sim {
     };
 
     private static final String[] BABY_BOY_NAMES = {
-        "Noah", "Liam", "Mateo", "Elias", "Jonah", "Silas", "Ezra", "Felix"
+        "Noah", "Liam", "Mateo", "Elias", "Jonah", "Silas", "Ezra", "Felix",
+        // v2.0: enough names that no two people on the island have to share one.
+        "Leo", "Theo", "Jude", "Milo", "Arlo", "Caleb", "Rowan", "Jasper", "Hugo", "Nico", "Emil", "Asher",
+        "Finn", "Otis", "Reed", "Soren", "Tobias", "Luca", "Kai", "Rafael", "Idris", "Bram", "Cyrus", "Dov",
+        "Anton", "Basil", "Corin", "Davi", "Eamon", "Gideon", "Joss", "Lior", "Marlo", "Oren", "Pax", "Quill"
     };
     private static final String[] BABY_GIRL_NAMES = {
-        "Mia", "Ella", "Nora", "Ivy", "Luna", "Ada", "June", "Wren"
+        "Mia", "Ella", "Nora", "Ivy", "Luna", "Ada", "June", "Wren",
+        "Iris", "Cora", "Thea", "Maeve", "Opal", "Elsie", "Hazel", "Lila", "Noor", "Pearl", "Ruth", "Sage",
+        "Tess", "Vera", "Willa", "Zora", "Alma", "Bea", "Clara", "Dalia", "Esme", "Faye", "Greta", "Inez",
+        "Juno", "Kira", "Lark", "Marin", "Nell", "Odette", "Posy", "Rhea", "Sunny", "Tamsin", "Una", "Yara"
     };
+
+    private double inherit(double a, double b) {
+        return Mind.clamp((a + b) / 2 + (rng.nextDouble() - 0.5) * 36);
+    }
+
+    /** A name nobody on the island, living or dead, has had; falls back to one no living person has. */
+    private String babyName(boolean girl) {
+        String[] pool = girl ? BABY_GIRL_NAMES : BABY_BOY_NAMES;
+        int start = rng.nextInt(pool.length);
+        for (int pass = 0; pass < 2; pass++) {
+            for (int i = 0; i < pool.length; i++) {
+                String n = pool[(start + i) % pool.length];
+                boolean taken = false;
+                for (Person q : people) {
+                    if (n.equals(q.firstName) && (pass == 0 || (q.alive && !q.departed))) { taken = true; break; }
+                }
+                if (!taken) return n;
+            }
+        }
+        return pool[start];
+    }
 
     private Sim(long seed, long startEpochMillis) {
         this.seed = seed;
@@ -1936,12 +1964,16 @@ public final class Sim {
             }
         } else {
             boolean girl = rng.chance(0.5);
-            String name = girl
-                    ? BABY_GIRL_NAMES[rng.nextInt(BABY_GIRL_NAMES.length)]
-                    : BABY_BOY_NAMES[rng.nextInt(BABY_BOY_NAMES.length)];
+            String name = babyName(girl);
+            // v2.0: a child takes after its parents, loosely. (Every island-born child used to start as
+            // the same person: 50 on every trait.)
+            Person dad = mother.conceptionFatherId >= 0 ? getPerson(mother.conceptionFatherId) : null;
+            Mind mm = mother.mind, fm = dad != null ? dad.mind : mother.mind;
             Person baby = new Person(nextPersonId++, name, mother.lastName, 0, girl,
                     "born on the island", "Born " + name + " on day " + (dayNumber() + 1) + ".",
-                    new Mind(50, 50, 50, 50, 50));
+                    new Mind(inherit(mm.openness, fm.openness), inherit(mm.conscientiousness, fm.conscientiousness),
+                            inherit(mm.extraversion, fm.extraversion), inherit(mm.agreeableness, fm.agreeableness),
+                            inherit(mm.neuroticism, fm.neuroticism)));
             baby.motherId = mother.id;
             baby.ageDays = 0;
             baby.body.hunger = 70;
@@ -2098,6 +2130,11 @@ public final class Sim {
     public void log(long minute, String category, int personId, String text) {
         if (text != null) {
             if (EventLog.THOUGHT.equals(category) && !Realism.thoughtFits(this, text)) return;
+            // v2.0: nobody born here dreams of a bed, a street or a boat home they never saw.
+            if (personId >= 0 && ("dream".equals(category) || EventLog.THOUGHT.equals(category)) && Self.oldWorld(text)) {
+                Person born = getPerson(personId);
+                if (born != null && Self.islandBorn(born)) return;
+            }
             text = Realism.timeFix(this, text);
         }
         // v2.0: some older lines end "(Day 61)". The log already shows the day.

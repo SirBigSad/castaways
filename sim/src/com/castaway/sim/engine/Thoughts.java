@@ -157,6 +157,10 @@ public final class Thoughts {
         }
         String text = pickLine(sim, p, picked);
         if (text == null || text.isEmpty()) return;
+        // v2.0 "their own person": often one of this person's own lines instead of the
+        // shared one, and for the island-born never a thought from a world they have not seen.
+        text = Self.thought(sim, p, picked.trigger, text);
+        if (text == null || text.isEmpty()) return;
         // Never repeat the exact same line twice running.
         if (!m.thoughts.isEmpty()
                 && m.thoughts.get(m.thoughts.size() - 1).text.equals(text)) return;

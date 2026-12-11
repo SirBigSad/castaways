@@ -269,8 +269,8 @@ public final class Outpost {
             if (Phrasing.usedWithin(sim, lines[0], 40L * Sim.DAY_MINUTES)) continue;
             Phrasing.markUsed(sim, lines[0]);
             List<String> said = new ArrayList<>();
-            said.add(Voice.say(a, lines[0]));
-            said.add(Voice.say(b, lines[1]));
+            said.add(Self.speak(a, lines[0]));
+            said.add(Self.speak(b, lines[1]));
             sim.dialogues.add(new Dialogue(now, a.id, b.id, said));
             while (sim.dialogues.size() > Aliveness.MAX_DIALOGUES) sim.dialogues.remove(0);
             sim.log(now, EventLog.DIALOGUE, a.id, a.firstName + ": \"" + said.get(0) + "\" " + b.firstName + ": \"" + said.get(1) + "\"");

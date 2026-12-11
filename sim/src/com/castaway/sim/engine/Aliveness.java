@@ -1243,7 +1243,7 @@ public final class Aliveness {
         // and varyLine() varies it with an aside.
         for (String line : lines) Phrasing.markUsed(sim, line);
         // v2.0 voice pass: each line is said the way its speaker talks.
-        for (int i = 0; i < lines.size(); i++) lines.set(i, Voice.say(i % 2 == 0 ? a : b, lines.get(i)));
+        for (int i = 0; i < lines.size(); i++) lines.set(i, Self.speak(i % 2 == 0 ? a : b, lines.get(i)));
         Dialogue d = new Dialogue(now, a.id, b.id, lines);
         sim.dialogues.add(d);
         while (sim.dialogues.size() > MAX_DIALOGUES) sim.dialogues.remove(0);
