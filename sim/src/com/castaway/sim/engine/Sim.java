@@ -2096,6 +2096,11 @@ public final class Sim {
     }
 
     public void log(long minute, String category, int personId, String text) {
+        // v2.0: some older lines end "(Day 61)". The log already shows the day.
+        if (text != null && text.endsWith(")")) {
+            int k = text.lastIndexOf(" (Day ");
+            if (k > 0 && text.substring(k + 6, text.length() - 1).matches("\\d+")) text = text.substring(0, k);
+        }
         // v1.6.2 uniqueness (worker G): no sentence the player reads may
         // EVER repeat verbatim. The choke point for every log entry: a
         // sentence whose normalised form (names -> {p}) was already used

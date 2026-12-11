@@ -777,6 +777,9 @@ public final class Thoughts {
             if ((c.detail == null || !c.detail.startsWith("quote:")) && line.contains("{quote}")) continue;
             // v2.0: a worry is not a comfort. "The day felt lighter for it" does not go
             // with "7 meals for 15 of us."
+            // And "it has been everything to me" needs words that could be: thanks, care, a kindness.
+            if (line.contains("{quote}") && c.detail != null && !WARM.matcher(c.detail).find()
+                    && (line.contains("everything to me") || line.contains("shape of a whole day"))) continue;
             if (line.contains("{quote}") && c.detail != null && grim(c.detail)
                     && (line.contains("lighter") || line.contains("helped more") || line.contains("shape of a whole day")
                     || line.contains("everything to me"))) continue;
@@ -1405,6 +1408,10 @@ public final class Thoughts {
      */
     private static final java.util.regex.Pattern GRIM = java.util.regex.Pattern.compile(
             "\\b(meals?|store|hungry|bare|nothing|won't|will not|can't|cannot|sick|fever|dead|died|worse|afraid|not yet|did not|didn't|not a bite)\\b",
+            java.util.regex.Pattern.CASE_INSENSITIVE);
+
+    private static final java.util.regex.Pattern WARM = java.util.regex.Pattern.compile(
+            "\\b(thank|glad|sorry|proud|counts|care|here for|did well|good work|well done|rest|with you|not alone|brave|kind)",
             java.util.regex.Pattern.CASE_INSENSITIVE);
 
     private static boolean grim(String quote) { return GRIM.matcher(quote).find(); }

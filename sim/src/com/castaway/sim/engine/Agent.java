@@ -65,11 +65,14 @@ public final class Agent {
         // middle of a job ends the job.
         if (p.activityMinutesLeft > 5 && p.activity != Types.Activity.REST && p.activity != Types.Activity.SLEEP
                 && ((Realism.badHand(p) && Realism.handWork(p.activity))
-                        || (Realism.tooSickToWork(p) && Realism.hardWork(p.activity)))
+                        || (Realism.tooSickToWork(p) && Realism.hardWork(p.activity))
+                        || (sim.island.storm && Realism.stormBarred(p.activity)))
                 && !(sim.island.totalMeals(sim.elapsedMinutes) < 1 && p.body.hunger < 30)) {
             p.activity = Types.Activity.REST;
             p.activityMinutesLeft = 60;
-            p.activityDetail = "stops work and sits down — in no state to carry on.";
+            p.activityDetail = sim.island.storm && !Realism.tooSickToWork(p) && !Realism.badHand(p)
+                    ? "gives it up and runs for cover as the storm comes in."
+                    : "stops work and sits down — in no state to carry on.";
         }
         decayNeeds(sim, p);
         // v1.8.2 survival instincts (Pedro): when a vital need goes
@@ -168,6 +171,7 @@ public final class Agent {
             case DRY_FOOD: return "drying";
             case PLANT_TREE: return "planting";
             case BUILD_RAFT: return "raft work";
+            case TEND_FARM: return "garden work";
             case WATCH_SEA: return "watch";
             case TEND_SIGNAL_FIRE: return "signal fire";
             case MAKE_SOS: return "SOS";
@@ -1626,6 +1630,30 @@ public final class Agent {
                     "holds the hurt hand against " + Phrasing.poss(p) + " chest and watches the others work.");
             return;
         }
+        // v2.0: weather and darkness. Measured before this, one in nine people was
+        // out fishing, foraging or hunting while a storm was on, and a few set off
+        // to hunt or explore after midnight.
+        if (!starvingCamp && sim.island.storm && Realism.stormBarred(a)) {
+            p.activity = Types.Activity.REST;
+            p.activityMinutesLeft = 45;
+            p.activityElapsed = 0;
+            p.activityTargetId = -1;
+            p.activityDetail = Phrasing.pick(sim,
+                    "stays under cover until the storm blows through.",
+                    "looks out at the weather and decides it can wait.",
+                    "keeps close to the shelter while the wind is up.");
+            return;
+        }
+        if (!starvingCamp && Realism.deadOfNight(sim, a)) {
+            boolean tired = p.body.sleep < 70;
+            p.activity = tired ? Types.Activity.SLEEP : Types.Activity.REST;
+            p.activityMinutesLeft = tired ? 120 : 60;
+            p.activityElapsed = 0;
+            p.activityTargetId = -1;
+            p.activityDetail = tired ? "sleeps; it will keep until there is light to see by."
+                    : "lies awake by the fire, waiting for light.";
+            return;
+        }
         if (hasLegInjury(p) && (a == Types.Activity.HUNT || a == Types.Activity.EXPLORE
                 || a == Types.Activity.CLIMB || a == Types.Activity.COLLECT_WATER)) {
             p.activity = Types.Activity.REST;
@@ -2549,6 +2577,8 @@ public final class Agent {
 
     private static void resolveMakeFire(Sim sim, Person p) {
         long now = sim.elapsedMinutes;
+        // v2.0: somebody else got it lit while this person was still trying. Nothing more to do.
+        if (sim.island.fireLit) return;
         double chance = successChance(sim, p, Types.Skill.FIRE_MAKING, 0.12,
                 sim.hasTool(Types.ToolType.TORCH) ? 0.10 : 0)
                 // v1.6 knowledge: a lost fire-making craft lights worse.

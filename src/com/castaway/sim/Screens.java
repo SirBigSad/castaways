@@ -86,7 +86,8 @@ final class Screens {
         LinearLayout.LayoutParams sp = Ui.wrap();
         sp.topMargin = Ui.dp(c, 4);
         titles.addView(Ui.text(c, "Year " + Calendar.yearOf(sim) + " · " + Facts.clock(sim, now) + " · "
-                + Units.temp(sim.island.tempC) + ", " + Facts.weather(sim), 14, Ui.SUB, Ui.W_REGULAR), sp);
+                + Units.temp(sim.island.tempC) + ", " + Facts.weather(sim)
+                + (sim.timeScale > 1 ? " · " + sim.timeScale + "\u00d7 speed" : ""), 14, Ui.SUB, Ui.W_REGULAR), sp);
         head.addView(titles, Ui.weight());
         head.addView(Ui.iconButton(c, 'o', Ui.CARD, go(nav, CodexNav.PAGE_SEARCH, 0)),
                 Ui.lp(Ui.dp(c, 44), Ui.dp(c, 44)));

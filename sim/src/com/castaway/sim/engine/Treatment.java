@@ -335,9 +335,9 @@ public final class Treatment {
                 BodyCondition worst = worstTreatable(sickest);
                 String what = worst == null ? "illness" : worst.type.name().toLowerCase().replace('_', ' ');
                 sim.log(now, EventLog.HEALTH, healer.id, dayTag(sim, Phrasing.pick(sim, sim.treatmentRng,
-                        healer.firstName + " spent the day tending the sick — cool cloths and poultices, and "
+                        healer.firstName + " spent hours tending the sick — cool cloths and poultices, and "
                                 + sickest.firstName + "'s " + what + " most of all. " + Phrasing.subjCap(sickest)
-                                + " is resting easier tonight.",
+                                + " is resting easier for it.",
                         healer.firstName + " tended " + sickest.firstName + " today, and the fever is loosening its grip at last. "
                                 + "The camp is learning, slowly, what care can do.",
                         "Care, properly done, is its own medicine: " + healer.firstName + " tended the sick today, "

@@ -228,7 +228,7 @@ public final class Development {
         if (sim.rng.chance(0.10)) {
             sim.log(sim.elapsedMinutes, EventLog.MILESTONE, p.id,
                     p.firstName + " watched " + model.firstName + " "
-                    + plainSkillVerb(best) + ", and tried to copy them.");
+                    + plainSkillVerb(best) + ", and tried to copy " + Phrasing.obj(model) + ".");
         }
     }
 

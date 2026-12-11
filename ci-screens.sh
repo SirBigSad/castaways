@@ -45,7 +45,7 @@ stt() {
     b=$(adb shell cat /sdcard/u.xml | tr '>' '\n' | grep "text=\"$1\"" | head -1 | sed -E 's/.*bounds="\[([0-9]+),([0-9]+)\]\[([0-9]+),([0-9]+)\]".*/\1 \2 \3 \4/')
     read x1 y1 x2 y2 <<< "$b"
     # The dump lists rows that are scrolled off screen too; only tap one that is really showing.
-    if [ -n "${y2:-}" ] && [ "$y2" -gt "$y1" ] && [ $(( (y1+y2)/2 )) -gt 260 ] && [ $(( (y1+y2)/2 )) -lt 1980 ]; then
+    if [ -n "${y2:-}" ] && [ "$y2" -gt "$y1" ] && [ $(( (y1+y2)/2 )) -gt 260 ] && [ $(( (y1+y2)/2 )) -lt 1880 ]; then
       adb shell input tap $(( (x1+x2)/2 )) $(( (y1+y2)/2 )); sleep 3; return
     fi
     adb shell input swipe 540 1500 540 900 400; sleep 2

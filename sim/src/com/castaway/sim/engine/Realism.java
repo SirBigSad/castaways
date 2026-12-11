@@ -180,12 +180,13 @@ public final class Realism {
     /** A hand or arm hurt badly enough that it cannot grip or pull. */
     static boolean badHand(Person p) {
         for (BodyCondition c : p.body.conditions) {
-            if (c.part == null || c.severity < 30 || WoundCare.isInsectBite(c)) continue;
+            if (c.part == null || c.severity < 25 || WoundCare.isInsectBite(c)) continue;
             String part = c.part.name();
             if (!(part.startsWith("HAND") || part.startsWith("ARM"))) continue;
             if (c.type == Types.ConditionType.CUT || c.type == Types.ConditionType.BURN
                     || c.type == Types.ConditionType.FRACTURE || c.type == Types.ConditionType.SPRAIN
-                    || c.type == Types.ConditionType.BITE) return true;
+                    || c.type == Types.ConditionType.BITE || c.type == Types.ConditionType.INFECTION
+                    || c.type == Types.ConditionType.BLISTER) return true;
         }
         return false;
     }
@@ -558,5 +559,34 @@ public final class Realism {
     /** Really in camp: alive, on the island, not cast out, not at sea and not living at the out-camp. */
     public static boolean inCamp(Sim sim, Person p) {
         return p != null && p.alive && !p.departed && !p.exiled && !Escape.isAway(sim, p.id);
+    }
+
+    /** Work nobody does out in a storm: on the water, on the rocks, or far from cover. */
+    static boolean stormBarred(Types.Activity a) {
+        switch (a) {
+            case FISH: case HUNT: case SWIM: case EXPLORE: case CLIMB: case FORAGE: case GATHER_HERBS:
+            case BUILD_RAFT: case PLANT_TREE: case TEND_FARM:
+                return true;
+            default: return false;
+        }
+    }
+
+    /** Work nobody sets out on in the dead of night (22:00 to 04:00). */
+    static boolean deadOfNight(Sim sim, Types.Activity a) {
+        int h = sim.hourOfDay();
+        // Nobody starts a hunt, a climb, a swim or a walk into unknown ground after dark at all.
+        if (h >= 20 && (a == Types.Activity.HUNT || a == Types.Activity.EXPLORE
+                || a == Types.Activity.CLIMB || a == Types.Activity.SWIM)) return true;
+        // Picking fruit, herbs and garden work need daylight; the sun is down by seven.
+        if ((h >= 19 || h < 5) && (a == Types.Activity.FORAGE || a == Types.Activity.GATHER_HERBS
+                || a == Types.Activity.PLANT_TREE || a == Types.Activity.TEND_FARM)) return true;
+        // A line can go out at dusk, but not in the small hours.
+        if ((h >= 22 || h < 4) && a == Types.Activity.FISH) return true;
+        if (h >= 4 && h < 22) return false;
+        switch (a) {
+            case HUNT: case EXPLORE: case CLIMB: case SWIM: case FORAGE: case GATHER_HERBS: case PLANT_TREE:
+                return true;
+            default: return false;
+        }
     }
 }

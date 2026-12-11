@@ -306,7 +306,9 @@ public final class FaithArt {
                     p.firstName + " prayed for rain that stays gentle, and for a sea that stays kind.",
                     p.firstName + " whispered a prayer into the wind, and let the wind carry it where it would.",
                     p.firstName + " prayed with eyes open, watching the waves, as if the sea were listening too.",
-                    p.firstName + " said a prayer of thanks — for the fire, for the food, for one more morning."));
+                    sim.island.fireLit && sim.island.totalMeals(sim.elapsedMinutes) >= 6
+                            ? p.firstName + " said a prayer of thanks — for the fire, for the food, for one more morning."
+                            : p.firstName + " prayed for enough: a fire that holds, a full basket, one more morning."));
         }
     }
 

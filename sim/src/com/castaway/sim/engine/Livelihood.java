@@ -1148,7 +1148,7 @@ public final class Livelihood {
         if (tender != null && now - lastTendLogMinute > 3 * Sim.DAY_MINUTES) {
             lastTendLogMinute = now;
             sim.log(now, EventLog.FOOD, tender.id, dayTag(sim, Phrasing.pickLog(sim, sim.valleyRng,
-                    tender.firstName + " spent the morning tending terrace " + plot.id + " in the valley — weeding the " + plot.crop + ", watering the rows.",
+                    tender.firstName + " spent hours tending terrace " + plot.id + " in the valley — weeding the " + plot.crop + ", watering the rows.",
                     tender.firstName + " worked terrace " + plot.id + " today, propping up the " + plot.crop + " and clearing the weeds around it.",
                     "Terrace " + plot.id + " got tended today — " + tender.firstName + " weeded the " + plot.crop + " and watered it from the stream.")));
         }
