@@ -288,10 +288,15 @@ public final class Conflict {
      *  argument inside the person and which voice is winning.
      *  Deterministic: the person page renders this on every view,
      *  so it must not draw RNG or vary between renders. */
+    /** "wants to do A, but B" reads wrong when B is itself a want ("to ask for help"). */
+    private String but() {
+        return pullB.startsWith("to ") ? ", and just as much " : ", but ";
+    }
+
     public String describe(Person p) {
         StringBuilder sb = new StringBuilder();
         sb.append(p.firstName).append(" wants ").append(pullA)
-                .append(", but ").append(pullB).append(".");
+                .append(but()).append(pullB).append(".");
         if (lean <= -40) sb.append(" Right now the first voice is winning.");
         else if (lean >= 40) sb.append(" Right now the second voice is winning.");
         else sb.append(" Neither voice is winning yet.");
@@ -316,7 +321,7 @@ public final class Conflict {
         // v2.0 voice pass: no "two voices" bookkeeping in the log — say the
         // want plainly and let what the person does show the rest.
         return Phrasing.pickLogOrNull(sim,
-                p.firstName + " wants " + pullA + ", but " + pullB + "." + wear,
+                p.firstName + " wants " + pullA + but() + pullB + "." + wear,
                 p.firstName + " is torn: " + pullA + ", or " + pullB + "." + wear);
     }
 

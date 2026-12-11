@@ -250,8 +250,10 @@ final class Talk {
         if (rest.startsWith("is ")) rest = "are " + rest.substring(3);
         if (rest.startsWith("has ")) rest = "have " + rest.substring(4);
         // "Frank gave me his meal" said to Frank is "You gave me your meal".
-        rest = rest.replace(" his ", " your ").replace(" her ", " your ")
-                .replace(" himself", " yourself").replace(" herself", " yourself");
+        rest = rest.replace(" his ", " your ").replace(" her ", " your ").replace(" their ", " your ")
+                .replace(" himself", " yourself").replace(" herself", " yourself")
+                .replace(" from him.", " from you.").replace(" from her.", " from you.").replace(" from them.", " from you.")
+                .replace(" from him,", " from you,").replace(" from her,", " from you,");
         String you = "You " + rest;
         if (!you.endsWith(".") && !you.endsWith("!") && !you.endsWith("?")) you += ".";
         return you;

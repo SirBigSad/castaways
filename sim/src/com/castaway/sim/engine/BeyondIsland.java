@@ -654,9 +654,15 @@ public final class BeyondIsland {
             arrivals.add(stranger.id);
             stranger.cameMinute = sim.elapsedMinutes;
             strangersArrived++;
+            // v2.0: two people in one boat arrive as one event, not two boats in the same minute.
+            if (Phrasing.usedWithin(sim, "far-island-boat", 30)) {
+                sim.log(sim.elapsedMinutes, EventLog.DISCOVERY, stranger.id, first + " was in the boat too.");
+            } else {
+            Phrasing.markUsed(sim, "far-island-boat");
             sim.log(sim.elapsedMinutes, EventLog.DISCOVERY, stranger.id, Phrasing.pick(sim,
                     "A small boat came in from the far island today, with " + first + " in it — a stranger, sunburned and smiling, who has been alone on the other island for months.",
                     "The camp has a new person: " + first + ", who sailed in from the far island in a boat " + Phrasing.subj(stranger) + " built " + Phrasing.refl(stranger) + ". " + Phrasing.subjCap(stranger) + " asks if there is food, and then if there is room."));
+            }
             for (Person p : sim.people) {
                 if (p.alive && p.id != stranger.id) {
                     p.mind.hope = Mind.clamp(p.mind.hope + 3);

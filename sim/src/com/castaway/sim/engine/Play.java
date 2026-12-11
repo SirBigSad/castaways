@@ -741,7 +741,7 @@ public final class Play {
         child.mind.rememberEvent("I played " + game.name + ", the game " + inventorName + " invented.",
                 Memory.JOY, 35, sim.elapsedMinutes);
         sim.log(sim.elapsedMinutes, EventLog.SOCIAL, child.id, Phrasing.pick(sim,
-                child.firstName + " played " + game.name + " — the game " + inventorName + " invented, years before " + Phrasing.subj(child) + " was born.",
+                child.firstName + " played " + game.name + " — the game " + inventorName + " invented.",
                 child.firstName + " is playing " + game.name + " now, the game " + inventorName + " made up when the camp was new.",
                 game.name + " has passed down: " + child.firstName + " plays it now, the way " + inventorName + " taught the camp to play it.",
                 child.firstName + " plays " + game.name + ", and " + inventorName + "'s game lives on in " + Phrasing.poss(child) + " hands."));

@@ -1044,9 +1044,9 @@ final class Screens {
                             || pl == Types.Place.CRATER || pl == Types.Place.LAKE || pl == Types.Place.VALLEY
                             || pl == Types.Place.OLD_SETTLEMENT || pl == Types.Place.IRONWOOD_STAND;
                     float dy = pl == Types.Place.JUNGLE || pl == Types.Place.LAGOON ? -5f
-                            : pl == Types.Place.COVE || pl == Types.Place.STREAM ? 9f : pl == Types.Place.DEEP_JUNGLE ? -3f : pl == Types.Place.IRONWOOD_STAND ? 13f : 3.5f;
+                            : pl == Types.Place.COVE || pl == Types.Place.STREAM ? 9f : pl == Types.Place.DEEP_JUNGLE ? -3f : 3.5f;
                     boolean below = pl == Types.Place.SIGNAL_POINT || pl == Types.Place.OLD_SETTLEMENT
-                            || pl == Types.Place.SEA_CAVES || pl == Types.Place.ISLET || pl == Types.Place.IRONWOOD_STAND;
+                            || pl == Types.Place.SEA_CAVES || pl == Types.Place.ISLET;
                     if (pl == Types.Place.HILLTOP) left = true;
                     if (campHere) {
                         p.setTextAlign(android.graphics.Paint.Align.CENTER);

@@ -589,7 +589,17 @@ public final class Maturity {
             return s + " " + t
                     + (firstTime ? " Something has changed between them, and they both know it." : "");
         });
-        if (Outpost.living(a)) {
+        // v2.0: a small camp does not announce every couple every night. A first
+        // time is always told; after that one line a night at most, and the same
+        // two people not again for a fortnight. (Three couples at the same minute,
+        // two in the same words, was one evening's log.)
+        String pairKey = "together-" + Math.min(a.id, b.id) + "-" + Math.max(a.id, b.id);
+        boolean tell = firstTime || (!Phrasing.usedWithin(sim, "together-tonight", Sim.DAY_MINUTES)
+                && !Phrasing.usedWithin(sim, pairKey, 14L * Sim.DAY_MINUTES));
+        if (tell) { Phrasing.markUsed(sim, "together-tonight"); Phrasing.markUsed(sim, pairKey); }
+        if (!tell) {
+            // happened, untold
+        } else if (Outpost.living(a)) {
             // Out at the out-camp there is no beach to walk down and no camp to notice.
             Outpost.speaking = true;
             try {

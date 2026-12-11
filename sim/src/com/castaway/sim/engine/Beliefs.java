@@ -76,7 +76,10 @@ public final class Beliefs {
             formed++;
             // Surface the conclusion, once, in the person's own words.
             // Awake only — a sleeping person does not think out loud.
-            if (p.activity != Types.Activity.SLEEP) {
+            // v2.0: the same conclusion is spoken once, not twice in a minute in two wordings.
+            String told = "belief " + p.id + " " + b.text;
+            if (p.activity != Types.Activity.SLEEP && !Phrasing.usedWithin(sim, told, 3L * Sim.DAY_MINUTES)) {
+                Phrasing.markUsed(sim, told);
                 sim.logIfPresent(sim.elapsedMinutes, EventLog.MIND, p.id,
                         Phrasing.pickLogOrNull(sim, sim.mindRng,
                                 p.firstName + " has been turning it over, and has decided: " + b.text + ".",

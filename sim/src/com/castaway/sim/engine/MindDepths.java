@@ -826,7 +826,8 @@ public final class MindDepths {
                     c.phase = 1 - c.phase;
                     c.phaseDaysLeft = sim.mindDepthsRng.nextInt(7, 21);
                     bipolarPhaseChanges++;
-                    if (awake(p)) {
+                    // v2.0: not on a day that already said how they are ("full of plans" and "slowing down" in one minute).
+                    if (awake(p) && c.lastSymptomMinute != now) {
                         sim.logIfPresent(now, EventLog.MIND, p.id, c.phase == 1
                                 ? Phrasing.pickLogOrNull(sim, sim.mindDepthsRng,
                                 p.firstName + " has turned bright again — the fast weeks are back, and so is the energy.",

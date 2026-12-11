@@ -775,6 +775,11 @@ public final class Thoughts {
             // v1.7.3 dialogue coherence: a quote line is only usable when
             // the candidate carries a real quote from a real dialogue.
             if ((c.detail == null || !c.detail.startsWith("quote:")) && line.contains("{quote}")) continue;
+            // v2.0: a worry is not a comfort. "The day felt lighter for it" does not go
+            // with "7 meals for 15 of us."
+            if (line.contains("{quote}") && c.detail != null && grim(c.detail)
+                    && (line.contains("lighter") || line.contains("helped more") || line.contains("shape of a whole day")
+                    || line.contains("everything to me"))) continue;
             usable.add(line);
         }
         if (usable.isEmpty()) return null;
@@ -1398,6 +1403,12 @@ public final class Thoughts {
      * said", "{other} asked about home today") invented a conversation
      * the reader never saw and are gone.
      */
+    private static final java.util.regex.Pattern GRIM = java.util.regex.Pattern.compile(
+            "\\b(meals?|store|hungry|bare|nothing|won't|will not|can't|cannot|sick|fever|dead|died|worse|afraid|not yet|did not|didn't|not a bite)\\b",
+            java.util.regex.Pattern.CASE_INSENSITIVE);
+
+    private static boolean grim(String quote) { return GRIM.matcher(quote).find(); }
+
     private static String[] dialoguePool(Person p) {
         return new String[]{
             "{other} said \"{quote}\" and I keep turning it over in my head.",

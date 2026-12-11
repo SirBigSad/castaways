@@ -1565,7 +1565,7 @@ public final class Aliveness {
                 {"I have decided the crabs are in charge now.", "The crabs? They have my vote.", "Long live the crabs, then."},
                 {"I have started naming the crabs. That one is the boss.", "Long live the boss, then.", "The boss approves."},
                 {"If I see one more fish, I will start a restaurant.", "Save me a table by the sea.", "I would eat there."},
-                {"Island rule: whoever cooks does not wash up.", "Agreed. New rule, effective immediately.", "And the cook never washes up."}};
+                {"Island rule: whoever cooks does not wash up.", "Agreed. New rule, effective immediately.", "Then I am cooking for the rest of my life."}};
             case "kid": return new String[][]{
                 {"Why is the sea so loud at night?", "The waves are bigger after dark. The moon pulls them in."},
                 {"Can fish see people?", "They can see shadows. Stay still and they come closer."},

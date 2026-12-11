@@ -1270,7 +1270,8 @@ public final class Agent {
             if (hasDryableFood(sim)) {
                 options.add(new Object[]{Types.Activity.DRY_FOOD, 90, 10, "dries food on the rack."});
             }
-            if (sim.salt.saltKg < 1.0 && !sim.isNight()) {
+            // v2.0: salt is for keeping food, so nobody sits over a salt pan while the store is bare.
+            if (sim.salt.saltKg < 1.0 && !sim.isNight() && sim.island.totalMeals(now) >= sim.aliveCount()) {
                 options.add(new Object[]{Types.Activity.MAKE_SALT, 60, 6, "fills a salt tray with seawater."});
             }
             // v1.5 M3: the forest is thinning and there is fruit to spare —

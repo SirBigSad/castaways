@@ -115,15 +115,15 @@ public final class Moon {
         if (Math.floor(yesterday + 0.5) != Math.floor(today + 0.5)) {
             lastPhaseLogMinute = now;
             sim.log(now, EventLog.WEATHER, -1, Maturity.var(sim,
-                    "The moon is full tonight, bright enough to read by on the beach.",
-                    "A full moon hangs over the island. The night is almost like day.",
-                    "The moon is full. Even the jungle path is lit well enough to walk."));
+                    "The moon will be full tonight, bright enough to read by on the beach.",
+                    "Full moon tonight. The night will be almost like day.",
+                    "The moon is full tonight. Even the jungle path will be lit well enough to walk."));
         } else if (Math.floor(yesterday) != Math.floor(today) && p < 0.06) {
             lastPhaseLogMinute = now;
             sim.log(now, EventLog.WEATHER, -1, Maturity.var(sim,
-                    "There is no moon tonight. The dark is total, and the night feels longer.",
-                    "A new moon — the sky is all stars and black water, no light at all.",
-                    "No moon tonight. The dark presses in close around the fire."));
+                    "There will be no moon tonight. The dark will be total, and the night will feel longer.",
+                    "New moon tonight — all stars and black water, no light at all.",
+                    "No moon tonight. The dark will press in close around the fire."));
         }
     }
 

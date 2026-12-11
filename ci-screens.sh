@@ -38,14 +38,26 @@ tap 300 900; up; up; up; up; shot 09-person-end
 adb shell input tap 780 1970; sleep 3; shot 09b-person-detail; up; shot 09c-person-detail-b
 tap 658 2190; shot 10-island; up; shot 11-island-b
 adb shell input swipe 540 700 540 1900 300; sleep 2; tap 300 1500; shot 11b-place; up; shot 11c-place-b
-tap 658 2190; up; tt Lake; shot 11d-lake; up; shot 11e-lake-b
-tap 658 2190; up; up; up; up; up; up; tt More; shot 14-more; tt "Island speed"; sleep 4; shot 14a-more-fast; tt "Island speed"; sleep 4; up; shot 14b-more-b
+# Scroll down until this text is on screen, then tap it.
+stt() {
+  for i in 1 2 3 4 5 6 7 8 9 10; do
+    adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1
+    if adb shell cat /sdcard/u.xml | grep -q "text=\"$1\""; then tt "$1"; return; fi
+    adb shell input swipe 540 1500 540 900 400; sleep 2
+  done
+  echo "never found: $1"
+}
 bk() { adb shell input keyevent 4; sleep 2; }
-tt "The camp"; shot 16-ref-camp; up; shot 16b-ref-camp-b; bk
-tt "Food"; shot 17-ref-food; bk
-tt "Couples and families"; shot 18-ref-pairs; bk
-tt "Getting off the island"; shot 19-ref-escape; up; shot 19b-ref-escape-b; bk
-up; tt "Numbers"; shot 20-ref-numbers; bk; adb shell input swipe 540 700 540 1900 300; sleep 2
+top() { for i in 1 2 3 4 5 6; do adb shell input swipe 540 700 540 1900 200; done; sleep 2; }
+tap 658 2190; stt Lake; shot 11d-lake; up; shot 11e-lake-b; bk
+tap 658 2190; stt More; shot 14-more; tt "Island speed"; sleep 4; shot 14a-more-fast; tt "Island speed"; sleep 4
+stt "The camp"; shot 16-ref-camp; up; shot 16b-ref-camp-b; bk
+stt "Food"; shot 17-ref-food; bk
+stt "Couples and families"; shot 18-ref-pairs; bk
+stt "Getting off the island"; shot 19-ref-escape; up; shot 19b-ref-escape-b; bk
+stt "Numbers"; shot 20-ref-numbers; bk
+stt "Weather and seasons"; shot 21-ref-weather; bk
+top; shot 14b-more-top
 adb shell input swipe 540 700 540 1900 300; sleep 2; tt "Search people, places and events"; adb shell input text "fire"; sleep 3; shot 15-search
 adb shell input keyevent 4; adb shell input keyevent 4; sleep 2
 tap 894 2190; shot 12-history; up; shot 12b-history-b; adb shell input swipe 540 700 540 1900 300; sleep 2

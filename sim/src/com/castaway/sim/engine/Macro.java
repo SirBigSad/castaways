@@ -367,7 +367,7 @@ public final class Macro {
             case 1:
                 // Telling time by the stars: no clocks, no phones.
                 sim.log(now, EventLog.WEATHER, watcherId,
-                        "By " + high + " it was past midnight, and still nobody slept. "
+                        "By " + high + " it was " + (sim.hourOfDay() >= 18 ? "getting late" : "past midnight") + ", and still nobody slept. "
                         + who + " is learning to read the hour from the stars.");
                 break;
             case 2:

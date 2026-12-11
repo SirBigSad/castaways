@@ -262,7 +262,7 @@ public final class GreatWorks {
                 : kind == Kind.TIME_CAPSULE
                 ? "a time capsule, to be opened on day " + (p.capsuleOpenDay + 1)
                         + " — sealed with " + String.join(", ", p.capsuleContents)
-                : "the " + p.name + ", a work no one person will finish alone";
+                : p.name + ", a work no one person will finish alone";
         sim.log(sim.elapsedMinutes, EventLog.CRAFT, whoId, Phrasing.pick(sim, sim.greatWorksRng,
                 lead + ": " + what + ".",
                 lead + " — " + what + ", on day " + (p.startDay + 1) + ".",
@@ -309,15 +309,15 @@ public final class GreatWorks {
                 p.paused = shouldPause;
                 if (shouldPause) {
                     sim.log(sim.elapsedMinutes, EventLog.DAILY, -1, Phrasing.pick(sim, sim.greatWorksRng,
-                            "Work on the " + p.name + " has stopped for now — day " + (sim.dayNumber() + 1)
+                            "Work on " + p.name + " has stopped for now — day " + (sim.dayNumber() + 1)
                                     + ", and there are too few hands, or too little food, to spare for it. It will wait.",
-                            "The " + p.name + " stands half-built and quiet on day " + (sim.dayNumber() + 1)
+                            cap(p.name) + " stands half-built and quiet on day " + (sim.dayNumber() + 1)
                                     + ". The camp has more urgent things than stone and timber just now, and the work waits."));
                 } else {
                     sim.log(sim.elapsedMinutes, EventLog.DAILY, -1, Phrasing.pick(sim, sim.greatWorksRng,
-                            "Work on the " + p.name + " has begun again, on day " + (sim.dayNumber() + 1)
+                            "Work on " + p.name + " has begun again, on day " + (sim.dayNumber() + 1)
                                     + ", after " + p.pausedDays + " days standing still. The camp picked up where it left off.",
-                            "After " + p.pausedDays + " days paused, hands are back on the " + p.name
+                            "After " + p.pausedDays + " days paused, hands are back on " + p.name
                                     + " on day " + (sim.dayNumber() + 1) + ". A project outlasts a hard season."));
                 }
             }
@@ -359,11 +359,11 @@ public final class GreatWorks {
         p.milestonesLogged |= bit;
         int whole = (int) Math.round(pct * 100);
         sim.log(sim.elapsedMinutes, EventLog.CRAFT, builder.id, Phrasing.pick(sim, sim.greatWorksRng,
-                builder.firstName + " laid another stone on the " + p.name + " today — day "
+                builder.firstName + " laid another stone on " + p.name + " today — day "
                         + (sim.dayNumber() + 1) + ", and it stands " + whole + "% done.",
-                "The " + p.name + " is " + whole + "% finished on day " + (sim.dayNumber() + 1)
+                cap(p.name) + " is " + whole + "% finished on day " + (sim.dayNumber() + 1)
                         + ". " + builder.firstName + " worked on it today, as others have before.",
-                "Day " + (sim.dayNumber() + 1) + ": the " + p.name + " passes " + whole
+                "Day " + (sim.dayNumber() + 1) + ": " + p.name + " passes " + whole
                         + "% done. Slow work, but work that will outlast the hands doing it."));
     }
 
@@ -393,7 +393,7 @@ public final class GreatWorks {
                 ? "The time capsule is sealed on day " + (p.completedDay + 1) + ", holding "
                         + String.join(", ", p.capsuleContents) + ", and not to be opened until day "
                         + (p.capsuleOpenDay + 1) + "."
-                : "The " + p.name + " is finished on day " + (p.completedDay + 1) + ", after "
+                : cap(p.name) + " is finished on day " + (p.completedDay + 1) + ", after "
                         + daysTaken + " days and " + p.builders.size() + " builders.";
         sim.log(sim.elapsedMinutes, EventLog.MILESTONE, builder.id, Phrasing.pick(sim, sim.greatWorksRng,
                 finish + " The camp feasts and names it, and nobody who worked on it will forget the day." + starterNote,
@@ -486,9 +486,9 @@ public final class GreatWorks {
             if (starter == null || starter.alive) continue;
             p.starterDeathNoted = true;
             sim.log(sim.elapsedMinutes, EventLog.DAILY, -1, Phrasing.pick(sim, sim.greatWorksRng,
-                    p.starterName + " started the " + p.name + " and is gone now, on day "
+                    p.starterName + " started " + p.name + " and is gone now, on day "
                             + (sim.dayNumber() + 1) + ". The work goes on without " + Phrasing.obj(starter) + " — that is what a great work is for.",
-                    "The " + p.name + " outlives its starter: " + p.starterName
+                    cap(p.name) + " outlives its starter: " + p.starterName
                             + " is dead, and the camp keeps building on day " + (sim.dayNumber() + 1)
                             + ", because the work was never only one person's."));
         }
@@ -497,6 +497,10 @@ public final class GreatWorks {
     // ------------------------------------------------------------ helpers
 
     /** A living adult who is awake — never a sleeper, at generation time. */
+    private static String cap(String name) {
+        return name == null || name.isEmpty() ? "" : Character.toUpperCase(name.charAt(0)) + name.substring(1);
+    }
+
     private Person pickBuilder(Sim sim) {
         List<Person> awake = new ArrayList<>();
         for (Person p : sim.alivePeople()) {

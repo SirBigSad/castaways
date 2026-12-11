@@ -133,13 +133,13 @@ public final class Surprise {
         other.changeAffinity(p.id, 8);
         other.changeTrust(p.id, 8);
         other.mind.willToLive = Mind.clamp(other.mind.willToLive + 2);
-        other.mind.remember(p.firstName + " gave me their meal. I didn't expect that from them.");
+        other.mind.remember(p.firstName + " gave me " + Phrasing.poss(p) + " meal. I didn't expect that from " + Phrasing.obj(p) + ".");
         // v1.4 integration: the shared meal is a kindness the receiver
         // remembers episodically — the gratitude that repays it later.
         // (The giver's rememberEvent below mirrors the same words into
         // their plain list, so there is no separate remember() for them —
         // it would duplicate the line on the person page.)
-        other.mind.rememberEvent(p.firstName + " gave me their meal when I was hungry. I did not expect that from " + Phrasing.obj(p) + ".",
+        other.mind.rememberEvent(p.firstName + " gave me " + Phrasing.poss(p) + " meal when I was hungry. I did not expect that from " + Phrasing.obj(p) + ".",
                 Memory.KINDNESS_RECEIVED, 70, sim.elapsedMinutes, p.id);
         p.mind.rememberEvent("I gave " + other.firstName + " my meal, and I don't know why I did it.",
                 Memory.KINDNESS_GIVEN, 40, sim.elapsedMinutes, other.id);
