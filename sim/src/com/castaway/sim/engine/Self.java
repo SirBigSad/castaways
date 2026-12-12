@@ -593,7 +593,7 @@ final class Self {
             + "|the boat|the wreck|wrecked|my phone|\\bcity\\b|\\bcities\\b|office|restaurant|coffee|cigarette|television|\\bcar\\b"
             + "|supermarket|my old life|old life|rescue|before the island|before we came|when we landed|since we landed"
             + "|my job|at work\\b|my apartment|my house|my kitchen|used to (drive|work|live|have a)|my desk|the highway|streetlight"
-            + "|closest thing to normal|in weeks\\b|stuck on this island|stranded",
+            + "|real table|real plates|closest thing to normal|in weeks\\b|stuck on this island|stranded",
             Pattern.CASE_INSENSITIVE);
 
     static boolean islandBorn(Person p) { return p.motherId >= 0; }
@@ -665,7 +665,130 @@ final class Self {
         "I draw the same shape in the sand every morning. I don't know what it is yet.",
         "I'm faster in the water than on the land.",
         "I keep track of which stars come back. Somebody should.",
+        "I can tell rain is coming by the smell, a good while before the clouds show.",
+        "I can catch a lizard with one hand. I always let it go.",
+        "I can walk the whole reef edge at low tide without looking down.",
+        "I can get a fire going from one coal when everyone else has given up on it.",
+        "I can throw a stone and hit the driftwood log from the shelter. Most days.",
+        "I can stay under long enough to touch the bottom of the lagoon and bring up sand to prove it.",
+        "I can weave a basket that doesn't leak sand. It took me a whole season to learn.",
+        "I can tell everyone's footprints apart. I know who went where this morning.",
+        "I hate the green coconuts. Everyone says I'll grow into them. I won't.",
+        "I can't bear sand in my sleeping place. I sweep it out every night.",
+        "I don't like the cave. I go in when I'm asked and I come out fast.",
+        "I won't eat anything that's still looking at me.",
+        "I hate the midday sun worse than the rain. I'm a morning person and an evening person.",
+        "I don't like it when the fire is moved. It belongs where it is.",
+        "I turn my sleeping mat round when the moon is full. It just feels right.",
+        "I put a stone on the pile by the stream every time I fetch water. It's taller than my knee now.",
+        "I rinse my hands in the sea before I eat, even when they're clean.",
+        "I always take the same seat at the fire. People have stopped sitting in it.",
+        "I tap the shelter post twice when I come home.",
+        "I save the best bite for last. Always have.",
+        "I wonder if the birds have names for us.",
+        "I wonder what's under the island. It has to be standing on something.",
+        "I wonder whether the rain here is the same rain as everywhere else.",
+        "I think the oldest palm remembers things. I'd like to know what.",
+        "I wonder how far down the lagoon goes in the dark part.",
+        "I wonder if anyone will tell stories about us.",
+        "I'm going to plant a tree for every person here and see whose grows tallest.",
+        "I'm going to walk the whole way round the island without stopping to sleep.",
+        "One day I'll make a net so wide it takes four people to carry.",
+        "I'm going to find where the stream starts. The very first drop of it.",
+        "I'm going to make a flute out of bamboo that plays more than three notes.",
+        "I'm going to build my own shelter with a door that shuts. Nobody here has a door.",
+        "I get the giggles when things are serious. The more serious, the worse.",
+        "I sulk. I know I do. I come round by suppertime.",
+        "I say sorry first, even when it wasn't me. I'd rather that than the quiet.",
+        "I can't lose at anything without wanting to go again straight away.",
+        "I remember every promise anyone's made me. Every one.",
+        "I talk to myself when I work. I've been told it's a whole conversation.",
+        "I'm always the first one up. I like having the beach before anyone's used it.",
+        "I'm always the last to the fire. I like to see everyone already there.",
+        "I've got a tooth that sits crooked and I can whistle through the gap.",
+        "I've got one ear that sticks out. I can wiggle it. The other one, no.",
+        "I burn in the sun faster than anyone. I know every bit of shade on this island.",
+        "I sneeze when I look at the sun. Every time. People have tested it.",
+        "I sing to the garden when nobody's by. It grows the same, but I like it.",
+        "I know which rock the big eel lives under. I bring it scraps.",
+        "I can make the sound of every bird on the island. The gull is my best.",
+        "I collect the smooth green sea glass. I've got eleven pieces. I want twelve.",
     };
+    /** What a child of five to thirteen is mad about this year and next. Each has two of these. */
+    private static final String[][] CRAZE = {
+        {"I'm making a fishing spear. It's my fourth. The first three taught me things.",
+         "I nearly got a fish today. Nearly counts when you're learning.",
+         "I practise on a floating leaf. I hit it more than I miss now.",
+         "When I spear my first proper fish I'm going to carry it right through the middle of camp."},
+        {"The tide pools are a whole island each. I have a favourite and I check on it.",
+         "There's an anemone in my pool that knows my finger.",
+         "I found a starfish with six arms. I counted three times.",
+         "I could look at one pool until the tide comes back for it. I have."},
+        {"I'm building a den in the trees. It has a roof now. Mostly.",
+         "My den has a rule: you have to ask before you come in.",
+         "I need more vines for the den. Everything needs more vines.",
+         "It rained and my den stayed dry in one corner. That's the corner I'm proud of."},
+        {"I know all the pigs apart. I've given them names nobody else uses.",
+         "The spotted piglet came nearly to my hand today.",
+         "I follow the pig trails to see where they go. They go everywhere.",
+         "I don't like it on the days we hunt them. I go somewhere else."},
+        {"There isn't a tree by camp I haven't been up.",
+         "I went one branch higher today. You can see the reef break from there.",
+         "My hands are all scratches from climbing. They're good scratches.",
+         "From the top of the tall palm the camp looks like something I could pick up."},
+        {"I can dive down and sit on the bottom and watch the fish go over.",
+         "I swam out to the dark blue line today and back. I didn't tell anyone.",
+         "Under the water is the only place on the island that's quiet.",
+         "I'm teaching myself to swim with my eyes open. It stings less each time."},
+        {"I know the names of eleven stars, and I've made up names for the rest.",
+         "There's a red star that moves. I've been keeping watch on it.",
+         "I lie on the warm rock at night and try to see how far up it goes.",
+         "I drew the sky in the sand so I'd know if anything changed."},
+        {"I ask for the old stories every night. I know when they leave bits out.",
+         "I've started telling the stories to the little ones. I add better endings.",
+         "I'm making up a story of my own. It has a turtle in it and nobody dies.",
+         "I remember every story I've ever been told. I keep them in order."},
+        {"I have a row in the garden that's mine. I water it before I eat.",
+         "Something came up in my row today. I don't know what it is yet. It's mine anyway.",
+         "I talk to my plants. They're doing better than the row next to them.",
+         "I check under every leaf for grubs. I'm very fair. I move them, I don't squash them."},
+        {"They let me mind the fire now. I haven't let it go out once.",
+         "I know which wood burns slow and which one spits. I sort the pile.",
+         "I can bank the fire so there's a coal in the morning. I was shown once.",
+         "I like being the one who feeds the fire. Everybody looks at what you did."},
+        {"I'm carving a fish out of driftwood. It looks like a fish from one side.",
+         "I cut my thumb carving. I'm not telling anyone or they'll take the blade back.",
+         "I carved my mark into the shelter post, low down where nobody looks.",
+         "I'm going to carve one thing for every person here. I've done two."},
+        {"I'm the fastest on the beach for my size. I'd like that to be known.",
+         "I race the waves up the sand. They win about half.",
+         "I ran to the point and back before the shadows moved a hand.",
+         "I'm going to be faster than all the grown-ups by next dry season."},
+        {"I can do six bird calls now. The birds only fall for two of them.",
+         "I found a nest and I go and look every day. I don't touch.",
+         "I know which bird wakes first. I've beaten it up twice.",
+         "A gull took fish out of my hand today. Right out of it."},
+        {"I'm allowed to paddle the canoe inside the reef. Inside the reef only.",
+         "I'm learning to keep the canoe straight. It wants to go left.",
+         "I sat in the canoe on the sand and went all sorts of places.",
+         "One day I'll take the canoe all the way round and wave at the camp from the other side."},
+        {"I can tie five knots. One of them I made up, and it holds.",
+         "I set a snare today. I caught a stick. The stick was moving, in fairness.",
+         "I'm plaiting a rope as long as the beach. I'm about three steps in.",
+         "I undo knots other people can't. They bring them to me now."},
+        {"I draw in the wet sand every morning before the tide takes it.",
+         "I drew everyone in camp in a row. I made myself the tallest.",
+         "I found red clay and now I can draw on rocks. Rocks keep it.",
+         "I'm drawing a map of everywhere I've been. It's getting bigger than the beach."},
+    };
+    private static final String[] HIDE = {"in a split in the big rock", "under the roots of the leaning palm",
+        "in a coconut shell buried behind the shelter", "up in the fork of a tree only I can climb",
+        "wrapped in a leaf under my sleeping mat", "in a hole above the tide line", "under the flat stone by the stream"};
+    private static final String[] FOOD_TAIL = {"I've thought about it properly.", "Nobody is to argue with me on this.",
+        "I'd swap two of anything else for it.", "I can smell it from the far end of the beach.", "I'd eat it for every meal and not get bored."};
+    private static final String[] CREATURE_TAIL = {" know me. I'm sure of it.", " watch me back when I watch them.",
+        " let me get closer than anyone else.", " were here first. I try to remember that.",
+        " are the best thing on this island. Nobody can tell me otherwise."};
     /** The same, for someone who arrived. */
     private static final String[] NEWCOMER_QUIRK = {
         "I still wake at the hour the watch used to change.",
@@ -695,8 +818,10 @@ final class Self {
     };
 
     private static void quirks(Person p, String[] bank, int count, List<String> out) {
+        // A block of the bank by id, spread through it, so people born near each other share none.
+        int stride = bank.length % 5 == 0 ? 7 : 5;
         for (int i = 0; i < count; i++) {
-            String q = bank[(int) (h(p, 60 + i) * bank.length) % bank.length];
+            String q = bank[Math.floorMod((p.id * count + i) * stride, bank.length)];
             if (!out.contains(q)) out.add(q);
         }
     }
@@ -737,16 +862,24 @@ final class Self {
                 }
                 return out.toArray(new String[0]);
             }
-            quirks(p, QUIRK, p.ageYears < 9 ? 5 : 8, out);
-            String treasure = one(p, 43, TREASURE);
+            quirks(p, QUIRK, 6, out);
+            String treasure = TREASURE[Math.floorMod(p.id, TREASURE.length)];
+            food = FAVFOOD[Math.floorMod(p.id * 3, FAVFOOD.length)];
+            creature = CREATURE[Math.floorMod(p.id * 5 + 2, CREATURE.length)];
+            if (p.ageYears < 14) {
+                // What they are mad about at this age: two things, by birth order.
+                int c1 = Math.floorMod(p.id * 3, CRAZE.length), c2 = (c1 + 7) % CRAZE.length;
+                for (String l : CRAZE[c1]) out.add(l);
+                for (String l : CRAZE[c2]) out.add(l);
+            }
             Person mum = sim.getPerson(p.motherId), dad = p.fatherId >= 0 ? sim.getPerson(p.fatherId) : null;
             if (fav != null) {
                 out.add(cap(placeWords(fav)) + ": that's my place. Other people go there. It's still mine.");
                 out.add("I went up to " + placeWords(fav) + " again today. I go when I need to think.");
             }
-            out.add("I keep " + treasure + " where nobody will find it.");
-            out.add("If I could eat one thing for ever it would be " + food + ". I've thought about it properly.");
-            out.add(creature + " know me. I'm sure of it.");
+            out.add("I keep " + treasure + " " + HIDE[Math.floorMod(p.id, HIDE.length)] + ". Nobody will find it.");
+            out.add("If I could eat one thing for ever it would be " + food + ". " + FOOD_TAIL[Math.floorMod(p.id, FOOD_TAIL.length)]);
+            out.add(creature + CREATURE_TAIL[Math.floorMod(p.id, CREATURE_TAIL.length)]);
             if (closest != null) {
                 out.add(closest.firstName + " is the one I'd tell first. About anything.");
                 out.add("I showed " + closest.firstName + " " + treasure + ". Nobody else has seen it.");
@@ -797,8 +930,8 @@ final class Self {
                 // Half from their own nature, half from being a child of this place at this age.
                 String own = null;
                 double r = sim.thoughtRng.nextDouble();
-                if (r < 0.5 || p.ageYears < 4) own = fresh(sim, p, mine(sim, p), p.ageYears < 4 ? 12 : 25);
-                if (own == null && r < 0.75 && p.ageYears >= 4) own = fresh(sim, p, temper(p, p.ageYears < 9), 30);
+                if (r < (p.ageYears < 14 ? 0.65 : 0.5) || p.ageYears < 4) own = fresh(sim, p, mine(sim, p), p.ageYears < 4 ? 12 : 25);
+                if (own == null && r < 0.85 && p.ageYears >= 4) own = fresh(sim, p, temper(p, p.ageYears < 9), 30);
                 if (own == null) own = fresh(sim, p, islandPool(p), 40);
                 if (own != null) own = fill(sim, p, own);
                 if (own != null) return own;
@@ -1137,11 +1270,63 @@ final class Self {
         {{}, {"Right. ", "Fine. ", "Yeah. "}},                                                                           // Marcus: few words
         {{"You know, ", "Funny thing, ", "See, "}, {"Oh. ", "Look. ", "Huh. "}},                                         // Sophie
     };
-    /** Island-born and newcomers pick one of each of these, their own. */
-    private static final String[] ISLAND_COMMA = {"By the tide, ", "True as rain, ", "Hear me, ", "Here, ", "I say ", "Swear on the reef, ", "Plain as sand, ", "So, "};
-    private static final String[] ISLAND_STOP = {"Ha. ", "So. ", "Tch. ", "Look here. ", "Easy. ", "Hoy. ", "Well then. ", "Sea's truth. "};
-    private static final String[] COMER_COMMA = {"Well, ", "Now, ", "See, ", "Truth is, ", "Tell you this, ", "Where I'm from, we'd say ", "Mind, ", "Forgive me, "};
-    private static final String[] COMER_STOP = {"Mm. ", "Ah. ", "So. ", "Aye. ", "Hm. ", "Just so. ", "As you say. ", "Well. "};
+    /** Island-born and newcomers each have three of each of these, their own. */
+    private static final String[] ISLAND_COMMA = {"By the tide, ", "True as rain, ", "Hear me, ", "Here, ", "I say ",
+        "Swear on the reef, ", "Plain as sand, ", "So, ", "Mind you, ", "Tide's truth, ", "Straight as a spear, ",
+        "Listen now, ", "On my name, ", "Sure as tide, ", "Truly, ", "Look, "};
+    private static final String[] ISLAND_STOP = {"Ha. ", "So. ", "Tch. ", "Look here. ", "Well. ", "Hoy. ", "Well then. ",
+        "Sea's truth. ", "Ah. ", "Now. ", "Right so. ", "Mm. ", "Hey now. ", "There. ", "Listen. ", "Oh, well. "};
+    private static final String[] COMER_COMMA = {"Well, ", "Now, ", "See, ", "Truth is, ", "Tell you this, ",
+        "Where I'm from, we'd say ", "Mind, ", "Forgive me, ", "By your leave, ", "Honestly, ", "I'll say this, ",
+        "Look, ", "As I see it, ", "You'll forgive me, ", "Plainly, ", "Friend, "};
+    private static final String[] COMER_STOP = {"Mm. ", "Ah. ", "So. ", "Aye. ", "Hm. ", "Just so. ", "As you say. ",
+        "Well. ", "Right. ", "Now then. ", "Oh. ", "Indeed. ", "There it is. ", "Fair enough. ", "Hah. ", "Listen. "};
+    /** The words they reach for: {plain, one of these}. Each person has three of the groups, one choice in each. */
+    private static final String[][] ISLAND_WORDS = {
+        {"very", "ever so", "mighty", "right"},
+        {"I think", "I'd say", "I'd guess", "I reckon"},
+        {"a lot of", "a shoal of", "a heap of", "no end of"},
+        {"Yes.", "Aye.", "Yes, so.", "That's so."},
+        {"Thank you", "My thanks", "Many thanks", "Thanks kindly"},
+        {"children", "small ones", "little ones", "young ones"},
+        {"quickly", "gull-quick", "sharp", "quick as a crab"},
+        {"Maybe", "Could be", "Might be", "May be"},
+        {"beautiful", "lovely", "fine", "grand"},
+    };
+    private static final String[][] COMER_WORDS = {
+        {"very", "mighty", "awfully", "terribly"},
+        {"I think", "I believe", "I fancy", "I'd wager"},
+        {"a lot of", "plenty of", "a deal of", "a fair few"},
+        {"Yes.", "Aye.", "Just so.", "That's right."},
+        {"Thank you", "I'm obliged", "Bless you", "My thanks"},
+        {"children", "young ones", "little ones", "youngsters"},
+        {"quickly", "smartly", "at once", "double quick"},
+        {"Maybe", "Perhaps", "It may be", "Could be"},
+    };
+    /** How they sometimes finish a plain statement. One each. */
+    private static final String[] ISLAND_TAIL = {", true enough.", ", and that's so.", ", I'll say that much.",
+        ", sure as tide.", ", no lie.", ", plain as sand.", ", mark it.", ", and there it is."};
+    private static final String[] COMER_TAIL = {", I'd say.", ", to my mind.", ", if you ask me.", ", for what it's worth.",
+        ", or so I've found.", ", as I see it.", ", if I'm any judge.", ", by my lights."};
+
+    private static String[] three(Person p, String[] bank) {
+        String[] out = new String[3];
+        for (int k = 0; k < 3; k++) out[k] = bank[Math.floorMod((p.id * 3 + k) * 5, bank.length)];
+        return out;
+    }
+
+    private static String ownWords(Person p, String[][] bank, String text) {
+        for (int k = 0; k < 3; k++) {
+            String[] g = bank[Math.floorMod(p.id + k * 3, bank.length)];
+            String theirs = g[1 + Math.floorMod(p.id * 7 + k, g.length - 1)];
+            text = swapWord(text, g[0], theirs);
+            if (Character.isUpperCase(g[0].charAt(0)) && !g[0].endsWith(".") && !g[0].startsWith("I ")) {
+                // "Maybe we..." is covered above; "maybe" in the middle of a line, here.
+                text = swapWord(text, g[0].toLowerCase(java.util.Locale.US), theirs.toLowerCase(java.util.Locale.US));
+            }
+        }
+        return text;
+    }
 
     /** Words each founder reaches for: {plain, theirs}. Whole words only. */
     private static final String[][][] WORDS = {
@@ -1175,6 +1360,12 @@ final class Self {
                     || !Character.isLetter(plain.charAt(plain.length() - 1));
             // "I think the fire is low" changes; a trailing ", I think." is left as it is.
             if (plain.startsWith("I ") && (end >= text.length() || text.charAt(end) != ' ')) right = false;
+            // "the children's", "the very first": not theirs to change.
+            if (end < text.length() && (text.charAt(end) == '\'' || text.charAt(end) == '\u2019')) right = false;
+            if (plain.equals("very") && i >= 4) {
+                String before = text.substring(Math.max(0, i - 6), i).toLowerCase(java.util.Locale.US);
+                if (before.endsWith("the ") || before.endsWith("this ") || before.endsWith("that ") || before.endsWith(" a ")) right = false;
+            }
             sb.append(text, from, i);
             if (left && right) {
                 boolean sentenceStart = i == 0 || (i >= 2 && text.charAt(i - 1) == ' ' && ".!?".indexOf(text.charAt(i - 2)) >= 0);
@@ -1206,17 +1397,29 @@ final class Self {
             }
         } else if (islandBorn(speaker)) {
             out = out.replace("back home", "in the old world").replace("Back home", "In the old world");
+            if (speaker.ageYears >= 6) out = ownWords(speaker, ISLAND_WORDS, out);
+        } else {
+            out = ownWords(speaker, COMER_WORDS, out);
         }
         if (speaker.ageYears < 6) return out;
         int hash = (out.hashCode() ^ (speaker.id * 7919)) & 0x7fffffff;
-        if (hash % (founder ? 4 : 5) != 0) return out;
+        if (!founder && hash % 9 == 3 && out.endsWith(".") && !out.endsWith("..") && out.length() >= 24 && out.length() <= 80
+                && out.indexOf('?') < 0 && out.indexOf('!') < 0 && out.indexOf(". ") < 0 && out.indexOf('"') < 0) {
+            // A plain single statement, finished their way.
+            int sp0 = out.indexOf(' ');
+            if (sp0 > 0 && SAFE_LOWER.contains(out.substring(0, sp0))) {
+                String[] tails = islandBorn(speaker) ? ISLAND_TAIL : COMER_TAIL;
+                return out.substring(0, out.length() - 1) + tails[Math.floorMod(speaker.id * 3 + 1, tails.length)];
+            }
+        }
+        if (hash % 4 != 0) return out;
         if (out.endsWith("?") && out.length() < 30) return out; // short questions stay short
         String[] commas, stops;
         if (founder) { commas = OPENER[speaker.id][0]; stops = OPENER[speaker.id][1]; }
         else if (islandBorn(speaker)) {
-            commas = new String[]{one(speaker, 90, ISLAND_COMMA)}; stops = new String[]{one(speaker, 91, ISLAND_STOP)};
+            commas = three(speaker, ISLAND_COMMA); stops = three(speaker, ISLAND_STOP);
         } else {
-            commas = new String[]{one(speaker, 90, COMER_COMMA)}; stops = new String[]{one(speaker, 91, COMER_STOP)};
+            commas = three(speaker, COMER_COMMA); stops = three(speaker, COMER_STOP);
         }
         int pick = hash / 8;
         int sp = out.indexOf(' ');

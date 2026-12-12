@@ -112,6 +112,7 @@ public final class Treatment {
 
     /** The camp's healing lore: the best living holder's lore, or 0. */
     public double campLore(Sim sim) {
+        clock = sim.elapsedMinutes;
         double best = 0;
         for (Map.Entry<Integer, Double> e : loreByPerson.entrySet()) {
             Person p = sim.getPerson(e.getKey());
@@ -122,6 +123,7 @@ public final class Treatment {
 
     /** The living person holding the most lore, or null. */
     public Person topHealer(Sim sim) {
+        clock = sim.elapsedMinutes;
         Person best = null;
         double bestLore = -1;
         for (Map.Entry<Integer, Double> e : loreByPerson.entrySet()) {
@@ -141,6 +143,7 @@ public final class Treatment {
     /** The apprentice: the living adult with the best HEALING skill who
      *  is not the top healer, or null. */
     public Person apprentice(Sim sim) {
+        clock = sim.elapsedMinutes;
         Person top = topHealer(sim);
         Person best = null;
         double bestSkill = -1;
@@ -157,6 +160,7 @@ public final class Treatment {
     /** The person who would heal today: the top lore holder if awake and
      *  present, else the best-skilled awake adult (who may start learning). */
     public Person healerToday(Sim sim) {
+        clock = sim.elapsedMinutes;
         Person top = topHealer(sim);
         if (top != null && top.activity != Types.Activity.SLEEP && !Escape.isAway(sim, top.id)) return top;
         Person best = null;
@@ -178,6 +182,7 @@ public final class Treatment {
      * Offered as a one-line wire-up; without it births are untouched.
      */
     public double birthRiskReduction(Sim sim, Person mother) {
+        clock = sim.elapsedMinutes;
         if (mother == null) return 0;
         Integer hid = attendantByMother.get(mother.id);
         if (hid == null) return 0;
@@ -202,6 +207,7 @@ public final class Treatment {
 
     /** Once a day at the slot-23 minute (daytime content). */
     public void tickDaily(Sim sim) {
+        clock = sim.elapsedMinutes;
         pruneDead(sim);
         assignAttendants(sim);
         tendSick(sim);
@@ -213,6 +219,7 @@ public final class Treatment {
      *  from the lore itself, not from who the last tick saw on top, so
      *  a healer who dies before the first tick still counts. */
     private void pruneDead(Sim sim) {
+        clock = sim.elapsedMinutes;
         List<Integer> dead = new ArrayList<>();
         for (Integer id : loreByPerson.keySet()) {
             Person p = sim.getPerson(id);
@@ -250,6 +257,7 @@ public final class Treatment {
     /** Assign a birth attendant to every woman within a fortnight of
      *  her due date who has none yet. One line per pregnancy. */
     private void assignAttendants(Sim sim) {
+        clock = sim.elapsedMinutes;
         Person healer = healerToday(sim);
         if (healer == null) return;
         long now = sim.elapsedMinutes;
@@ -276,6 +284,7 @@ public final class Treatment {
 
     /** The day's tending: the healer treats the sickest people in camp. */
     private void tendSick(Sim sim) {
+        clock = sim.elapsedMinutes;
         Person healer = healerToday(sim);
         if (healer == null) return;
         List<Person> patients = new ArrayList<>();
@@ -360,6 +369,9 @@ public final class Treatment {
 
     /** The worst treatable condition on a person, or null. Wounds count
      *  only when nothing systemic needs the healer first. */
+    /** The island minute, set by every entry point that holds the Sim. */
+    private long clock;
+
     private BodyCondition worstTreatable(Person p) {
         BodyCondition worst = null;
         for (BodyCondition c : p.body.conditions) {
@@ -367,7 +379,7 @@ public final class Treatment {
             if (worst == null || c.severity > worst.severity) worst = c;
         }
         if (worst != null) return worst;
-        return WoundCare.worstUntendedWound(p);
+        return WoundCare.worstUntendedWound(clock, p);
     }
 
     private static boolean isTreatableSystemic(Types.ConditionType t) {
@@ -378,6 +390,7 @@ public final class Treatment {
 
     /** One tending. Returns true when care was actually given. */
     private boolean treatPatient(Sim sim, Person healer, Person patient, double efficacy) {
+        clock = sim.elapsedMinutes;
         BodyCondition c = worstTreatable(patient);
         if (c == null) return false;
         long now = sim.elapsedMinutes;
@@ -458,6 +471,7 @@ public final class Treatment {
 
     /** Force one tending right now (probe use). Returns true if care was given. */
     public boolean treatNow(Sim sim, int patientId) {
+        clock = sim.elapsedMinutes;
         Person healer = healerToday(sim);
         Person patient = sim.getPerson(patientId);
         if (healer == null || patient == null || !patient.alive) return false;
@@ -476,6 +490,7 @@ public final class Treatment {
 
     /** Lines for a person's page (empty when nothing applies). */
     public String summary(Sim sim, Person p) {
+        clock = sim.elapsedMinutes;
         if (sim == null || p == null) return "";
         StringBuilder sb = new StringBuilder();
         Person top = topHealer(sim);
@@ -500,6 +515,7 @@ public final class Treatment {
 
     /** Front-page line about treatment — never empty. */
     public String frontLine(Sim sim) {
+        clock = sim.elapsedMinutes;
         Person top = topHealer(sim);
         StringBuilder sb = new StringBuilder();
         if (top == null) {

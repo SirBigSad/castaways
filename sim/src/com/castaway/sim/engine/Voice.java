@@ -37,7 +37,7 @@ final class Voice {
         {"\\bis not\\b", "isn't"}, {"\\bare not\\b", "aren't"}, {"\\bwas not\\b", "wasn't"},
         {"\\bhave not\\b", "haven't"}, {"\\bhas not\\b", "hasn't"}, {"\\bhad not\\b", "hadn't"},
         {"\\bcould not\\b", "couldn't"}, {"\\bshould not\\b", "shouldn't"},
-        {"\\bI am\\b(?=\\s+\\w)", "I'm"}, {"\\bI will\\b(?=\\s+\\w)", "I'll"}, {"\\bI would\\b(?=\\s+\\w)", "I'd"},
+        {"\\bI am\\b(?=\\s+\\w)(?!\\s+(is|was|and|or|but|than|where|when)\\b)", "I'm"}, {"\\bI will\\b(?=\\s+\\w)", "I'll"}, {"\\bI would\\b(?=\\s+\\w)", "I'd"},
         {"\\bI have\\b(?=\\s+(been|made|felt|seen|stopped|fed|already|forgotten|tried|asked|got|had|never|always|no idea)\\b)", "I've"},
         {"\\bIt is\\b(?=\\s+\\w)", "It's"}, {"\\bit is\\b(?=\\s+\\w)", "it's"},
         {"\\bThat is\\b(?=\\s+\\w)", "That's"}, {"\\bthat is\\b(?=\\s+\\w)", "that's"},

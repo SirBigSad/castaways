@@ -1001,6 +1001,7 @@ public final class Sim {
             Fire.driftIntensity(this);
             if (island.fireFuel <= 0) {
                 island.fireLit = false;
+                island.fireFuel = 0;
                 island.fireBurnedOutMinute = elapsedMinutes;
                 island.fireIntensity = 0;
                 log(elapsedMinutes, EventLog.FIRE, -1, Phrasing.pick(this,
@@ -1501,7 +1502,7 @@ public final class Sim {
         Person best = null;
         double bestScore = 0;
         for (Person q : people) {
-            if (!q.alive || q.id == struggling.id || q.ageYears == 0) continue;
+            if (!q.alive || q.id == struggling.id || Realism.small(q)) continue;
             // v1.7.3 sleep coherence: the helper must be awake — a
             // sleeping person cannot sit with anyone.
             if (q.activity == Types.Activity.SLEEP) continue;
@@ -1613,7 +1614,7 @@ public final class Sim {
                 + (departed > 0 ? departed + " sailed away, fate unknown. " : "")
                 + (island.fireLit ? "The cooking fire is lit. " : "No cooking fire. ")
                 + Escape.signalSummary(this) + " "
-                + (int) island.totalMeals(elapsedMinutes) + " meals in store, "
+                + ((int) island.totalMeals(elapsedMinutes) == 1 ? "1 meal" : (int) island.totalMeals(elapsedMinutes) + " meals") + " in store, "
                 + Units.gallonsWhole(island.storedWaterLitres(elapsedMinutes)) + " of water stored.");
         // v1.8.4 randomness: the logging half of the daily run
         // (mourning, skill decay, factions, planning, dark deeds,
@@ -2033,6 +2034,7 @@ public final class Sim {
     public void die(Person p, Types.DeathCause cause, String note) {
         if (!p.alive) return;
         p.alive = false;
+        p.pregnant = false;
         p.deathCause = cause;
         p.deathMinute = elapsedMinutes;
         p.deathNote = note == null ? "" : note;
@@ -2135,7 +2137,9 @@ public final class Sim {
                 Person born = getPerson(personId);
                 if (born != null && Self.islandBorn(born)) return;
             }
-            text = Realism.timeFix(this, text);
+            text = Realism.tidy(Realism.timeFix(this, text));
+            // v2.0 sweep: nobody is the subject of a line they are years too young for.
+            if (personId >= 0 && !Realism.oldEnoughFor(getPerson(personId), category)) return;
         }
         // v2.0: some older lines end "(Day 61)". The log already shows the day.
         if (text != null && text.endsWith(")")) {
@@ -2356,7 +2360,7 @@ public final class Sim {
     /** Someone this person could teach (they have a skill >25 the other lacks). */
     public Person findLearnerFor(Person teacher) {
         for (Person p : people) {
-            if (!p.alive || p.id == teacher.id || p.ageYears == 0) continue;
+            if (!p.alive || p.id == teacher.id || Realism.small(p)) continue;
             // v1.8.12 W8 (W1 leftover): away people are skipped at source.
             if (Escape.isAway(this, p.id)) continue;
             for (Types.Skill s : Types.Skill.values()) {

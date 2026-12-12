@@ -381,7 +381,7 @@ public final class Maturity {
         // Witnesses: anyone else at the same place reacts with fear.
         Person witness = null;
         for (Person q : sim.people) {
-            if (!q.alive || q.id == a.id || q.id == b.id || q.ageYears == 0) continue;
+            if (!q.alive || q.id == a.id || q.id == b.id || Realism.small(q)) continue;
             if (q.location == a.location) {
                 q.mind.fear = Mind.clamp(q.mind.fear + 8);
                 q.mind.stress = Mind.clamp(q.mind.stress + 5);

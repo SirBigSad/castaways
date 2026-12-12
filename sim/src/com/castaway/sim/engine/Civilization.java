@@ -391,7 +391,7 @@ public final class Civilization {
     public double medianStanding(Sim sim) {
         List<Double> vals = new ArrayList<>();
         for (Person p : sim.people) {
-            if (p.alive && p.ageYears > 0) vals.add(standingOf(sim, p));
+            if (p.alive && !Realism.young(p)) vals.add(standingOf(sim, p));
         }
         vals.sort(Double::compareTo);
         if (vals.isEmpty()) return 0;
@@ -447,7 +447,7 @@ public final class Civilization {
         Person best = null;
         double bestSkill = -1;
         for (Person p : sim.people) {
-            if (!p.alive || p.ageYears == 0 || p.activity == Types.Activity.SLEEP) continue;
+            if (!p.alive || Realism.young(p) || p.activity == Types.Activity.SLEEP) continue;
             double s = p.skill(Types.Skill.LEADERSHIP);
             if (best == null || s > bestSkill) { best = p; bestSkill = s; }
         }
@@ -559,7 +559,7 @@ public final class Civilization {
     private void maybeGatherShells(Sim sim) {
         int bonus = hasTreaty("shared fishing") ? 1 : 0;
         for (Person p : sim.alivePeople()) {
-            if (p.ageYears == 0 || p.activity == Types.Activity.SLEEP) continue;
+            if (Realism.young(p) || p.activity == Types.Activity.SLEEP) continue;
             if (totalShells() >= 300) return;
             if (!sim.civilizationRng.chance(SHELL_FIND_CHANCE)) continue;
             int found = SHELLS_PER_FIND + bonus;
@@ -601,7 +601,7 @@ public final class Civilization {
         marketDays++;
         List<Person> adults = new ArrayList<>();
         for (Person p : sim.people) {
-            if (p.alive && p.ageYears > 0 && p.activity != Types.Activity.SLEEP && !p.exiled) adults.add(p);
+            if (p.alive && !Realism.young(p) && p.activity != Types.Activity.SLEEP && !p.exiled) adults.add(p);
         }
         adults.sort((a, b) -> Integer.compare(a.id, b.id));
         int slots = marketSlots();
@@ -716,7 +716,7 @@ public final class Civilization {
 
     private void maybeNameSpecialists(Sim sim) {
         for (Person p : sim.alivePeople()) {
-            if (p.ageYears == 0) continue;
+            if (Realism.young(p)) continue;
             for (Types.Skill s : Types.Skill.values()) {
                 if (p.skill(s) < SPECIALIST_SKILL) continue;
                 if (specialists.containsKey(p.id)) continue;
@@ -1035,7 +1035,7 @@ public final class Civilization {
     public List<Person> tributeNeedy(Sim sim) {
         List<Person> out = new ArrayList<>();
         for (Person p : sim.people) {
-            if (!p.alive || p.ageYears == 0) continue;
+            if (!p.alive || Realism.young(p)) continue;
             if (p.body.hunger >= 50) continue;
             boolean sick = p.body.overallHealth() < 75
                     || p.body.hasCondition(Types.ConditionType.INFECTION)
@@ -1182,7 +1182,7 @@ public final class Civilization {
         festivalsHeld = festivals.size();
         lastFestivalName = name;
         for (Person p : sim.people) {
-            if (p.alive && p.ageYears > 0) {
+            if (p.alive && !Realism.young(p)) {
                 p.mind.morale = Mind.clamp(p.mind.morale + 3);
                 p.mind.hope = Mind.clamp(p.mind.hope + 2);
             }
@@ -1233,7 +1233,7 @@ public final class Civilization {
         Person top = null;
         double topStanding = -1;
         for (Person p : sim.people) {
-            if (!p.alive || p.ageYears == 0) continue;
+            if (!p.alive || Realism.young(p)) continue;
             double s = standingOf(sim, p);
             if (s > topStanding) { topStanding = s; top = p; }
         }
@@ -1246,7 +1246,7 @@ public final class Civilization {
         Person resentful = null;
         double lowStanding = Double.MAX_VALUE;
         for (Person p : sim.people) {
-            if (!p.alive || p.ageYears == 0 || p.id == top.id) continue;
+            if (!p.alive || Realism.young(p) || p.id == top.id) continue;
             if (p.activity == Types.Activity.SLEEP) continue;
             double s = standingOf(sim, p);
             if (s < lowStanding) { lowStanding = s; resentful = p; }

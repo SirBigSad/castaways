@@ -201,7 +201,7 @@ public final class Customs {
         // 70) let Hannah, pregnant with her first, think of "their
         // children back home" — children she does not have.
         for (Person p : sim.alivePeople()) {
-            if (p.ageYears == 0) continue;
+            if (Realism.young(p)) continue;
             if (p.childrenBackHome <= 0) continue;
             if (!sim.rng.chance(0.004)) continue;
             // v1.7.3 sleep coherence: the chance roll above stays in
@@ -257,7 +257,7 @@ public final class Customs {
         for (Person a : adults) {
             if (a.partnerId < 0 || a.married) continue;
             Person b = sim.getPerson(a.partnerId);
-            if (b == null || !b.alive || b.ageYears == 0 || b.married) continue;
+            if (b == null || !b.alive || Realism.young(b) || b.married) continue;
             if (b.partnerId != a.id) continue; // must be mutual
             if (a.id > b.id) continue; // one check per couple, lower id leads
             String key = pairKey(a.id, b.id);
@@ -311,7 +311,7 @@ public final class Customs {
                 Memory.JOY, 85, now, a.id);
         sim.relationships.noteKindness(sim, a, b, 10);
         for (Person p : sim.alivePeople()) {
-            if (p.id == a.id || p.id == b.id || p.ageYears == 0) continue;
+            if (p.id == a.id || p.id == b.id || Realism.young(p)) continue;
             p.mind.morale = Mind.clamp(p.mind.morale + 5);
             p.mind.hope = Mind.clamp(p.mind.hope + 3);
             p.mind.remember("The day " + a.firstName + " and " + b.firstName + " were married.");
@@ -416,7 +416,7 @@ public final class Customs {
     private void beginMourning(Sim sim, Person dead) {
         long now = sim.elapsedMinutes;
         for (Person p : sim.alivePeople()) {
-            if (p.ageYears == 0) continue;
+            if (Realism.young(p)) continue;
             if (closeness(p, dead) < 20) continue;
             mourningUntil.put(p.id, now + 7L * Sim.DAY_MINUTES);
             p.mind.grief = Mind.clamp(p.mind.grief + 8);
@@ -491,7 +491,7 @@ public final class Customs {
         if (now - c.lastTrialMinute.getOrDefault(accused.id, -100000L) < 30L * Sim.DAY_MINUTES) return;
         Trial trial = new Trial(accuser.id, accused.id, charge, evidence, now);
         for (Person p : sim.alivePeople()) {
-            if (p.ageYears == 0 || p.id == accuser.id || p.id == accused.id) continue;
+            if (Realism.young(p) || p.id == accuser.id || p.id == accused.id) continue;
             if (p.location == accuser.location && trial.witnessIds.size() < 3) trial.witnessIds.add(p.id);
         }
         c.trialRecord.add(trial);
@@ -570,7 +570,7 @@ public final class Customs {
                     "The camp sat down together, and it came out that " + accused.firstName
                     + " had done nothing at all. " + accuser.firstName + " had got it wrong, and everyone knew it.");
             for (Person p : sim.alivePeople()) {
-                if (p.ageYears == 0 || p.id == accuser.id) continue;
+                if (Realism.young(p) || p.id == accuser.id) continue;
                 p.changeAffinity(accuser.id, -8);
                 p.changeTrust(accuser.id, -5);
             }
@@ -591,7 +591,7 @@ public final class Customs {
                             "The camp is split over it — some standing by " + accuser.firstName
                             + ", some by " + accused.firstName + " — and the argument goes on after the trial is over.");
                     for (Person p : sim.alivePeople()) {
-                        if (p.ageYears == 0 || p.id == accuser.id || p.id == accused.id) continue;
+                        if (Realism.young(p) || p.id == accuser.id || p.id == accused.id) continue;
                         if (p.affinityTo(accuser.id) > p.affinityTo(accused.id)) {
                             p.changeAffinity(accused.id, -4);
                         } else {
@@ -659,7 +659,7 @@ public final class Customs {
                     accused.changeAffinity(accuser.id, -10);
                     accused.changeTrust(accuser.id, -10);
                     for (Person p : sim.alivePeople()) {
-                        if (p.id != accused.id && p.ageYears > 0) {
+                        if (p.id != accused.id && !Realism.young(p)) {
                             p.changeAffinity(accused.id, -6);
                             p.changeTrust(accused.id, -6);
                         }
@@ -765,7 +765,7 @@ public final class Customs {
                 + " walked away up the beach toward the cliffs, with nothing but what "
                 + Phrasing.subj(p) + " could carry, and nobody followed " + Phrasing.obj(p) + ".");
         for (Person q : sim.people) {
-            if (!q.alive || q.id == p.id || q.ageYears == 0) continue;
+            if (!q.alive || q.id == p.id || Realism.young(q)) continue;
             q.mind.grief = Mind.clamp(q.mind.grief + 10);
             q.mind.willToLive = Mind.clamp(q.mind.willToLive - 3);
             q.mind.remember("The day " + p.firstName + " was cast out.");
@@ -793,7 +793,7 @@ public final class Customs {
                     exileReasons.remove(p.id);
                     exileDeaths++;
                     sim.log(now, EventLog.SOCIAL, p.id,
-                            p.firstName + " died alone, away from the camp. Nobody was there to sit with them.");
+                            p.firstName + " died alone, away from the camp. Nobody was there to sit with " + Phrasing.obj(p) + ".");
                 }
                 continue;
             }
@@ -856,7 +856,7 @@ public final class Customs {
                             ? "It was a long silence, and then someone moved over by the fire, and that was that."
                             : "It was a long silence, and then someone made room on the sand, and that was that."));
             for (Person q : sim.people) {
-                if (!q.alive || q.id == p.id || q.ageYears == 0) continue;
+                if (!q.alive || q.id == p.id || Realism.young(q)) continue;
                 q.changeAffinity(p.id, -5);
                 q.changeTrust(p.id, -3);
             }
@@ -911,7 +911,7 @@ public final class Customs {
         double total = 0;
         int n = 0;
         for (Person q : sim.people) {
-            if (!q.alive || q.id == p.id || q.ageYears == 0) continue;
+            if (!q.alive || q.id == p.id || Realism.young(q)) continue;
             total += q.affinityTo(p.id);
             n++;
         }
@@ -1061,7 +1061,7 @@ public final class Customs {
         Person best = null;
         double bestSkill = -1;
         for (Person p : sim.alivePeople()) {
-            if (p.ageYears == 0 || p.exiled) continue;
+            if (Realism.young(p) || p.exiled) continue;
             if (p.skill(Types.Skill.LEADERSHIP) > bestSkill) {
                 bestSkill = p.skill(Types.Skill.LEADERSHIP);
                 best = p;
@@ -1074,7 +1074,7 @@ public final class Customs {
     private static double standing(Sim sim, Person p) {
         double total = 0;
         for (Person q : sim.people) {
-            if (!q.alive || q.id == p.id || q.ageYears == 0) continue;
+            if (!q.alive || q.id == p.id || Realism.young(q)) continue;
             total += q.affinityTo(p.id);
         }
         return total + p.skill(Types.Skill.LEADERSHIP) * 0.5;
@@ -1280,7 +1280,7 @@ public final class Customs {
                         : ", " + (int) biggestStash + " meals tucked away in " + spot + ".")
                 + " The extra went back to the camp store.");
         for (Person p : sim.alivePeople()) {
-            if (p.ageYears == 0 || p.id == hoarder.id) continue;
+            if (Realism.young(p) || p.id == hoarder.id) continue;
             p.changeAffinity(hoarder.id, -6);
             p.changeTrust(hoarder.id, -8);
         }
@@ -1386,7 +1386,7 @@ public final class Customs {
         Person best = null;
         double bestSkill = -1;
         for (Person p : sim.alivePeople()) {
-            if (p.ageYears == 0) continue;
+            if (Realism.young(p)) continue;
             // v1.7.5 sleep coherence: the claim is announced by
             // someone up — a sleeper does not claim a shelter.
             if (p.activity == Types.Activity.SLEEP) continue;
@@ -1522,7 +1522,7 @@ public final class Customs {
         List<Person> out = new ArrayList<>();
         for (Person p : sim.alivePeople()) {
             // v2.0: the camp's customs are kept by the people who are in it.
-            if (p.ageYears > 0 && !p.exiled && !Escape.isAway(sim, p.id)) out.add(p);
+            if (!Realism.young(p) && !p.exiled && !Escape.isAway(sim, p.id)) out.add(p);
         }
         return out;
     }
@@ -1545,7 +1545,7 @@ public final class Customs {
         Person bestAwake = null;
         double bestAwakeClose = -100;
         for (Person p : sim.people) {
-            if (!p.alive || p.ageYears == 0 || p.id == dead.id) continue;
+            if (!p.alive || Realism.young(p) || p.id == dead.id) continue;
             double c = closeness(p, dead);
             // v1.7.4 sleep coherence: prefer someone awake — the
             // speaker is named in the line. v1.8.12 (W8): no asleep
@@ -1602,7 +1602,8 @@ public final class Customs {
         m.put("vigils", vigils);
         m.put("markersPlaced", markersPlaced);
         m.put("anniversaries", anniversaries);
-        m.put("trials", trials);
+        // "trials" is the list of trial records further down; the count has its own key (it used to be overwritten).
+        m.put("trialCount", trials);
         m.put("trialsGuilty", trialsGuilty);
         m.put("trialsAcquitted", trialsAcquitted);
         m.put("trialsFalseAccusation", trialsFalseAccusation);
@@ -1669,7 +1670,9 @@ public final class Customs {
         vigils = Json.integer(m, "vigils", 0);
         markersPlaced = Json.integer(m, "markersPlaced", 0);
         anniversaries = Json.integer(m, "anniversaries", 0);
-        trials = Json.integer(m, "trials", 0);
+        // Saves from before the fix lost the count: fall back to the number of trial records.
+        trials = m.get("trialCount") instanceof Number ? Json.integer(m, "trialCount", 0)
+                : Math.max(Json.integer(m, "trials", 0), Json.list(m, "trials").size());
         trialsGuilty = Json.integer(m, "trialsGuilty", 0);
         trialsAcquitted = Json.integer(m, "trialsAcquitted", 0);
         trialsFalseAccusation = Json.integer(m, "trialsFalseAccusation", 0);

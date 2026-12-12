@@ -104,7 +104,7 @@ public final class MoralCost {
      *  guilt costs a little will and mood until it eases. Called from
      *  {@code Sim.dailyPerson}. */
     public static void dailyTick(Sim sim, Person p) {
-        if (sim == null || p == null || !p.alive || p.ageYears == 0) return;
+        if (sim == null || p == null || !p.alive || Realism.young(p)) return;
         Mind m = p.mind;
         if (m.guilt <= 0) return;
         m.guilt = Mind.clamp(m.guilt - GUILT_DECAY_PER_DAY);

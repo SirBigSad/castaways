@@ -58,7 +58,7 @@ public final class Dream {
      * per-person dream cooldown has passed.
      */
     public static void maybeDream(Sim sim, Person p) {
-        if (!p.alive || p.ageYears == 0) return;
+        if (!p.alive || p.ageYears < 3) return;
         if (!sim.isNight()) return;
         if (p.activity != Types.Activity.SLEEP) return;
         Mind m = p.mind;

@@ -702,7 +702,7 @@ public final class Archive {
         Person best = null;
         double worst = Double.MAX_VALUE;
         for (Person p : sim.people) {
-            if (!p.alive || p.ageYears == 0 || p.activity == Types.Activity.SLEEP) continue;
+            if (!p.alive || Realism.small(p) || p.activity == Types.Activity.SLEEP) continue;
             double grief = p.mind.hope + p.mind.morale;
             if (dispute && p.mind.morale >= 40 && best != null) continue;
             if (grief < worst) { worst = grief; best = p; }

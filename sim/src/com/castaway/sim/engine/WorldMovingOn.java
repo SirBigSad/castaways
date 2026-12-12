@@ -447,7 +447,7 @@ public final class WorldMovingOn {
         // The hope swing, plane-shaped and smaller: a spike when the
         // ship is seen, a dash when it sails on unseen. Net −1 hope.
         for (Person p : sim.people) {
-            if (!p.alive || p.ageYears == 0) continue;
+            if (!p.alive || Realism.small(p)) continue;
             p.mind.hope = Mind.clamp(p.mind.hope + 2);
             p.mind.morale = Mind.clamp(p.mind.morale + 1);
         }
@@ -469,7 +469,7 @@ public final class WorldMovingOn {
             // to live. The sighting lingers in the log and the Codex.
         }
         for (Person p : sim.people) {
-            if (!p.alive || p.ageYears == 0) continue;
+            if (!p.alive || Realism.small(p)) continue;
             p.mind.hope = Mind.clamp(p.mind.hope - 3);
             p.mind.morale = Mind.clamp(p.mind.morale - 2);
         }
@@ -679,7 +679,7 @@ public final class WorldMovingOn {
     private Person pickAwakeAdult(Sim sim) {
         List<Person> awake = new ArrayList<>();
         for (Person p : sim.people) {
-            if (p.alive && p.ageYears > 0 && p.activity != Types.Activity.SLEEP) awake.add(p);
+            if (p.alive && !Realism.small(p) && p.activity != Types.Activity.SLEEP) awake.add(p);
         }
         if (awake.isEmpty()) return null;
         awake.sort((a, b) -> Integer.compare(a.id, b.id));
@@ -696,7 +696,7 @@ public final class WorldMovingOn {
         List<Person> onBeach = new ArrayList<>();
         List<Person> awake = new ArrayList<>();
         for (Person p : sim.people) {
-            if (!p.alive || p.ageYears == 0 || p.activity == Types.Activity.SLEEP) continue;
+            if (!p.alive || Realism.small(p) || p.activity == Types.Activity.SLEEP) continue;
             awake.add(p);
             if (p.location == Types.Place.BEACH) onBeach.add(p);
         }

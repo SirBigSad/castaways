@@ -134,7 +134,7 @@ public final class MoralChoice {
         if (struggler == null) return false;
         Person decider = null;
         for (Person p : sim.people) {
-            if (!p.alive || p.ageYears == 0 || p.id == struggler.id) continue;
+            if (!p.alive || Realism.young(p) || p.id == struggler.id) continue;
             // v1.7.3 sleep coherence: the decider decides — a sleeping
             // person makes no moral choice.
             if (p.activity == Types.Activity.SLEEP) continue;
@@ -318,8 +318,8 @@ public final class MoralChoice {
     private static String helpWeighLine(Sim sim, Person d, Person o) {
         String[] lines = {
             o.firstName + " is sitting alone again. Nobody's going over there. I could go. Or I could keep walking like everyone else, and tell myself it's not my problem. It is my problem, though. We're all we've got.",
-            o.firstName + " looks like they're falling apart, and I'm the nearest person. I don't even like them much. But nobody should sit alone like that, and I know it, and knowing it doesn't make it easier.",
-            "Everyone's walking past " + o.firstName + " like they can't see them. I can see them. If I go over there, it's real — I can't pretend I didn't notice. If I don't go, I have to live with that too."};
+            o.firstName + " looks like " + Phrasing.subj(o) + "'s falling apart, and I'm the nearest person. I don't even like " + Phrasing.obj(o) + " much. But nobody should sit alone like that, and I know it, and knowing it doesn't make it easier.",
+            "Everyone's walking past " + o.firstName + " like they can't see " + Phrasing.obj(o) + ". I can see " + Phrasing.obj(o) + ". If I go over there, it's real — I can't pretend I didn't notice. If I don't go, I have to live with that too."};
         return lines[sim.dreamRng.nextInt(lines.length)];
     }
 

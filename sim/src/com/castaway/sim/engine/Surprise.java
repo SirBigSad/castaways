@@ -39,7 +39,7 @@ public final class Surprise {
     /** Maybe override this person's next decision with a reasoned,
      *  out-of-character act. Returns true when it acted. */
     public static boolean maybeAct(Sim sim, Person p) {
-        if (!p.alive || p.ageYears == 0) return false;
+        if (!p.alive || Realism.small(p)) return false;
         if (!sim.dreamRng.chance(SURPRISE_CHANCE)) return false;
         List<String> kinds = new ArrayList<>();
         List<Integer> weights = new ArrayList<>();
@@ -85,7 +85,7 @@ public final class Surprise {
     private static Person comfortsRivalApplies(Sim sim, Person p) {
         if (p.mind.extraversion >= 55) return null;
         for (Person q : sim.people) {
-            if (!q.alive || q.id == p.id || q.ageYears == 0) continue;
+            if (!q.alive || q.id == p.id || Realism.small(q)) continue;
             if (q.location != p.location) continue;
             if (p.affinityTo(q.id) > -10) continue;
             if (q.mind.isWithdrawing() || q.mind.grief > 60) return q;
@@ -108,7 +108,7 @@ public final class Surprise {
     private static Person hungrierOther(Sim sim, Person p) {
         Person worst = null;
         for (Person q : sim.people) {
-            if (!q.alive || q.id == p.id || q.ageYears == 0) continue;
+            if (!q.alive || q.id == p.id || Realism.small(q)) continue;
             if (q.body.hunger < p.body.hunger - 20) {
                 if (worst == null || q.body.hunger < worst.body.hunger) worst = q;
             }

@@ -233,7 +233,7 @@ public final class Play {
      *  50 drinks, hunger under 55 eats), so nobody is pulled into play
      *  while survival is pending. */
     static boolean playable(Person p) {
-        return p != null && p.alive && !p.departed && !Outpost.living(p) && p.activity != Types.Activity.SLEEP && p.ageYears >= 1
+        return p != null && p.alive && !p.departed && !Outpost.living(p) && p.activity != Types.Activity.SLEEP && p.ageYears >= 2
                 && p.body.thirst >= 50 && p.body.hunger >= 55;
     }
 
@@ -314,7 +314,7 @@ public final class Play {
 
     private static boolean hasPlayableChild(Sim sim) {
         for (Person p : sim.people) {
-            if (playable(p) && p.ageYears >= 1 && p.ageYears < 18) return true;
+            if (playable(p) && p.ageYears >= 2 && p.ageYears < 18) return true;
         }
         return false;
     }
@@ -704,7 +704,7 @@ public final class Play {
     private void maybeKidsGame(Sim sim) {
         List<Person> children = new ArrayList<>();
         for (Person p : sim.people) {
-            if (playable(p) && p.ageYears >= 1 && p.ageYears < 18) children.add(p);
+            if (playable(p) && p.ageYears >= 2 && p.ageYears < 18) children.add(p);
         }
         if (children.isEmpty()) return;
         Person child = children.get(sim.playRng.nextInt(children.size()));

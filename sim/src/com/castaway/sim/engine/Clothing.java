@@ -203,11 +203,11 @@ public final class Clothing {
             g.dirty = Body.clamp(g.dirty + (raining ? -2.0 : 0.3), 0, 100);
             if (prevCondition >= 20 && g.condition < 20) {
                 sim.log(now, EventLog.DAILY, p.id, p.firstName + "'s " + g.kind.displayName()
-                        + " is falling apart — threadbare and torn.");
+                        + (pluralKind(g.kind) ? " are" : " is") + " falling apart — threadbare and torn.");
             }
             if (prevDirty < 80 && g.dirty >= 80) {
                 sim.log(now, EventLog.DAILY, p.id, p.firstName + "'s " + g.kind.displayName()
-                        + " is stiff with dirt and sweat.");
+                        + (pluralKind(g.kind) ? " are" : " is") + " stiff with dirt and sweat.");
             }
             if (g.condition <= 0) ruined.add(g);
         }
@@ -307,5 +307,9 @@ public final class Clothing {
         Garment worst = worstGarment(p);
         if (worst != null) return worst.kind;
         return Garment.Kind.SHIRT;
+    }
+
+    private static boolean pluralKind(Garment.Kind k) {
+        return k == Garment.Kind.SHOES || k == Garment.Kind.TROUSERS || k == Garment.Kind.SHORTS;
     }
 }

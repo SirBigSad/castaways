@@ -83,10 +83,7 @@ public final class WoundCare {
     }
 
     /** The worst open wound on a person that still needs tending, or null. */
-    /** Current sim minute, refreshed by the callers that hold a Sim. */
-    static long tendClock = 0;
-
-    public static BodyCondition worstUntendedWound(Person p) {
+    public static BodyCondition worstUntendedWound(long tendClock, Person p) {
         BodyCondition worst = null;
         for (BodyCondition c : p.body.conditions) {
             if (!isOpenWound(c)) continue;
@@ -114,7 +111,6 @@ public final class WoundCare {
      * when nobody needs it or there is no fibre to dress with.
      */
     public static Person findPatient(Sim sim, Person self) {
-        tendClock = sim.elapsedMinutes;
         // v1.8.12 W8: a systemic INFECTION outranks a cut — and its
         // treatment is a leaf poultice, not a fibre dressing, so it is
         // scored BEFORE the fibre gate: a camp out of fibre still tends
@@ -141,7 +137,7 @@ public final class WoundCare {
             double score = 0;
             BodyCondition f = unsplintedFracture(p);
             if (f != null) score = Math.max(score, 60 + f.severity);
-            BodyCondition w = worstUntendedWound(p);
+            BodyCondition w = worstUntendedWound(sim.elapsedMinutes, p);
             if (w != null) score = Math.max(score, w.severity);
             // Your own wound hurts more than someone else's, all else equal.
             if (p.id == self.id) score += 1;
@@ -203,7 +199,7 @@ public final class WoundCare {
             noteCare(sim, healer, patient, "treated my wound when it was getting bad");
             return;
         }
-        BodyCondition wound = worstUntendedWound(patient);
+        BodyCondition wound = worstUntendedWound(sim.elapsedMinutes, patient);
         if (wound == null) return;
         // v2.0 Phase 2c rebuild (D1): a dressing is charged only when
         // the wound is not already bandaged. A seawater-rinsed wound
@@ -263,7 +259,7 @@ public final class WoundCare {
      */
     public static void dressWoundWithHerbs(Sim sim, Person healer, Person patient) {
         if (patient == null || !patient.alive) return;
-        BodyCondition wound = worstUntendedWound(patient);
+        BodyCondition wound = worstUntendedWound(sim.elapsedMinutes, patient);
         if (wound == null) return;
         wound.cleaned = true;
         wound.bandaged = true;

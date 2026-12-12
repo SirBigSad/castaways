@@ -76,7 +76,7 @@ public final class InjuryEvents {
     public static Person pickNearbyHelper(Sim sim, Person p) {
         List<Person> cands = new ArrayList<>();
         for (Person q : sim.people) {
-            if (q == null || !q.alive || q.id == p.id || q.ageYears == 0) continue;
+            if (q == null || !q.alive || q.id == p.id || Realism.small(q)) continue;
             if (q.location != p.location) continue;
             if (q.activity == Types.Activity.SLEEP) continue;
             cands.add(q);

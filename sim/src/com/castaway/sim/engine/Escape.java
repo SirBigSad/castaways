@@ -301,7 +301,7 @@ public final class Escape {
     /** Someone currently watching the sea, or null. */
     public static Person currentWatcher(Sim sim) {
         for (Person p : sim.people) {
-            if (p.alive && p.ageYears > 0 && p.activity == Types.Activity.WATCH_SEA) return p;
+            if (p.alive && !Realism.young(p) && p.activity == Types.Activity.WATCH_SEA) return p;
         }
         return null;
     }
@@ -335,7 +335,7 @@ public final class Escape {
                     "They piled green wood on the signal fire until the smoke went up in a thick black column.");
         }
         for (Person p : sim.people) {
-            if (!p.alive || p.ageYears == 0) continue;
+            if (!p.alive || Realism.young(p)) continue;
             boolean sawIt = watcher != null && p.id == watcher.id;
             p.mind.hope = Mind.clamp(p.mind.hope + (sawIt ? 15 : 8));
             p.mind.morale = Mind.clamp(p.mind.morale + (sawIt ? 6 : 3));
@@ -359,7 +359,7 @@ public final class Escape {
                 "It was gone. The horizon was empty again, as if it had never been there at all. "
                 + "The camp went back to work, quieter than before."));
         for (Person p : sim.people) {
-            if (!p.alive || p.ageYears == 0) continue;
+            if (!p.alive || Realism.young(p)) continue;
             boolean sawIt = watcher != null && p.id == watcher.id;
             p.mind.hope = Mind.clamp(p.mind.hope - (sawIt ? 20 : 12));
             p.mind.morale = Mind.clamp(p.mind.morale - (sawIt ? 8 : 5));
@@ -426,7 +426,7 @@ public final class Escape {
         if (!sim.rng.chance(0.3)) return;
         e.lastEscapeTalkMinute = now;
         List<Person> alive = new ArrayList<>();
-        for (Person p : sim.people) if (p.alive && p.ageYears > 0) alive.add(p);
+        for (Person p : sim.people) if (p.alive && !Realism.young(p)) alive.add(p);
         if (alive.size() < 2) return;
         // v1.7.4 sleep coherence: supper talk needs two people actually
         // up — at 08:00 the night watcher may still be asleep.
@@ -460,7 +460,7 @@ public final class Escape {
         Person skeptic = null;
         for (Person p : sim.people) {
             // v1.7.4 sleep coherence: the skeptic must be awake to argue.
-            if (p.alive && p.ageYears > 0 && p.activity != Types.Activity.SLEEP
+            if (p.alive && !Realism.young(p) && p.activity != Types.Activity.SLEEP
                     && p.mind.hope < 35
                     && now - p.lastArgumentMinute >= 2L * Sim.DAY_MINUTES) {
                 skeptic = p;

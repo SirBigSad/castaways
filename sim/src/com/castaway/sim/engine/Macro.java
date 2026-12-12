@@ -399,7 +399,7 @@ public final class Macro {
     private static Person randomAwakeAdult(Sim sim) {
         List<Person> awake = new ArrayList<>();
         for (Person p : sim.people) {
-            if (p.alive && p.ageYears > 0 && p.activity != Types.Activity.SLEEP) awake.add(p);
+            if (p.alive && !Realism.small(p) && p.activity != Types.Activity.SLEEP) awake.add(p);
         }
         if (awake.isEmpty()) return null;
         return awake.get(sim.rng.nextInt(awake.size()));
@@ -749,7 +749,7 @@ public final class Macro {
     /** Up to `n` random living adults. */
     private static List<Person> pickRandomAliveAdults(Sim sim, int n) {
         List<Person> alive = new ArrayList<>();
-        for (Person p : sim.people) if (p.alive && p.ageYears > 0) alive.add(p);
+        for (Person p : sim.people) if (p.alive && !Realism.small(p)) alive.add(p);
         List<Person> out = new ArrayList<>();
         while (!alive.isEmpty() && out.size() < n) {
             out.add(alive.remove(sim.rng.nextInt(alive.size())));

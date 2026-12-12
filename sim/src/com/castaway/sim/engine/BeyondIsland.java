@@ -266,7 +266,7 @@ public final class BeyondIsland {
         // whether he was alive or not.
         String watcher = "Someone";
         for (Person p : sim.people) {
-            if (p.alive && p.ageYears > 0) { watcher = p.firstName; break; }
+            if (p.alive && !Realism.small(p)) { watcher = p.firstName; break; }
         }
         final String w = watcher;
         sim.log(sim.elapsedMinutes, EventLog.DISCOVERY, -1, Phrasing.pick(sim,

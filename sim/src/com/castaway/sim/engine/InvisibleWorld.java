@@ -686,7 +686,7 @@ public final class InvisibleWorld {
         // washing is the practice.
         List<Person> followers = new ArrayList<>();
         for (Person q : sim.people) {
-            if (!q.alive || q.id == learner.id || q.ageYears == 0) continue;
+            if (!q.alive || q.id == learner.id || Realism.small(q)) continue;
             if (q.activity == Types.Activity.SLEEP) continue;
             if (!sim.invisibleWorldRng.chance(FOLLOWER_CHANCE)) continue;
             followers.add(q);
@@ -775,7 +775,7 @@ public final class InvisibleWorld {
     private Person awakeAdult(Sim sim) {
         List<Person> adults = new ArrayList<>();
         for (Person p : sim.people) {
-            if (p.alive && p.ageYears > 0 && p.activity != Types.Activity.SLEEP && !p.exiled) adults.add(p);
+            if (p.alive && !Realism.young(p) && p.activity != Types.Activity.SLEEP && !p.exiled) adults.add(p);
         }
         if (adults.isEmpty()) return null;
         adults.sort((a, b) -> Integer.compare(a.id, b.id));

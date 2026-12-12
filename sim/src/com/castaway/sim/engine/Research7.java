@@ -674,7 +674,7 @@ public final class Research7 {
         }
         if (deaths > 0) return; // a day with a death is not routine
         String line = Phrasing.pickLogOrNull(sim, sim.aliveRng,
-                "A quiet day. " + meals + " meals eaten, " + social + " long talks, and nothing the island did to them.",
+                "A quiet day. Meals eaten, a few long talks, and nothing the island did to them.",
                 "Nothing much happened, and that was the point — a quiet day of mending and eating.",
                 "A quiet day. The work got done and nobody had to be brave.",
                 "The day passed the way days should: food found, water fetched, and an evening together.");
@@ -688,7 +688,7 @@ public final class Research7 {
         Person best = null;
         double bestLevel = -1;
         for (Person p : sim.people) {
-            if (!p.alive || p.ageYears == 0) continue;
+            if (!p.alive || Realism.young(p)) continue;
             if (p.skill(skill) > bestLevel) { bestLevel = p.skill(skill); best = p; }
         }
         return best;

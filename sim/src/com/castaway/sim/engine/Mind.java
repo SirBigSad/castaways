@@ -326,7 +326,7 @@ public final class Mind {
         String mt = picked.text == null ? "" : picked.text.trim();
         boolean firstPerson = (mt.startsWith("I ") || mt.contains(" me ") || mt.contains(" me.") || mt.contains(" my ")
                 || mt.contains(" I ")) && !mt.contains(" vs. ") && !mt.contains(self.firstName)
-                && !Memory.REGRET.equals(picked.kind) && mt.endsWith(".");
+                && !Memory.REGRET.equals(picked.kind) && mt.endsWith(".") && self.ageYears >= 4;
         if (!firstPerson) {
             candidates = new String[0];
         } else {

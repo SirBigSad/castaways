@@ -513,7 +513,7 @@ public final class Knowledge {
             }
             if (watched == null) continue;
             for (Person watcher : sim.people) {
-                if (!watcher.alive || watcher.id == watched.id || watcher.ageYears == 0) continue;
+                if (!watcher.alive || watcher.id == watched.id || Realism.small(watcher)) continue;
                 if (watcher.location != watched.location) continue;
                 double lv = level(watcher.id, c);
                 if (lv < cap) setLevel(watcher.id, c, Math.min(cap, lv + rate));
@@ -578,7 +578,7 @@ public final class Knowledge {
         Person best = null;
         double bestSkill = -1;
         for (Person p : sim.people) {
-            if (!p.alive || p.ageYears == 0) continue;
+            if (!p.alive || Realism.young(p)) continue;
             double sk = c.skill == null ? 0 : p.skill(c.skill);
             if (sk > bestSkill) {
                 bestSkill = sk;
@@ -648,7 +648,7 @@ public final class Knowledge {
             Person reader = null;
             double highest = -1;
             for (Person p : sim.people) {
-                if (!p.alive || p.ageYears == 0) continue;
+                if (!p.alive || Realism.young(p)) continue;
                 if (p.needsGlasses && !p.hasGlasses) continue; // cannot read without glasses
                 // v1.7.4 sleep coherence: a sleeping reader does not
                 // read — the next-closest awake reader is picked, and

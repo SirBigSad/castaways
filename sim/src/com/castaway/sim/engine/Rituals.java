@@ -199,7 +199,7 @@ public final class Rituals {
             double hopeSum = 0;
             int alive = 0;
             for (Person p : sim.people) {
-                if (!p.alive || p.ageYears == 0) continue;
+                if (!p.alive || Realism.small(p)) continue;
                 hopeSum += p.mind.hope;
                 alive++;
             }
@@ -213,7 +213,7 @@ public final class Rituals {
         Person best = null;
         double bestAff = -1000;
         for (Person p : sim.people) {
-            if (!p.alive || p.ageYears == 0 || p.id == dead.id) continue;
+            if (!p.alive || Realism.small(p) || p.id == dead.id) continue;
             double aff = p.affinityTo(dead.id);
             if (p.partnerId == dead.id || p.babyId == dead.id || dead.motherId == p.id) aff = 100;
             if (best == null || aff > bestAff) {
@@ -245,7 +245,7 @@ public final class Rituals {
         }
         lastInventedMinute = sim.elapsedMinutes;
         for (Person p : sim.people) {
-            if (!p.alive || p.ageYears == 0) continue;
+            if (!p.alive || Realism.small(p)) continue;
             p.mind.hope = Mind.clamp(p.mind.hope + 2);
         }
         sim.routine.routineStrength = Mind.clamp(sim.routine.routineStrength + 4);
@@ -271,6 +271,12 @@ public final class Rituals {
                         ? "They played the game again after dark, the one with the stones and the rules nobody wrote down. It is theirs now."
                         : "Tonight they invented a game — stones, and rules made up as they went — and played it until the fire burned low.";
                 break;
+        }
+        // Told the morning after, it happened last night.
+        int hr = sim.hourOfDay();
+        if (hr >= 4 && hr < 17) {
+            line = line.replace("Tonight ", "Last night ").replace(" tonight", " last night")
+                    .replace("happened again —", "happened again last night —").replace("again after dark", "again last night");
         }
         sim.log(sim.elapsedMinutes, EventLog.SOCIAL, -1, line);
     }

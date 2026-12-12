@@ -315,6 +315,7 @@ final class Talk {
 
     /** Build one grounded exchange for A (opens) and B (answers), or null. */
     static String[] grounded(Sim sim, Person a, Person b) {
+        lastTopic = "work"; // never carried over from the last conversation, or from another island
         String[] g = groundedInner(sim, a, b);
         if (g != null) notePromises(sim, a, b, g);
         return g;

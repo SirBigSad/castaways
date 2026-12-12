@@ -161,7 +161,7 @@ public final class OutsideWorld {
      *  people, a few chance rolls for the fishers. */
     public static void tickHourly(Sim sim) {
         for (Person p : new ArrayList<>(sim.people)) {
-            if (!p.alive || p.ageYears == 0) continue;
+            if (!p.alive || Realism.small(p)) continue;
             // v2.0: these are the hazards of the camp's own shallows.
             if (!Realism.inCamp(sim, p)) continue;
             if (p.activity == Types.Activity.FISH) {
@@ -347,7 +347,7 @@ public final class OutsideWorld {
             // so they must actually be up — the same awake preference
             // pickFinder already uses in this file. If nobody is awake
             // there is no argument (the find itself still happens).
-            if (q.alive && q.ageYears > 0 && q.id != finder.id
+            if (q.alive && !Realism.small(q) && q.id != finder.id
                     && q.activity != Types.Activity.SLEEP) others.add(q);
         }
         if (others.isEmpty()) return;
@@ -367,7 +367,7 @@ public final class OutsideWorld {
         List<Person> fishingAwake = new ArrayList<>();
         List<Person> anyoneAwake = new ArrayList<>();
         for (Person p : sim.people) {
-            if (!p.alive || p.ageYears == 0) continue;
+            if (!p.alive || Realism.small(p)) continue;
             if (p.activity != Types.Activity.SLEEP) {
                 anyoneAwake.add(p);
                 if (p.location == Types.Place.BEACH) atBeachAwake.add(p);
@@ -403,7 +403,7 @@ public final class OutsideWorld {
         sim.outside.planesSeen++;
         sim.outside.lastPlaneMinute = now;
         for (Person p : sim.people) {
-            if (!p.alive || p.ageYears == 0) continue;
+            if (!p.alive || Realism.small(p)) continue;
             p.mind.hope = Mind.clamp(p.mind.hope + 6);
             p.mind.morale = Mind.clamp(p.mind.morale + 2);
         }
@@ -416,7 +416,7 @@ public final class OutsideWorld {
                 "Everyone ran for the beach, waving, shouting, jumping — trying to be seen.",
                 "They were on the beach in seconds, waving their arms, waving clothes, anything to be noticed."));
         for (Person p : sim.people) {
-            if (!p.alive || p.ageYears == 0) continue;
+            if (!p.alive || Realism.small(p)) continue;
             p.mind.hope = Mind.clamp(p.mind.hope - 10);
             p.mind.morale = Mind.clamp(p.mind.morale - 4);
             p.mind.remember("The day a plane flew over and did not see us.");
@@ -595,7 +595,7 @@ public final class OutsideWorld {
         Person best = null;
         double bestSkill = -1;
         for (Person q : sim.people) {
-            if (!q.alive || q.id == swimmer.id || q.ageYears == 0) continue;
+            if (!q.alive || q.id == swimmer.id || Realism.small(q)) continue;
             boolean near = q.activity == Types.Activity.FISH || q.location == Types.Place.BEACH;
             if (!near) continue;
             double s = q.skill(Types.Skill.SWIMMING);
@@ -609,7 +609,7 @@ public final class OutsideWorld {
     private static int othersInWater(Sim sim, Person p) {
         int n = 0;
         for (Person q : sim.people) {
-            if (!q.alive || q.id == p.id || q.ageYears == 0) continue;
+            if (!q.alive || q.id == p.id || Realism.small(q)) continue;
             if (q.activity == Types.Activity.FISH || q.location == Types.Place.BEACH) n++;
         }
         return n;

@@ -104,6 +104,7 @@ final class Facts {
     }
 
     static String doing(Person p) {
+        if (p.ageYears == 0 && p.motherId >= 0) return p.activity == Types.Activity.SLEEP ? "Asleep" : "In someone's arms";
         if (walking(p) && p.activity != Types.Activity.SLEEP) return "Walking";
         switch (p.activity) {
             case SLEEP: return "Asleep";
@@ -212,7 +213,7 @@ final class Facts {
         if (p.body.thirst < 20) return new Object[]{"Thirsty", Ui.AMBER, Ui.AMBER_BG};
         Person m = mourned(sim, p);
         if (m != null) return new Object[]{"Grieving", Ui.VIOLET_TEXT, Ui.VIOLET_BG};
-        if (p.pregnant) return new Object[]{"Expecting", Ui.GREEN, Ui.GREEN_BG};
+        if (p.pregnant && p.alive) return new Object[]{"Expecting", Ui.GREEN, Ui.GREEN_BG};
         if (p.motherId >= 0 && p.ageYears < 2) return new Object[]{"Born here", Ui.BLUE, Ui.BLUE_BG};
         return new Object[]{doing(p), Ui.SUB, Ui.RAISED};
     }

@@ -225,7 +225,7 @@ public final class CodexPeek {
         if (p.badKnees) traits.add("Bad knees");
         if (p.needsGlasses) traits.add("Needs glasses");
         if (p.quickTemper) traits.add("Quick temper");
-        if (p.pregnant) traits.add("Pregnant");
+        if (p.pregnant && p.alive) traits.add("Pregnant");
         if (p.mind.personality != null) {
             for (int i = 0; i < Math.min(3, p.mind.personality.habits.size()); i++) {
                 traits.add(p.mind.personality.habits.get(i));

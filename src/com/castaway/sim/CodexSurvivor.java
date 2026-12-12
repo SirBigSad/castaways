@@ -909,7 +909,7 @@ public final class CodexSurvivor {
         if (p.badKnees) traits.add("Bad knees");
         if (p.needsGlasses) traits.add("Needs glasses");
         if (p.quickTemper) traits.add("Quick temper");
-        if (p.pregnant) traits.add("Pregnant");
+        if (p.pregnant && p.alive) traits.add("Pregnant");
         if (p.mind.personality != null) {
             for (int i = 0; i < Math.min(3, p.mind.personality.habits.size()); i++) {
                 traits.add(p.mind.personality.habits.get(i));
@@ -1030,7 +1030,7 @@ public final class CodexSurvivor {
         locRow.addView(health);
         card.addView(locRow);
 
-        if (p.pregnant) {
+        if (p.pregnant && p.alive) {
             long dueDay = p.dueMinute >= 0 ? p.dueMinute / Sim.DAY_MINUTES + 1 : -1;
             card.addView(bodyText(ctx, "Expecting a baby"
                     + (dueDay > 0 ? " — due around day " + dueDay + "." : ".")));

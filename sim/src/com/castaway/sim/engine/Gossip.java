@@ -43,7 +43,7 @@ public final class Gossip {
 
     /** Maybe start a gossip from this person, right now. */
     public static void maybeGossip(Sim sim, Person teller) {
-        if (sim == null || teller == null || !teller.alive || teller.ageYears == 0) return;
+        if (sim == null || teller == null || !teller.alive || Realism.small(teller)) return;
         if (teller.activity == Types.Activity.SLEEP) return;
         if (Escape.isAway(sim, teller.id)) return;
         if (sim.elapsedMinutes - sim.relationships.lastGossipMinute < GOSSIP_COOLDOWN_MINUTES) return;
@@ -70,7 +70,7 @@ public final class Gossip {
         // Who is here to hear it? Awake, same place, not the subject.
         List<Person> listeners = new ArrayList<>();
         for (Person q : sim.people) {
-            if (!q.alive || q.ageYears == 0 || q.id == teller.id || q.id == about.id) continue;
+            if (!q.alive || Realism.small(q) || q.id == teller.id || q.id == about.id) continue;
             if (q.activity == Types.Activity.SLEEP) continue;
             if (q.location != teller.location) continue;
             if (Escape.isAway(sim, q.id)) continue;

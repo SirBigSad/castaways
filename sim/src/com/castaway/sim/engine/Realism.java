@@ -630,4 +630,67 @@ public final class Realism {
         if (sim.dayNumber() < 4) text = text.replace("hasn't eaten properly in days", "has hardly eaten since the wreck");
         return text;
     }
+
+    /** Too young to notice, find, witness, be asked or be told: under six. */
+    static boolean small(Person p) { return p == null || p.ageYears < 6; }
+
+    /** Too young for the camp's adult affairs (votes, trials, theft, factions, trade, watches): under thirteen. */
+    static boolean young(Person p) { return p == null || p.ageYears < 13; }
+
+    static String capFirst(String t) {
+        return t == null || t.isEmpty() ? t : Character.toUpperCase(t.charAt(0)) + t.substring(1);
+    }
+
+    /** An amount of food in words a person would use: never "0 meal" or "0.9103 meals". */
+    static String mealWords(double meals) {
+        if (meals < 0.75) return "less than a meal";
+        long n = Math.round(meals);
+        return n <= 1 ? "one meal" : n + " meals";
+    }
+
+    private static final java.util.regex.Pattern ONE_PLURAL = java.util.regex.Pattern.compile(
+            "(?<![\\d.,-])\\b(1) (meal|day|night|hour|week|month|year|shell|egg|crab|log|litre|gallon|time|harvest)s\\b");
+    private static final java.util.regex.Pattern LOWER_AFTER_STOP = java.util.regex.Pattern.compile("(?<=[a-z]{2}[.!?] )([a-z])");
+
+    /** Last tidy of any line on its way into the log: a capital to start, and after each full stop. */
+    static String tidy(String text) {
+        if (text == null || text.isEmpty()) return text;
+        if (Character.isLowerCase(text.charAt(0))) text = capFirst(text);
+        if (text.indexOf("1 ") >= 0) text = ONE_PLURAL.matcher(text).replaceAll("$1 $2");
+        if (text.indexOf(". ") < 0 && text.indexOf("! ") < 0 && text.indexOf("? ") < 0) return text;
+        java.util.regex.Matcher m = LOWER_AFTER_STOP.matcher(text);
+        StringBuffer sb = null;
+        while (m.find()) {
+            int at = m.start();
+            // "...just... what I do" and "3 a.m. and" are left alone
+            if (at >= 4 && text.charAt(at - 3) == '.') continue;
+            if (at >= 5 && (text.startsWith("a.m", at - 5) || text.startsWith("p.m", at - 5))) continue;
+            if (sb == null) sb = new StringBuffer();
+            m.appendReplacement(sb, m.group(1).toUpperCase(java.util.Locale.US));
+        }
+        if (sb == null) return text;
+        m.appendTail(sb);
+        return sb.toString();
+    }
+
+    /**
+     * The last guard on who a line can be about. The systems that pick people
+     * have their own age rules; this catches whatever slips past them.
+     */
+    static boolean oldEnoughFor(Person p, String category) {
+        if (p == null || !p.alive || p.motherId < 0 || p.ageYears >= 13 || category == null) return true;
+        int age = p.ageYears;
+        switch (category) {
+            case "birth": case "death": case "health": case "milestone": case "moment": case "daily":
+            case "weather": case "food": case "water":
+                return true;
+            case "thought": return age >= 1;
+            case "social": return age >= 2;
+            case "dream": case "dialogue": case "mind": return age >= 3;
+            case "discovery": case "shelter": case "fire": return age >= 6;
+            case "craft": case "skill": return age >= 8;
+            case "moral": case "faction": case "departure": return false;
+            default: return age >= 2;
+        }
+    }
 }

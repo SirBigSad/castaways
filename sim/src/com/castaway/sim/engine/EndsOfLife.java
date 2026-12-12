@@ -154,11 +154,13 @@ public final class EndsOfLife {
             if (!p.alive) continue;
             Development.Stage stage = Development.stageOf(p);
             if (stage == Development.Stage.TODDLER) {
-                maybePlay(sim, p);
+                if (p.ageYears >= 2) maybePlay(sim, p);
             } else if (stage == Development.Stage.CHILD) {
                 maybePlay(sim, p);
-                maybeChores(sim, p);
-                maybeBeTaught(sim, p);
+                if (p.ageYears >= 5) {
+                    maybeChores(sim, p);
+                    maybeBeTaught(sim, p);
+                }
             } else if (stage == Development.Stage.TEEN) {
                 maybeRebel(sim, p);
                 maybeFirstLove(sim, p);

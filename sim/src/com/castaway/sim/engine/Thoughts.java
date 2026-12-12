@@ -1478,7 +1478,7 @@ public final class Thoughts {
             "A month ago I didn't know how to {skill}. Now my hands just know. I'm not the person who washed up on this beach.",
             "I used to be useless at this. Now the others ask me to {skill}. I don't know whether to be proud or scared of what that means.",
             "I used to watch the others {skill} and think: that's not me. Now it is me. It is, and I don't know when it became me.",
-            "I used to think {skill} was something other people did. Now I do it, and it is just... what I do.",
+            "I used to think only other people could {skill}. Now I do it, and it is just... what I do.",
             "The first time I tried to {skill}, I failed. The tenth time, I did not. That is the whole story."};
         if ("recovery".equals(detail)) return new String[]{
             "I almost gave up. I was so close I could feel it letting go. And then I didn't. I don't know what changed. I just know I'm still here.",

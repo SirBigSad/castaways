@@ -39,7 +39,7 @@ public final class Beliefs {
      *  Also fades old beliefs a little — a belief nobody has fed in
      *  weeks loosens its grip. */
     public static void reflectNightly(Sim sim, Person p) {
-        if (sim == null || p == null || !p.alive || p.ageYears == 0) return;
+        if (sim == null || p == null || !p.alive || Realism.small(p)) return;
         Mind m = p.mind;
         // Old beliefs fade slowly (durable, not permanent).
         for (Belief b : m.beliefs) b.strength = Mind.clamp(b.strength - 0.5);

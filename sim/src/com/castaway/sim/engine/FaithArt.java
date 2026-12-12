@@ -225,7 +225,7 @@ public final class FaithArt {
         noteDeaths(sim, now);
         noteBirths(sim, now);
         for (Person p : new ArrayList<>(sim.people)) {
-            if (!p.alive || p.ageYears == 0) continue;
+            if (!p.alive || Realism.small(p)) continue;
             maybePray(sim, p);
             maybeDoubt(sim, p);
             maybeCarve(sim, p);
@@ -416,7 +416,7 @@ public final class FaithArt {
             // v1.7.4 sleep coherence: the builder must be awake — a
             // shrine is not built by someone asleep. Retries daily
             // within the window if nobody awake qualifies.
-            if (q.alive && q.ageYears > 0 && q.activity != Types.Activity.SLEEP
+            if (q.alive && !Realism.small(q) && q.activity != Types.Activity.SLEEP
                     && q.affinityTo(dead.id) >= 10) { builder = q; break; }
         }
         if (builder == null) return;
@@ -478,12 +478,12 @@ public final class FaithArt {
         Person tender = null;
         for (Person q : sim.people) {
             // v1.7.4 sleep coherence: the tender must be awake.
-            if (q.alive && q.ageYears > 0 && q.activity != Types.Activity.SLEEP
+            if (q.alive && !Realism.small(q) && q.activity != Types.Activity.SLEEP
                     && q.location == shrine.place) { tender = q; break; }
         }
         if (tender == null) {
             for (Person q : sim.people) {
-                if (q.alive && q.ageYears > 0 && q.activity != Types.Activity.SLEEP) { tender = q; break; }
+                if (q.alive && !Realism.small(q) && q.activity != Types.Activity.SLEEP) { tender = q; break; }
             }
         }
         if (tender == null) return;
@@ -507,7 +507,7 @@ public final class FaithArt {
         }
         if (shrinePlaces.isEmpty()) return;
         for (Person p : sim.people) {
-            if (!p.alive || p.ageYears == 0) continue;
+            if (!p.alive || Realism.small(p)) continue;
             if (!shrinePlaces.contains(p.location)) continue;
             if (!sim.faithArtRng.chance(0.20)) continue;
             p.mind.hope = Mind.clamp(p.mind.hope + 1);
@@ -599,7 +599,7 @@ public final class FaithArt {
         if (Escape.isAway(sim, p.id)) return;
         Person wearer = null;
         for (Person q : sim.people) {
-            if (q.alive && q.ageYears > 0 && !jewelry.containsKey(q.id)
+            if (q.alive && !Realism.small(q) && !jewelry.containsKey(q.id)
                     && !Escape.isAway(sim, q.id)) { wearer = q; break; }
         }
         if (wearer == null) return;
@@ -773,7 +773,7 @@ public final class FaithArt {
         List<Person> adults = new ArrayList<>();
         List<Person> awake = new ArrayList<>();
         for (Person p : sim.people) {
-            if (p.alive && p.ageYears > 0 && (exclude == null || p.id != exclude.id)
+            if (p.alive && !Realism.small(p) && (exclude == null || p.id != exclude.id)
                     && !Escape.isAway(sim, p.id)) {
                 adults.add(p);
                 if (p.activity != Types.Activity.SLEEP) awake.add(p);

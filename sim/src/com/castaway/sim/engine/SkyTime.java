@@ -341,8 +341,8 @@ public final class SkyTime {
         nextMeteorDay = day + METEOR_GAP_MIN + sim.skyTimeRng.nextInt(METEOR_GAP_SPAN);
         sim.log(sim.elapsedMinutes, EventLog.WEATHER, -1, Phrasing.pick(sim,
                 "Last night the sky fell in streaks — " + lastShowerName + ", dozens of shooting stars, one after another, like the sky was shedding.",
-                "The " + lastShowerName + " came last night: meteors by the handful, bright and fast, gone before you could wish on them.",
-                "Last night the stars rained. " + lastShowerName + " — the camp lay on the sand and counted, and lost count, and kept watching.",
+                Realism.capFirst(lastShowerName) + " came last night: meteors by the handful, bright and fast, gone before you could wish on them.",
+                "Last night the stars rained. " + Realism.capFirst(lastShowerName) + " — the camp lay on the sand and counted, and lost count, and kept watching.",
                 "Meteors all last night, thick as rain — " + lastShowerName + ". Someone said each one was a soul going home. Nobody laughed.",
                 "The sky put on a show last night: " + lastShowerName + ", streak after streak, the whole dark full of falling light.",
                 "Last night the meteors came in waves — " + lastShowerName + ". The camp stayed up late and watched the sky burn, a little at a time."));
@@ -355,9 +355,9 @@ public final class SkyTime {
         showerNightsLeft--;
         if (showerNightsLeft == 0) {
             sim.log(sim.elapsedMinutes, EventLog.WEATHER, -1, Phrasing.pick(sim,
-                    "The " + lastShowerName + " is over — last night only a few stray meteors, and then the sky went back to its usual stars.",
-                    "The shower has passed. The " + lastShowerName + " burned itself out over " + (lastShowerDay >= 0 ? "three nights" : "its nights") + " and the sky is quiet again.",
-                    "No more meteors last night. The " + lastShowerName + " is done, and the camp is back to watching the ordinary stars."));
+                    Realism.capFirst(lastShowerName) + " is over — last night only a few stray meteors, and then the sky went back to its usual stars.",
+                    "The shower has passed. " + Realism.capFirst(lastShowerName) + " burned itself out over " + (lastShowerDay >= 0 ? "three nights" : "its nights") + " and the sky is quiet again.",
+                    "No more meteors last night. " + Realism.capFirst(lastShowerName) + " is done, and the camp is back to watching the ordinary stars."));
         }
     }
 
@@ -782,7 +782,7 @@ public final class SkyTime {
     private static List<Person> awakeAdults(Sim sim) {
         List<Person> out = new ArrayList<>();
         for (Person p : sim.people) {
-            if (p.alive && p.ageYears > 0 && p.activity != Types.Activity.SLEEP) out.add(p);
+            if (p.alive && !Realism.small(p) && p.activity != Types.Activity.SLEEP) out.add(p);
         }
         return out;
     }

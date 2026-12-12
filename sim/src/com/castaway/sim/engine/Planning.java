@@ -123,7 +123,7 @@ public final class Planning {
 
     /** True when this person is below their reserve and could stash. */
     public static boolean shouldStash(Sim sim, Person p) {
-        if (!p.alive || p.ageYears == 0) return false;
+        if (!p.alive || Realism.young(p)) return false;
         if (sim.dayNumber() < 3) return false; // v2.0 first days: not on the first days ashore. (Tried 10: the reserve turned out to be the camp's only buffer, and one island in twelve starved in week three.)
         if (p.body.hunger < 55) return false; // do not starve yourself to stash
         if (personalMealsOf(sim, p) >= reserveTarget(sim, p)) return false;

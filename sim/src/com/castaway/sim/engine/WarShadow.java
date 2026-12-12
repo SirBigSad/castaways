@@ -429,7 +429,7 @@ public final class WarShadow {
         double median = sim.civilization.medianStanding(sim);
         double top = -1;
         for (Person p : sim.people) {
-            if (!p.alive || p.ageYears == 0) continue;
+            if (!p.alive || Realism.young(p)) continue;
             double s = sim.civilization.standingOf(sim, p);
             if (s > top) top = s;
         }
@@ -441,7 +441,7 @@ public final class WarShadow {
         Person top = null;
         double topStanding = -1;
         for (Person p : sim.people) {
-            if (!p.alive || p.ageYears == 0) continue;
+            if (!p.alive || Realism.young(p)) continue;
             double s = sim.civilization.standingOf(sim, p);
             if (s > topStanding) { topStanding = s; top = p; }
         }
@@ -462,7 +462,7 @@ public final class WarShadow {
         Person witness = null;
         double lowStanding = Double.MAX_VALUE;
         for (Person p : sim.people) {
-            if (!p.alive || p.ageYears == 0 || p.id == top.id) continue;
+            if (!p.alive || Realism.young(p) || p.id == top.id) continue;
             if (p.activity == Types.Activity.SLEEP) continue;
             double s = sim.civilization.standingOf(sim, p);
             if (s < lowStanding) { lowStanding = s; witness = p; }

@@ -836,7 +836,7 @@ public final class Ecology {
      *  Null when nobody is up; callers fall back to a camp-level line. */
     private static Person awakeAdult(Sim sim) {
         for (Person p : sim.people) {
-            if (p.alive && p.ageYears > 0 && p.activity != Types.Activity.SLEEP) return p;
+            if (p.alive && !Realism.small(p) && p.activity != Types.Activity.SLEEP) return p;
         }
         return null;
     }
@@ -844,7 +844,7 @@ public final class Ecology {
     /** An awake adult with a skill at least at the given level, else null. */
     private static Person awakeAdultWithSkill(Sim sim, Types.Skill skill, double level) {
         for (Person p : sim.people) {
-            if (p.alive && p.ageYears > 0 && p.activity != Types.Activity.SLEEP
+            if (p.alive && !Realism.small(p) && p.activity != Types.Activity.SLEEP
                     && p.skill(skill) >= level) return p;
         }
         return null;
@@ -891,7 +891,7 @@ public final class Ecology {
         // The butcher is whoever is working the whale today: the first
         // awake adult. Display-only, so no state is kept for it.
         for (Person p : sim.people) {
-            if (p.alive && p.ageYears > 0 && p.activity != Types.Activity.SLEEP) return p.id;
+            if (p.alive && !Realism.small(p) && p.activity != Types.Activity.SLEEP) return p.id;
         }
         return -1;
     }

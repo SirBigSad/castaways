@@ -588,7 +588,7 @@ final class Screens {
         if (here) {
             Person m = Facts.mourned(sim, p);
             if (m != null) chips.add(bigChip(c, "Grieving " + m.firstName, Ui.VIOLET_TEXT, Ui.VIOLET_BG));
-            if (p.pregnant) chips.add(bigChip(c, "Expecting", Ui.GREEN, Ui.GREEN_BG));
+            if (p.pregnant && p.alive) chips.add(bigChip(c, "Expecting", Ui.GREEN, Ui.GREEN_BG));
             int shown = 0;
             for (BodyCondition bc : p.body.conditions) {
                 if (shown >= 2) break;

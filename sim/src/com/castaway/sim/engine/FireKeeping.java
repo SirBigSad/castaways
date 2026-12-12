@@ -216,7 +216,7 @@ public final class FireKeeping {
         Person best = null;
         double bestSkill = -1;
         for (Person p : sim.people) {
-            if (!p.alive || p.ageYears == 0) continue;
+            if (!p.alive || Realism.small(p)) continue;
             if (p.activity == Types.Activity.SLEEP) continue;
             if (p.location != Types.Place.BEACH) continue;
             double sk = p.skill(Types.Skill.FIRE_MAKING);

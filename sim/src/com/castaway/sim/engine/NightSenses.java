@@ -589,7 +589,27 @@ public final class NightSenses {
         // SIGNAL_POINT
         "The signal point smells of wind and salt spray, and up here the sea is everywhere, with nothing between you and the horizon.",
         // DEEP_JUNGLE
-        "The deep jungle smells of rot and flowers, thicker even than the jungle at camp, and the dark between the trees is total."
+        "The deep jungle smells of rot and flowers, thicker even than the jungle at camp, and the dark between the trees is total.",
+        // LAGOON
+        "The lagoon smells of warm salt and weed, and the water lies flat and pale inside the reef, where the surf is only a far-off hush.",
+        // BIRD_ROCKS
+        "The bird rocks smell sharp and chalky, and the noise never stops: thousands of wings and voices over the white-streaked stone.",
+        // BAMBOO_GROVE
+        "The bamboo grove smells green and dry, and the tall stems knock together in the wind like slow, hollow drums.",
+        // IRONWOOD_STAND
+        "The ironwood stand smells of resin and deep shade, and the old trunks stand close and still, with hardly a sound under them.",
+        // SWAMP
+        "The swamp smells of black mud and standing water, and the air hums with insects over pools that never quite move.",
+        // LAKE
+        "The lake smells of fresh water and wet reeds, and it lies wide and quiet in the hills, with fish rings spreading on its surface.",
+        // HIGH_PEAK
+        "The high peak smells of cold stone and thin air, and from here the whole island is laid out below, ringed with white surf.",
+        // NORTH_REEF
+        "The north reef smells of salt and wet coral, and the swell breaks along it in a long white line, loud even on a calm day.",
+        // SEA_CAVES
+        "The sea caves smell of kelp and cold rock, and the swell booms and sighs in the dark hollows with every wave.",
+        // ISLET
+        "The islet smells of dry sand and seabirds, a low scrap of ground with the sea all round it and the big island across the water.",
     };
 
     /** What a place smells and sounds like, today. Deterministic on place and live state (no RNG). */

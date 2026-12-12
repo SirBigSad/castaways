@@ -181,7 +181,7 @@ public final class SaltAndPreserving {
         if (now - lastDryLogMinute > Sim.DAY_MINUTES) {
             lastDryLogMinute = now;
             sim.log(now, EventLog.FOOD, p.id,
-                    p.firstName + " hung " + meals + " meal" + (meals > 1 ? "s" : "") + " worth of food on the drying rack"
+                    p.firstName + " hung " + Realism.mealWords(meals) + " worth of food on the drying rack"
                     + (salted ? ", rubbed with salt. It will keep for weeks." : ". It will keep for days now."));
         }
     }

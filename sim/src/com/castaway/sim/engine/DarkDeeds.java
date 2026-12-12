@@ -231,7 +231,7 @@ public final class DarkDeeds {
         long now = sim.elapsedMinutes;
         if (sim.island.totalMeals(now) <= 0 && noPersonalStores(sim)) return;
         for (Person thief : new ArrayList<>(sim.alivePeople())) {
-            if (thief.ageYears == 0) continue;
+            if (Realism.young(thief)) continue;
             if (thief.body.hunger > 35) continue;
             if (now - lastTheftMinute.getOrDefault(thief.id, -100000L) < 3L * Sim.DAY_MINUTES) continue;
             // Conscience gates it: kind, loyal people almost never steal;
@@ -267,7 +267,7 @@ public final class DarkDeeds {
         Person best = null;
         double most = 1;
         for (Person p : sim.people) {
-            if (!p.alive || p.id == thief.id || p.ageYears == 0) continue;
+            if (!p.alive || p.id == thief.id || Realism.small(p)) continue;
             double have = sim.planning.personalMeals(p);
             if (have > most && thief.affinityTo(p.id) < 0) { most = have; best = p; }
         }
@@ -336,7 +336,7 @@ public final class DarkDeeds {
      *  the theft goes unobserved, which trySteal already handles. */
     private Person findWitness(Sim sim, Person thief) {
         for (Person q : sim.people) {
-            if (!q.alive || q.id == thief.id || q.ageYears == 0) continue;
+            if (!q.alive || q.id == thief.id || Realism.small(q)) continue;
             if (q.activity == Types.Activity.SLEEP) continue;
             if (q.location == thief.location && sim.rng.chance(0.3)) return q;
         }
@@ -369,7 +369,7 @@ public final class DarkDeeds {
      *  carrying a heavy stick. */
     private void tryFashionWeapon(Sim sim) {
         for (Person p : new ArrayList<>(sim.alivePeople())) {
-            if (p.ageYears == 0) continue;
+            if (Realism.young(p)) continue;
             if (hasWeapon(sim, p)) continue;
             boolean threatened = p.mind.personality.anger > 55
                     || p.mind.fear > 60
@@ -406,7 +406,7 @@ public final class DarkDeeds {
         if (now - lastMurderMinute < 180L * Sim.DAY_MINUTES) return;
         if (unsolvedVictimId >= 0) return; // one unsolved killing at a time
         for (Person attacker : new ArrayList<>(sim.alivePeople())) {
-            if (attacker.ageYears == 0) continue;
+            if (Realism.young(attacker)) continue;
             // v2.0 violence pass (Pedro, 2026-12-09: "keep it but make it
             // rare"): only a grown adult ever kills. No new draw.
             if (!Development.isAdult(attacker)) continue;
@@ -418,7 +418,7 @@ public final class DarkDeeds {
             if (attacker.exiled) continue;
             if (!hasWeapon(sim, attacker)) continue;
             for (Person victim : new ArrayList<>(sim.alivePeople())) {
-                if (victim.ageYears == 0 || victim.id == attacker.id) continue;
+                if (Realism.small(victim) || victim.id == attacker.id) continue;
                 if (victim.pregnant) continue;
                 // v2.0 violence pass: a child is never the victim.
                 if (!Development.isAdult(victim)) continue;
@@ -451,7 +451,7 @@ public final class DarkDeeds {
         // Witnesses: others at the same place who happen to see it.
         List<Person> witnesses = new ArrayList<>();
         for (Person q : sim.people) {
-            if (!q.alive || q.id == attacker.id || q.id == victim.id || q.ageYears == 0) continue;
+            if (!q.alive || q.id == attacker.id || q.id == victim.id || Realism.small(q)) continue;
             if (q.location == victim.location && sim.rng.chance(0.5)) witnesses.add(q);
         }
         if (!witnesses.isEmpty()) {

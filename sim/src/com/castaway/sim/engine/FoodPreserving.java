@@ -158,7 +158,7 @@ public final class FoodPreserving {
         Person best = null;
         double bestSkill = -1;
         for (Person p : sim.people) {
-            if (!p.alive || p.ageYears == 0) continue;
+            if (!p.alive || Realism.young(p)) continue;
             if (p.activity == Types.Activity.SLEEP) continue;
             if (p.location != Types.Place.BEACH) continue;
             double sk = p.skill(Types.Skill.PRESERVING);
@@ -231,6 +231,7 @@ public final class FoodPreserving {
         }
         if (oldest == null) return false;
         int meals = (int) Math.min(Math.min(oldest.meals, FETCH_PER_DAY), FETCH_BELOW_MEALS - beachMeals);
+        if (meals < 1) return false;
         if (meals <= 0) return false;
         if (meals >= oldest.meals) {
             oldest.cached = false;
@@ -248,9 +249,9 @@ public final class FoodPreserving {
         if (now - lastPreserveLogMinute > 3 * Sim.DAY_MINUTES) {
             lastPreserveLogMinute = now;
             sim.log(now, EventLog.FOOD, actor.id, dayTag(sim, Phrasing.pickLog(sim, sim.foodPreserveRng,
-                    actor.firstName + " went back to the cave and fetched " + meals + " meal" + (meals > 1 ? "s" : "") + " out of the cache. The beach store was running low.",
-                    actor.firstName + " brought " + meals + " meal" + (meals > 1 ? "s" : "") + " back from the cave cache — the stores needed it more than the dark did.",
-                    actor.firstName + " dug into the cave cache for " + meals + " meal" + (meals > 1 ? "s" : "") + ". That is what it was put by for.")));
+                    actor.firstName + " went back to the cave and fetched " + Realism.mealWords(meals) + " out of the cache. The beach store was running low.",
+                    actor.firstName + " brought " + Realism.mealWords(meals) + " back from the cave cache — the stores needed it more than the dark did.",
+                    actor.firstName + " dug into the cave cache for " + Realism.mealWords(meals) + ". That is what it was put by for.")));
         }
         return true;
     }
@@ -268,7 +269,7 @@ public final class FoodPreserving {
         FoodItem raw = null;
         for (FoodItem f : sim.island.foodStores) {
             if ((f.kind == Types.FoodKind.FISH_RAW || f.kind == Types.FoodKind.MEAT)
-                    && !f.dried && !f.smoked && !f.salted && !f.potted && f.meals > 0
+                    && !f.dried && !f.smoked && !f.salted && !f.potted && f.meals >= 1
                     && !f.isSpoiled(now) && f.place == Types.Place.BEACH) {
                 raw = f;
                 break;
@@ -315,9 +316,9 @@ public final class FoodPreserving {
         if (now - lastPreserveLogMinute > 3 * Sim.DAY_MINUTES) {
             lastPreserveLogMinute = now;
             sim.log(now, EventLog.FOOD, actor.id, dayTag(sim, Phrasing.pickLog(sim, sim.foodPreserveRng,
-                    actor.firstName + " smoked " + meals + " meal" + (meals > 1 ? "s" : "") + " of fish over the fire. It will keep for weeks now, hung up out of the damp.",
-                    actor.firstName + " hung meat in the smoke until it was dark and dry. " + meals + " meal" + (meals > 1 ? "s" : "") + " put by for the lean days.",
-                    actor.firstName + " smoked the morning's catch slow and low. " + meals + " meal" + (meals > 1 ? "s" : "") + " worth, keeping now instead of turning.")));
+                    actor.firstName + " smoked " + Realism.mealWords(meals) + " of fish over the fire. It will keep for weeks now, hung up out of the damp.",
+                    actor.firstName + " hung meat in the smoke until it was dark and dry. " + Realism.capFirst(Realism.mealWords(meals)) + " put by for the lean days.",
+                    actor.firstName + " smoked the morning's catch slow and low. " + Realism.capFirst(Realism.mealWords(meals)) + " worth, keeping now instead of turning.")));
         }
         return true;
     }
@@ -347,6 +348,7 @@ public final class FoodPreserving {
         if (raw == null) return false;
         int room = (int) Math.max(0, CACHE_CAP_MEALS - cachedMeals(sim));
         int meals = (int) Math.min(Math.min(raw.meals, CACHE_PER_DAY), room);
+        if (meals < 1) return false;
         if (meals <= 0) return false;
         long base = raw.expiryMinute - now;
         long kept = now + Math.max(3 * Sim.DAY_MINUTES, (long) (base * CACHED_MULTIPLIER));
@@ -368,9 +370,9 @@ public final class FoodPreserving {
         if (now - lastPreserveLogMinute > 3 * Sim.DAY_MINUTES) {
             lastPreserveLogMinute = now;
             sim.log(now, EventLog.FOOD, actor.id, dayTag(sim, Phrasing.pickLog(sim, sim.foodPreserveRng,
-                    actor.firstName + " buried " + meals + " meal" + (meals > 1 ? "s" : "") + " of food in the cool dark of the cave, wrapped in leaves. It will keep there.",
-                    actor.firstName + " put " + meals + " meal" + (meals > 1 ? "s" : "") + " away in the cave cache, under stones, where the heat cannot reach it.",
-                    actor.firstName + " carried food back to the cave and hid it in the dark, " + meals + " meal" + (meals > 1 ? "s" : "") + " worth, for when the fishing is bad.")));
+                    actor.firstName + " buried " + Realism.mealWords(meals) + " of food in the cool dark of the cave, wrapped in leaves. It will keep there.",
+                    actor.firstName + " put " + Realism.mealWords(meals) + " away in the cave cache, under stones, where the heat cannot reach it.",
+                    actor.firstName + " carried food back to the cave and hid it in the dark, " + Realism.mealWords(meals) + " worth, for when the fishing is bad.")));
         }
         return true;
     }
@@ -392,7 +394,7 @@ public final class FoodPreserving {
         if (oldest.meals <= 0) sim.island.foodStores.remove(oldest);
         cachesRaided++;
         cacheMealsLost += lost;
-        if (now - lastRaidLogMinute > 3 * Sim.DAY_MINUTES) {
+        if (lost >= 1 && now - lastRaidLogMinute > 3 * Sim.DAY_MINUTES) {
             lastRaidLogMinute = now;
             sim.log(now, EventLog.FOOD, -1, dayTag(sim, Phrasing.pickLog(sim, sim.foodPreserveRng,
                     "Something got into the cave cache in the night — rats, or crabs. " + lost + " meal" + (lost > 1 ? "s" : "") + " gone.",

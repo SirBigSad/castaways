@@ -467,7 +467,7 @@ public final class ProbeV20Phase2c {
             check(Math.abs(s.island.resource(Types.Resource.FIBRE) - (fibre0 - 1)) < 1e-9,
                     "second tending of the same bandaged wound costs 0 fibre (got " + s.island.resource(Types.Resource.FIBRE) + ")");
             check(cut.severity < sev1, "second tending still relieves severity (got " + cut.severity + ")");
-            check(WoundCare.worstUntendedWound(patient) != null,
+            check(WoundCare.worstUntendedWound(s.elapsedMinutes, patient) != null,
                     "the rinsed wound still counts as untended until clean water washes it");
         } catch (Throwable t) {
             failures++;

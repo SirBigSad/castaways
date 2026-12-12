@@ -481,7 +481,7 @@ public final class SeaSky {
         Person best = null;
         double bestSkill = -1;
         for (Person p : sim.people) {
-            if (!p.alive || p.ageYears == 0 || p.activity == Types.Activity.SLEEP) continue;
+            if (!p.alive || Realism.young(p) || p.activity == Types.Activity.SLEEP) continue;
             double s = p.skill(Types.Skill.SWIMMING);
             if (best == null || s > bestSkill) { best = p; bestSkill = s; }
         }
@@ -491,7 +491,7 @@ public final class SeaSky {
     /** Another awake adult to hold the rope (lowest id), or null. */
     private Person bestHelper(Sim sim, Person diver) {
         for (Person p : sim.people) {
-            if (p.alive && p.ageYears > 0 && p.id != diver.id && p.activity != Types.Activity.SLEEP) return p;
+            if (p.alive && !Realism.small(p) && p.id != diver.id && p.activity != Types.Activity.SLEEP) return p;
         }
         return null;
     }
@@ -617,7 +617,7 @@ public final class SeaSky {
     private Person randomAwakeAdult(Sim sim) {
         List<Person> awake = new ArrayList<>();
         for (Person p : sim.people) {
-            if (p.alive && p.ageYears > 0 && p.activity != Types.Activity.SLEEP) awake.add(p);
+            if (p.alive && !Realism.small(p) && p.activity != Types.Activity.SLEEP) awake.add(p);
         }
         if (awake.isEmpty()) return null;
         return awake.get(sim.seaSkyRng.nextInt(awake.size()));

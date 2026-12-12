@@ -1201,7 +1201,7 @@ public final class Aliveness {
         // v1.7.3 sleep coherence: the choke point — no exchange may be
         // generated with a sleeping speaker or listener, whatever the caller.
         if (a.activity == Types.Activity.SLEEP || b.activity == Types.Activity.SLEEP) return false;
-        if (a.ageYears == 0 || b.ageYears == 0) return false; // babies cannot talk yet
+        if (a.ageYears < 3 || b.ageYears < 3) return false; // the very small cannot hold up their end yet
         long now = sim.elapsedMinutes;
         String lastPairText = lastPairExchangeText(sim, a.id, b.id);
         if (lastPairText != null) {

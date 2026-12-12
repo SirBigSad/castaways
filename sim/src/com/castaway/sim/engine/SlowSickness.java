@@ -279,7 +279,7 @@ public final class SlowSickness {
         // Someone at the beach may notice the sea has turned.
         if (bloomActive && !bloomKnown) {
             for (Person p : sim.people) {
-                if (!p.alive || p.ageYears == 0) continue;
+                if (!p.alive || Realism.small(p)) continue;
                 if (p.location == Types.Place.BEACH && sim.rng.chance(0.02)) {
                     bloomKnown = true;
                     sim.log(now, EventLog.WEATHER, p.id, Maturity.var(sim,

@@ -117,7 +117,7 @@ public final class Calendar {
                 String who = rememberer == null ? "Someone" : rememberer.firstName;
                 sim.log(sim.elapsedMinutes, EventLog.MILESTONE, p.id,
                         "It has been " + (years == 1 ? "a year" : years + " years")
-                        + " since " + p.firstName + " died. " + who + " put a shell on their grave.");
+                        + " since " + p.firstName + " died. " + who + " put a shell on the grave.");
             }
         }
     }

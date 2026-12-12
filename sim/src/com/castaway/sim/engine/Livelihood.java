@@ -607,11 +607,11 @@ public final class Livelihood {
             lastPotLogMinute = now;
             int who = actor == null ? -1 : actor.id;
             String name = actor == null ? "Someone" : actor.firstName;
-            String m = meals == (int) meals ? Integer.toString((int) meals) : Double.toString(meals);
+            String m = Realism.mealWords(meals);
             sim.log(now, EventLog.FOOD, who, dayTag(sim, Phrasing.pickLog(sim, sim.phase2cRng,
-                    name + " sealed " + m + " meal" + (meals == 1 ? "" : "s") + " into a storage pot, lidded tight. It will keep twice as long now.",
-                    "Food went into a storage pot today — " + m + " meal" + (meals == 1 ? "" : "s") + ", sealed under a clay lid against the air.",
-                    name + " put " + m + " meal" + (meals == 1 ? "" : "s") + " away in a storage pot, where the air cannot get at it.")));
+                    name + " sealed " + m + " into a storage pot, lidded tight. It will keep twice as long now.",
+                    "Food went into a storage pot today — " + m + ", sealed under a clay lid against the air.",
+                    name + " put " + m + " away in a storage pot, where the air cannot get at it.")));
         }
         return true;
     }
@@ -931,7 +931,7 @@ public final class Livelihood {
             if (harvestYear >= 0 && !plots.isEmpty() && harvestThisYear < FAMINE_MEALS) {
                 famineYears++;
                 for (Person p : sim.people) {
-                    if (!p.alive || p.ageYears == 0) continue;
+                    if (!p.alive || Realism.small(p)) continue;
                     p.mind.hope = Mind.clamp(p.mind.hope - 5);
                     p.mind.morale = Mind.clamp(p.mind.morale - 5);
                 }

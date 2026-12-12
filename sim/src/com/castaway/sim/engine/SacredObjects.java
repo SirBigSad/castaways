@@ -253,7 +253,7 @@ public final class SacredObjects {
     private List<Person> awakeAdults(Sim sim) {
         List<Person> out = new ArrayList<>();
         for (Person p : sim.people) {
-            if (p.alive && p.ageYears > 0 && p.activity != Types.Activity.SLEEP && !p.exiled) out.add(p);
+            if (p.alive && !Realism.young(p) && p.activity != Types.Activity.SLEEP && !p.exiled) out.add(p);
         }
         out.sort((a, b) -> Integer.compare(a.id, b.id));
         return out;
@@ -564,7 +564,7 @@ public final class SacredObjects {
         Person dearest = null;
         double bestAffinity = Double.NEGATIVE_INFINITY;
         for (Person p : sim.people) {
-            if (!p.alive || p.ageYears == 0 || p.exiled) continue;
+            if (!p.alive || Realism.young(p) || p.exiled) continue;
             double a = p.affinityTo(keeperId);
             if (dearest == null || a > bestAffinity || (a == bestAffinity && p.id < dearest.id)) {
                 dearest = p; bestAffinity = a;
@@ -574,7 +574,7 @@ public final class SacredObjects {
         // Anyone living and old enough, oldest first.
         Person oldest = null;
         for (Person p : sim.people) {
-            if (!p.alive || p.ageYears == 0) continue;
+            if (!p.alive || Realism.small(p)) continue;
             if (oldest == null || p.ageYears > oldest.ageYears
                     || (p.ageYears == oldest.ageYears && p.id < oldest.id)) oldest = p;
         }

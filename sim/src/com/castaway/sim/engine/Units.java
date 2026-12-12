@@ -62,7 +62,8 @@ public final class Units {
 
     /** Metres to feet, one decimal ("1.6 ft"). */
     public static String feet(double metres) {
-        return String.format(java.util.Locale.US, "%.1f", metres * 3.28084) + " ft";
+        double ft = metres * 3.28084;
+        return (ft >= 10 || Math.abs(ft - Math.round(ft)) < 0.05 ? Long.toString(Math.round(ft)) : String.format(java.util.Locale.US, "%.1f", ft)) + " ft";
     }
 
     /** Centimetres to whole inches ("23 in"). */

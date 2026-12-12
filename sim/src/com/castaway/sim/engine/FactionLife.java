@@ -68,7 +68,7 @@ public final class FactionLife {
         long now = sim.elapsedMinutes;
         List<Person> unaffiliated = new ArrayList<>();
         for (Person p : sim.alivePeople()) {
-            if (p.ageYears == 0) continue;
+            if (Realism.young(p)) continue;
             if (Faction.of(sim, p) == null) unaffiliated.add(p);
         }
         if (unaffiliated.isEmpty()) return;
