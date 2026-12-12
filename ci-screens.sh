@@ -68,6 +68,6 @@ stt "Getting off the island"; shot 19-ref-escape; up; shot 19b-ref-escape-b; bk
 stt "Numbers"; shot 20-ref-numbers; bk
 stt "Weather and seasons"; shot 21-ref-weather; bk
 top; shot 14b-more-top
-adb shell input swipe 540 700 540 1900 300; sleep 2; tt "Search people, places and events"; adb shell input text "fire"; sleep 3; shot 15-search
+adb shell input swipe 540 700 540 1900 300; sleep 2; tt "Search people, places and events"; adb shell input tap 540 400; sleep 2; adb shell input text "fire"; sleep 4; shot 15-search; bk; bk; fg
 adb logcat -d -s MainActivity:* AndroidRuntime:E SimStore:* | tail -60 > shots/log.txt
 ls -la shots

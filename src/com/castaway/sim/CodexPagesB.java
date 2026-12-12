@@ -394,23 +394,23 @@ public final class CodexPagesB {
                     + e.raftStage + " of " + Escape.RAFT_STAGES
                     + " (quality " + (int) e.raftQuality + "%).");
             if (!e.raftBuilderIds.isEmpty()) {
-                StringBuilder builders = new StringBuilder("Being built by ");
+                // Everyone who has put work into it, living and here first; the dead are named as such.
+                List<String> hands = new ArrayList<>(), gone = new ArrayList<>();
                 for (int i = 0; i < e.raftBuilderIds.size(); i++) {
                     Person p = sim.getPerson(e.raftBuilderIds.get(i));
-                    if (i > 0) {
-                        builders.append(", ");
-                    }
-                    builders.append(p == null ? "someone" : p.firstName);
+                    if (p == null) continue;
+                    (p.alive && !p.departed ? hands : gone).add(p.firstName);
                 }
-                raftLines.add(builders.append(".").toString());
+                if (!hands.isEmpty()) raftLines.add("Worked on by " + Facts.join(hands) + ".");
+                if (!gone.isEmpty()) raftLines.add(Facts.join(gone) + " worked on it too, before " + (gone.size() == 1 ? "leaving us" : "they were gone") + ".");
             }
         } else {
             raftLines.add("No raft yet.");
         }
-        raftLines.add(e.raftsStarted + " raft(s) started, "
-                + e.raftsCompleted + " finished, " + e.launchesAttempted + " launch(es): "
-                + e.launchesDeparted + " sailed away, " + e.launchesLost + " lost at sea, "
-                + e.launchesReturned + " came back, " + e.seaDeaths + " died at sea.");
+        raftLines.add(count(e.raftsStarted, "raft") + " started, " + e.raftsCompleted + " finished. "
+                + (e.launchesAttempted == 0 ? "None has put to sea."
+                : count(e.launchesAttempted, "launch") + ": " + e.launchesDeparted + " sailed away, " + e.launchesLost
+                + " lost at sea, " + e.launchesReturned + " came back, " + e.seaDeaths + " died at sea."));
         content.addView(cardWithLines(context, raftLines));
 
         addSection(content, context, "Signal fire & SOS");
@@ -2952,7 +2952,7 @@ public final class CodexPagesB {
         info.add(row("Households formed", String.valueOf(pf.householdsFormed)));
         info.add(row("Households ended", String.valueOf(pf.householdsEnded)));
         info.add(row("Children born into households", String.valueOf(pf.childrenBornInHouseholds)));
-        info.add(row("Pairings nudged closer", String.valueOf(pf.pairingsNudged)));
+        info.add(row("Times two people were drawn closer", String.valueOf(pf.pairingsNudged)));
         info.add(row("Island-born adults", String.valueOf(pf.secondGenAdults(sim))));
         info.add(row("Island-born in total", String.valueOf(pf.islandBornCount(sim))));
         addHeader(nav, content, sim, "Households", "households",
@@ -3045,5 +3045,10 @@ public final class CodexPagesB {
             addBody(content, context, sb.toString().trim());
         }
         CodexEntity.allData(nav, content, "All data", sim.pairFormation);
+    }
+
+    /** "1 raft", "3 rafts", "2 launches". */
+    private static String count(int n, String noun) {
+        return n + " " + (n == 1 ? noun : noun.endsWith("ch") ? noun + "es" : noun + "s");
     }
 }
