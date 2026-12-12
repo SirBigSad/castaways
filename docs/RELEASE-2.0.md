@@ -6,7 +6,9 @@ scratch.
 
 ## What is in it
 
-**The app.** Dark, four tabs (Today, People, Island, History), pictures for
+**The app.** Dark, in the same look as the CRM app (blue-black ground, Barlow,
+figures in even columns, hairline rows, square tags, blue for the thing to
+press). Four tabs (Today, People, Island, History), pictures for
 every person and place, a map with trails, a day-by-day history that can be
 caught up on quickly, search, and reference pages for the camp's systems.
 The island runs in real time; a switch under More runs it ten times faster.

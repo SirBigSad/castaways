@@ -681,7 +681,8 @@ final class Screens {
             for (Object[] t : ties) {
                 Person o = (Person) t[0];
                 View lead = Ui.face(c, nav.portraitFor(o.fullName()), o.firstName, 40, 0, !o.alive);
-                String sub = (String) t[1] + (o.motherId >= 0 ? " \u00b7 born on the island" : "");
+                String sub = (String) t[1] + (!o.alive ? " \u00b7 died day " + (Facts.day(o.deathMinute) + 1)
+                        : o.departed ? " \u00b7 left the island" : o.motherId >= 0 ? " \u00b7 born on the island" : "");
                 LinearLayout row = Ui.tableRow(c, lead, o.firstName, sub,
                         Ui.text(c, "\u203a", 20, Ui.SUB, Ui.W_REGULAR), true);
                 row.setOnClickListener(go(nav, CodexNav.PAGE_PERSON, o.id));

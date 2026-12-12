@@ -402,7 +402,7 @@ public final class CodexPagesB {
                     (p.alive && !p.departed ? hands : gone).add(p.firstName);
                 }
                 if (!hands.isEmpty()) raftLines.add("Worked on by " + Facts.join(hands) + ".");
-                if (!gone.isEmpty()) raftLines.add(Facts.join(gone) + " worked on it too, before " + (gone.size() == 1 ? "leaving us" : "they were gone") + ".");
+                if (!gone.isEmpty()) raftLines.add(Facts.join(gone) + " worked on it too, and " + (gone.size() == 1 ? "is" : "are") + " gone now.");
             }
         } else {
             raftLines.add("No raft yet.");
