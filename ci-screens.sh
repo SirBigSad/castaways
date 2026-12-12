@@ -45,7 +45,7 @@ stt() {
     b=$(adb shell cat /sdcard/u.xml | tr '>' '\n' | grep "text=\"$1\"" | head -1 | sed -E 's/.*bounds="\[([0-9]+),([0-9]+)\]\[([0-9]+),([0-9]+)\]".*/\1 \2 \3 \4/')
     read x1 y1 x2 y2 <<< "$b"
     # The dump lists rows that are scrolled off screen too; only tap one that is really showing.
-    if [ -n "${y2:-}" ] && [ "$y2" -gt "$y1" ] && [ $(( (y1+y2)/2 )) -gt 260 ] && [ $(( (y1+y2)/2 )) -lt 1880 ]; then
+    if [ -n "${y2:-}" ] && [ "$y2" -gt "$y1" ] && [ $(( (y1+y2)/2 )) -gt 260 ] && [ $(( (y1+y2)/2 )) -lt 2060 ]; then
       adb shell input tap $(( (x1+x2)/2 )) $(( (y1+y2)/2 )); sleep 3; return
     fi
     adb shell input swipe 540 1500 540 900 400; sleep 2
@@ -55,6 +55,11 @@ stt() {
 bk() { adb shell input keyevent 4; sleep 2; }
 top() { for i in 1 2 3 4 5 6; do adb shell input swipe 540 700 540 1900 200; done; sleep 2; }
 tap 658 2190; stt Lake; shot 11d-lake; up; shot 11e-lake-b; bk
+fg() { adb shell am start -n com.castaway.sim/.MainActivity >/dev/null; sleep 4; }
+# History first, while the app is certainly in front.
+fg; tap 894 2190; shot 12-history; up; shot 12b-history-b; adb shell input swipe 540 700 540 1900 300; sleep 2
+tap 540 700; shot 12c-history-day-open; tap 780 390; shot 13-history-everything
+bk; fg
 tap 658 2190; stt More; shot 14-more; tt "Island speed"; sleep 4; shot 14a-more-fast; tt "Island speed"; sleep 4
 stt "The camp"; shot 16-ref-camp; up; shot 16b-ref-camp-b; bk
 stt "Food"; shot 17-ref-food; bk
@@ -64,8 +69,5 @@ stt "Numbers"; shot 20-ref-numbers; bk
 stt "Weather and seasons"; shot 21-ref-weather; bk
 top; shot 14b-more-top
 adb shell input swipe 540 700 540 1900 300; sleep 2; tt "Search people, places and events"; adb shell input text "fire"; sleep 3; shot 15-search
-adb shell input keyevent 4; adb shell input keyevent 4; sleep 2
-tap 894 2190; shot 12-history; up; shot 12b-history-b; adb shell input swipe 540 700 540 1900 300; sleep 2
-tap 540 700; shot 12c-history-day-open; tap 780 390; shot 13-history-everything
 adb logcat -d -s MainActivity:* AndroidRuntime:E SimStore:* | tail -60 > shots/log.txt
 ls -la shots
