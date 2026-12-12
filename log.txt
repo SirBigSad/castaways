@@ -1,0 +1,10 @@
+--------- beginning of main
+12-12 03:55:28.241  2304  2350 I SimStore: created fresh world, seed 1819833589258
+12-12 03:55:59.797  2458  2477 I SimStore: loaded state: day 1801, 16 alive, log 5630 entries
+12-12 03:55:59.799  2458  2477 I SimStore: advanceToNow: advanced 1 min; now day 1801 11:01
+12-12 03:56:29.609  2458  2494 I SimStore: advanceToNow: advanced 1 min; now day 1801 11:02
+12-12 03:57:29.613  2458  2643 I SimStore: advanceToNow: advanced 1 min; now day 1801 11:03
+12-12 03:58:29.621  2458  2905 I SimStore: advanceToNow: advanced 1 min; now day 1801 11:04
+12-12 03:59:29.683  2458  3121 I SimStore: advanceToNow: advanced 1 min; now day 1801 11:05
+12-12 04:00:19.688  2458  3360 I SimStore: advanceToNow: advanced 1 min; now day 1801 11:06
+12-12 04:01:29.770  2458  3668 I SimStore: advanceToNow: advanced 1 min; now day 1801 11:07
