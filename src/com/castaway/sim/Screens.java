@@ -80,18 +80,33 @@ final class Screens {
         // Header
         LinearLayout head = Ui.row(c);
         LinearLayout titles = Ui.col(c);
-        TextView day = Ui.text(c, "Day " + (Facts.today(sim) + 1), 34, Ui.TEXT, Ui.W_BOLD);
-        day.setLetterSpacing(-0.02f);
+        TextView day = Ui.text(c, "Day " + (Facts.today(sim) + 1), 26, Ui.TEXT, Ui.W_BOLD);
         titles.addView(day);
         LinearLayout.LayoutParams sp = Ui.wrap();
-        sp.topMargin = Ui.dp(c, 4);
-        titles.addView(Ui.text(c, "Year " + Calendar.yearOf(sim) + " · " + Facts.clock(sim, now) + " · "
-                + Units.temp(sim.island.tempC) + ", " + Facts.weather(sim)
-                + (sim.timeScale > 1 ? " · " + sim.timeScale + "\u00d7 speed" : ""), 14, Ui.SUB, Ui.W_REGULAR), sp);
+        sp.topMargin = Ui.dp(c, 2);
+        titles.addView(Ui.lines(Ui.text(c, "Year " + Calendar.yearOf(sim) + " · " + Facts.clock(sim, now) + " · "
+                + Units.temp(sim.island.tempC) + ", " + Facts.weather(sim), 14, Ui.SUB, Ui.W_REGULAR), 1), sp);
         head.addView(titles, Ui.weight());
-        head.addView(Ui.iconButton(c, 'o', Ui.CARD, go(nav, CodexNav.PAGE_SEARCH, 0)),
+        // How fast the island is running, the way a sync light would say it.
+        LinearLayout pace = Ui.row(c);
+        android.graphics.drawable.GradientDrawable pb = Ui.round(0x00000000, 16, c);
+        pb.setCornerRadius(Ui.dp(c, 16));
+        pb.setStroke(Math.max(1, Ui.dp(c, 1)), Ui.LINE);
+        pace.setBackground(pb);
+        pace.setPadding(Ui.dp(c, 10), Ui.dp(c, 6), Ui.dp(c, 10), Ui.dp(c, 6));
+        View dot = new View(c);
+        android.graphics.drawable.GradientDrawable dg = new android.graphics.drawable.GradientDrawable();
+        dg.setShape(android.graphics.drawable.GradientDrawable.OVAL);
+        dg.setColor(sim.timeScale > 1 ? Ui.AMBER : Ui.GREEN);
+        dot.setBackground(dg);
+        pace.addView(dot, Ui.lp(Ui.dp(c, 9), Ui.dp(c, 9)));
+        LinearLayout.LayoutParams pl = Ui.wrap();
+        pl.leftMargin = Ui.dp(c, 7);
+        pace.addView(Ui.text(c, sim.timeScale > 1 ? sim.timeScale + "\u00d7 speed" : "Real time", 14, Ui.SUB, Ui.W_SEMI), pl);
+        head.addView(pace);
+        head.addView(Ui.iconButton(c, 'o', 0x00000000, go(nav, CodexNav.PAGE_SEARCH, 0)),
                 Ui.lp(Ui.dp(c, 44), Ui.dp(c, 44)));
-        Ui.add(page, head, 16, true);
+        Ui.add(page, head, 12, true);
 
         // Hero picture of camp
         FrameLayout hero = new FrameLayout(c);
@@ -100,8 +115,7 @@ final class Screens {
         if (beach == null) beach = nav.placeImage(Types.Place.BEACH);
         View pic = beach != null ? Ui.picture(c, beach, 0, false) : new View(c);
         if (beach == null) pic.setBackgroundColor(Ui.CARD);
-        hero.addView(pic, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(c, 200)));
-        Ui.clip(hero, 24);
+        hero.addView(pic, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(c, 124)));
         LinearLayout tags = Ui.row(c);
         tags.addView(tag(c, here.size() + " on the island", Ui.TEXT));
         if (asleep > 0) {
@@ -112,13 +126,20 @@ final class Screens {
         FrameLayout.LayoutParams tagsLp = new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         tagsLp.gravity = Gravity.BOTTOM | Gravity.START;
-        tagsLp.leftMargin = Ui.dp(c, 12);
-        tagsLp.bottomMargin = Ui.dp(c, 12);
+        tagsLp.leftMargin = Ui.dp(c, Ui.EDGE);
+        tagsLp.bottomMargin = Ui.dp(c, 10);
         hero.addView(tags, tagsLp);
-        Ui.add(page, hero, 22, true);
+        TextView campMark = Ui.chip(c, "Camp", Ui.CORAL, Ui.CORAL_BG);
+        FrameLayout.LayoutParams cmLp = new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        cmLp.gravity = Gravity.BOTTOM | Gravity.END;
+        cmLp.rightMargin = Ui.dp(c, Ui.EDGE);
+        cmLp.bottomMargin = Ui.dp(c, 10);
+        hero.addView(campMark, cmLp);
+        Ui.add(page, hero, 12, false);
 
-        // Camp gauges
-        Ui.add(page, campGauges(c, sim, here.size()), 22, true);
+        // Camp figures
+        Ui.add(page, campGauges(c, sim, here.size()), 12, true);
 
         // Catch-up: what happened since the user last looked
         long seen = seenUpTo(sim);
@@ -134,32 +155,34 @@ final class Screens {
                 go(nav, CodexNav.PAGE_ROSTER, 0));
         Ui.add(page, h1, 22, true);
         if (!awake.isEmpty()) {
-            HorizontalScrollView hs = new HorizontalScrollView(c);
-            hs.setHorizontalScrollBarEnabled(false);
-            hs.setClipToPadding(false);
-            hs.setPadding(Ui.dp(c, Ui.EDGE - 4), 0, Ui.dp(c, Ui.EDGE - 4), 0);
-            LinearLayout strip = Ui.row(c);
-            strip.setGravity(Gravity.TOP);
-            for (Person p : awake) {
-                LinearLayout one = Ui.col(c);
-                one.setGravity(Gravity.CENTER_HORIZONTAL);
+            LinearLayout table = Ui.col(c);
+            int shown = Math.min(awake.size(), 6);
+            for (int k = 0; k < shown; k++) {
+                Person p = awake.get(k);
                 boolean grief = Facts.mourned(sim, p) != null;
-                one.addView(Ui.face(c, nav.portraitFor(p.fullName()), p.firstName, 64,
-                        grief ? Ui.VIOLET : Ui.LINE, false));
-                LinearLayout.LayoutParams np = Ui.wrap();
-                np.topMargin = Ui.dp(c, 6);
-                one.addView(Ui.lines(Ui.text(c, p.firstName, 13, Ui.TEXT, Ui.W_SEMI), 1), np);
-                TextView where = Ui.lines(Ui.text(c, Facts.at(p), 12, Ui.SUB, Ui.W_REGULAR), 2);
-                where.setGravity(Gravity.CENTER);
-                one.addView(where, Ui.wrap());
-                one.setOnClickListener(go(nav, CodexNav.PAGE_PERSON, p.id));
-                LinearLayout.LayoutParams op = Ui.lp(Ui.dp(c, 80), ViewGroup.LayoutParams.WRAP_CONTENT);
-                strip.addView(one, op);
+                View lead = Ui.face(c, nav.portraitFor(p.fullName()), p.firstName, 40, grief ? Ui.VIOLET : 0, false);
+                Object[] st = Facts.status(sim, p);
+                String doing = Facts.doing(p);
+                boolean plain = "Taking a moment".equals(doing) || "Resting".equals(doing);
+                TextView what = Ui.chip(c, doing, plain ? Ui.SUB : Ui.BLUE, plain ? Ui.RAISED : Ui.BLUE_BG);
+                if (st != null && st[0] instanceof String && st[1] instanceof Integer && st[2] instanceof Integer
+                        && ((Integer) st[1]) != Ui.SUB) {
+                    what = Ui.chip(c, (String) st[0], (Integer) st[1], (Integer) st[2]);
+                }
+                LinearLayout row = Ui.tableRow(c, lead, p.firstName, Facts.at(p) + (what.getText().toString().equals(doing) ? "" : " · " + doing.toLowerCase()), what, true);
+                row.setOnClickListener(go(nav, CodexNav.PAGE_PERSON, p.id));
+                table.addView(row);
             }
-            hs.addView(strip);
+            if (awake.size() > shown) {
+                LinearLayout more = Ui.tableRow(c, null, (awake.size() - shown) + " more awake", null,
+                        Ui.text(c, "Everyone", 15, Ui.BLUE, Ui.W_SEMI), true);
+                more.setOnClickListener(go(nav, CodexNav.PAGE_ROSTER, 0));
+                table.addView(more);
+            }
+            table.addView(Ui.rule(c, false));
             LinearLayout.LayoutParams hp = Ui.fill();
-            hp.topMargin = Ui.dp(c, 12);
-            page.addView(hs, hp);
+            hp.topMargin = Ui.dp(c, 6);
+            page.addView(table, hp);
         }
 
         // The one big thing: a death or a birth in the last few days
@@ -298,7 +321,7 @@ final class Screens {
         TextView done = Ui.button(c, "Got it", new View.OnClickListener() {
             @Override public void onClick(View v) { catchUpFromMs = 0; nav.refresh(); }
         });
-        done.setTextColor(Ui.CORAL);
+        done.setTextColor(Ui.BLUE);
         buttons.addView(done, Ui.weight());
         LinearLayout.LayoutParams bp = Ui.fill();
         bp.topMargin = Ui.dp(c, 14);
@@ -308,8 +331,8 @@ final class Screens {
 
     private static TextView tag(Context c, String s, int color) {
         TextView t = Ui.text(c, s, 13, color, Ui.W_SEMI);
-        t.setBackground(Ui.round(Ui.BG, 14, c));
-        t.setPadding(Ui.dp(c, 12), Ui.dp(c, 6), Ui.dp(c, 12), Ui.dp(c, 6));
+        t.setBackground(Ui.round(Ui.BG, 4, c));
+        t.setPadding(Ui.dp(c, 8), Ui.dp(c, 2), Ui.dp(c, 8), Ui.dp(c, 3));
         return t;
     }
 
@@ -347,21 +370,18 @@ final class Screens {
     }
 
     private static LinearLayout campGauges(Context c, Sim sim, int people) {
-        LinearLayout card = Ui.card(c, 24, 0);
-        card.setOrientation(LinearLayout.HORIZONTAL);
-        card.setPadding(Ui.dp(c, 8), Ui.dp(c, 16), Ui.dp(c, 8), Ui.dp(c, 16));
         Object[] f = fireState(sim), m = foodState(sim, people), w = waterState(sim, people);
         boolean shelter = sim.island.hasShelter();
         String gal = gallonsNumber(sim);
-        card.addView(Ui.gauge(c, (Float) f[0], (Integer) f[1], null, Ui.ICON_FIRE, "Fire", (String) f[2]), Ui.weight());
-        card.addView(Ui.gauge(c, (Float) m[0], (Integer) m[1],
-                String.valueOf((int) sim.island.totalMeals(sim.elapsedMinutes)), Ui.ICON_NONE, "Meals", (String) m[2]),
-                Ui.weight());
-        card.addView(Ui.gauge(c, (Float) w[0], (Integer) w[1], gal.isEmpty() ? "0" : gal, Ui.ICON_NONE,
-                "Gal. water", (String) w[2]), Ui.weight());
-        card.addView(Ui.gauge(c, shelter ? 1f : 0f, shelter ? Ui.GREEN : Ui.RED, null, Ui.ICON_HOME, "Shelter",
-                shelter ? "Standing" : "None"), Ui.weight());
-        return card;
+        List<View> cells = new ArrayList<>();
+        cells.add(Ui.gauge(c, (Float) f[0], (Integer) f[1], null, Ui.ICON_FIRE, "Fire", (String) f[2]));
+        cells.add(Ui.gauge(c, (Float) m[0], (Integer) m[1],
+                String.valueOf((int) sim.island.totalMeals(sim.elapsedMinutes)), Ui.ICON_NONE, "Meals", (String) m[2]));
+        cells.add(Ui.gauge(c, (Float) w[0], (Integer) w[1], (gal.isEmpty() ? "0" : gal) + " gal", Ui.ICON_NONE,
+                "Water", null));
+        cells.add(Ui.gauge(c, shelter ? 1f : 0f, shelter ? Ui.GREEN : Ui.RED, null, Ui.ICON_HOME, "Shelter",
+                shelter ? "Up" : "None"));
+        return Ui.strip(c, cells);
     }
 
     private static View bigCard(Context c, CodexNav nav, Sim sim, EventLog.Entry e, int grieving) {
@@ -414,23 +434,27 @@ final class Screens {
         Ui.add(page, Ui.title(c, "People", alive + " alive" + (lost > 0 ? " · " + lost + " lost" : "")), 16, true);
 
         LinearLayout seg = Ui.row(c);
-        seg.setBackground(Ui.round(Ui.CARD, 16, c));
-        int sp = Ui.dp(c, 4);
-        seg.setPadding(sp, sp, sp, sp);
         String[] names = {"Everyone", "Needs care", "Households"};
         for (int i = 0; i < 3; i++) {
             final int index = i;
             boolean on = peopleFilter == i;
-            TextView t = Ui.text(c, names[i], 14, on ? Ui.TEXT : Ui.SUB, on ? Ui.W_SEMI : Ui.W_REGULAR);
+            TextView t = Ui.text(c, names[i], 15, on ? Ui.CARD : Ui.SUB, Ui.W_SEMI);
             t.setGravity(Gravity.CENTER);
-            t.setMinHeight(Ui.dp(c, 40));
-            if (on) t.setBackground(Ui.round(Ui.LINE, 12, c));
+            t.setMinHeight(Ui.dp(c, 36));
+            t.setPadding(Ui.dp(c, 14), 0, Ui.dp(c, 14), 0);
+            android.graphics.drawable.GradientDrawable pill = new android.graphics.drawable.GradientDrawable();
+            pill.setCornerRadius(Ui.dp(c, 18));
+            pill.setColor(on ? Ui.TEXT : Ui.CARD);
+            pill.setStroke(Math.max(1, Ui.dp(c, 1)), on ? Ui.TEXT : Ui.LINE);
+            t.setBackground(pill);
             t.setOnClickListener(new View.OnClickListener() {
                 @Override public void onClick(View v) { peopleFilter = index; nav.refresh(); }
             });
-            seg.addView(t, Ui.weight());
+            LinearLayout.LayoutParams gp = Ui.wrap();
+            gp.rightMargin = Ui.dp(c, 6);
+            seg.addView(t, gp);
         }
-        Ui.add(page, seg, 14, true);
+        Ui.add(page, seg, 12, true);
 
         // Who has news since the user last looked (a coral dot by the name)
         newsFor = null;
@@ -563,7 +587,7 @@ final class Screens {
         FrameLayout hero = new FrameLayout(c);
         Bitmap bmp = nav.portraitFor(p.fullName());
         View pic = bmp != null ? Ui.picture(c, bmp, 0, !here) : Ui.initial(c, p.firstName, 96, 0);
-        hero.addView(pic, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(c, bmp != null ? 320 : 200)));
+        hero.addView(pic, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(c, bmp != null ? 240 : 160)));
         FrameLayout.LayoutParams bp = new FrameLayout.LayoutParams(Ui.dp(c, 44), Ui.dp(c, 44));
         bp.leftMargin = Ui.dp(c, 16);
         bp.topMargin = Ui.dp(c, 16);
@@ -573,9 +597,8 @@ final class Screens {
         page.addView(hero, Ui.fill());
 
         // Name and tags
-        TextView name = Ui.text(c, p.fullName(), 30, Ui.TEXT, Ui.W_BOLD);
-        name.setLetterSpacing(-0.02f);
-        Ui.add(page, name, 20, true);
+        TextView name = Ui.text(c, p.fullName(), 26, Ui.TEXT, Ui.W_BOLD);
+        Ui.add(page, name, 14, true);
         String origin = p.motherId >= 0 ? "born on the island" : p.id < 10 ? "here since day 1" : "came later";
         String line = Facts.age(p) + (p.ageYears < 1 ? " old" : "")
                 + (p.background != null && !p.background.isEmpty() && p.motherId < 0 ? " · " + p.background : "")
@@ -637,48 +660,37 @@ final class Screens {
             }
             Ui.add(page, nowCard, 20, true);
 
-            // Body gauges
-            LinearLayout g = Ui.card(c, 24, 0);
-            g.setOrientation(LinearLayout.HORIZONTAL);
-            g.setPadding(Ui.dp(c, 8), Ui.dp(c, 16), Ui.dp(c, 8), Ui.dp(c, 16));
+            // Body, as bars with their figures
+            LinearLayout g = Ui.card(c, Ui.CORNER, 0);
+            g.setPadding(Ui.dp(c, 14), Ui.dp(c, 8), Ui.dp(c, 14), Ui.dp(c, 8));
             double[] v = {p.body.overallHealth(), p.body.hunger, p.body.thirst, p.body.energy};
             String[] n = {"Health", "Fed", "Water", "Energy"};
             for (int i = 0; i < 4; i++) {
                 int val = (int) Math.max(0, Math.min(100, Math.round(v[i])));
-                g.addView(Ui.gauge(c, val / 100f, Ui.level(val), String.valueOf(val), Ui.ICON_NONE, n[i], null),
-                        Ui.weight());
+                if (i > 0) g.addView(Ui.rule(c, false));
+                g.addView(Ui.bar(c, n[i], val, Ui.level(val)));
             }
-            Ui.add(page, g, 20, true);
+            Ui.add(page, g, 12, true);
         }
 
         // Their people
         List<Object[]> ties = ties(sim, p);
         if (!ties.isEmpty()) {
             Ui.add(page, Ui.text(c, their + " people", 20, Ui.TEXT, Ui.W_BOLD), 22, true);
-            HorizontalScrollView hs = new HorizontalScrollView(c);
-            hs.setHorizontalScrollBarEnabled(false);
-            hs.setClipToPadding(false);
-            hs.setPadding(Ui.dp(c, Ui.EDGE), 0, Ui.dp(c, Ui.EDGE - 12), 0);
-            LinearLayout strip = Ui.row(c);
+            LinearLayout table = Ui.col(c);
             for (Object[] t : ties) {
                 Person o = (Person) t[0];
-                LinearLayout card = Ui.card(c, 20, 0);
-                card.setGravity(Gravity.CENTER_HORIZONTAL);
-                card.setPadding(Ui.dp(c, 8), Ui.dp(c, 12), Ui.dp(c, 8), Ui.dp(c, 12));
-                card.addView(Ui.face(c, nav.portraitFor(o.fullName()), o.firstName, 56, 0, !o.alive));
-                LinearLayout.LayoutParams n1 = Ui.wrap();
-                n1.topMargin = Ui.dp(c, 6);
-                card.addView(Ui.lines(Ui.text(c, o.firstName, 15, Ui.TEXT, Ui.W_BOLD), 1), n1);
-                card.addView(Ui.lines(Ui.text(c, (String) t[1], 12, (Integer) t[2], Ui.W_SEMI), 1), Ui.wrap());
-                card.setOnClickListener(go(nav, CodexNav.PAGE_PERSON, o.id));
-                LinearLayout.LayoutParams cp = Ui.lp(Ui.dp(c, 104), ViewGroup.LayoutParams.WRAP_CONTENT);
-                cp.rightMargin = Ui.dp(c, 12);
-                strip.addView(card, cp);
+                View lead = Ui.face(c, nav.portraitFor(o.fullName()), o.firstName, 40, 0, !o.alive);
+                String sub = (String) t[1] + (o.motherId >= 0 ? " \u00b7 born on the island" : "");
+                LinearLayout row = Ui.tableRow(c, lead, o.firstName, sub,
+                        Ui.text(c, "\u203a", 20, Ui.SUB, Ui.W_REGULAR), true);
+                row.setOnClickListener(go(nav, CodexNav.PAGE_PERSON, o.id));
+                table.addView(row);
             }
-            hs.addView(strip);
+            table.addView(Ui.rule(c, false));
             LinearLayout.LayoutParams hp = Ui.fill();
-            hp.topMargin = Ui.dp(c, 12);
-            page.addView(hs, hp);
+            hp.topMargin = Ui.dp(c, 6);
+            page.addView(table, hp);
         }
 
         // Their day
@@ -1136,23 +1148,27 @@ final class Screens {
         }
 
         LinearLayout seg = Ui.row(c);
-        seg.setBackground(Ui.round(Ui.CARD, 16, c));
-        int sp = Ui.dp(c, 4);
-        seg.setPadding(sp, sp, sp, sp);
         String[] names = {"Summary", "Everything"};
         for (int i = 0; i < 2; i++) {
             final boolean all = i == 1;
             boolean on = historyAll == all;
-            TextView t = Ui.text(c, names[i], 14, on ? Ui.TEXT : Ui.SUB, on ? Ui.W_SEMI : Ui.W_REGULAR);
+            TextView t = Ui.text(c, names[i], 15, on ? Ui.CARD : Ui.SUB, Ui.W_SEMI);
             t.setGravity(Gravity.CENTER);
-            t.setMinHeight(Ui.dp(c, 40));
-            if (on) t.setBackground(Ui.round(Ui.LINE, 12, c));
+            t.setMinHeight(Ui.dp(c, 36));
+            t.setPadding(Ui.dp(c, 14), 0, Ui.dp(c, 14), 0);
+            android.graphics.drawable.GradientDrawable pill = new android.graphics.drawable.GradientDrawable();
+            pill.setCornerRadius(Ui.dp(c, 18));
+            pill.setColor(on ? Ui.TEXT : Ui.CARD);
+            pill.setStroke(Math.max(1, Ui.dp(c, 1)), on ? Ui.TEXT : Ui.LINE);
+            t.setBackground(pill);
             t.setOnClickListener(new View.OnClickListener() {
                 @Override public void onClick(View v) { historyAll = all; historyPages = 1; nav.refresh(); }
             });
-            seg.addView(t, Ui.weight());
+            LinearLayout.LayoutParams gp = Ui.wrap();
+            gp.rightMargin = Ui.dp(c, 6);
+            seg.addView(t, gp);
         }
-        Ui.add(page, seg, 14, true);
+        Ui.add(page, seg, 12, true);
 
         long now = sim.elapsedMinutes;
         long span = (historyAll ? 2L : 10L) * historyPages * Sim.DAY_MINUTES;
@@ -1217,7 +1233,7 @@ final class Screens {
         }
         View gap = new View(c);
         head.addView(gap, Ui.weight());
-        head.addView(Ui.text(c, open ? "Close" : "Open", 13, Ui.CORAL, Ui.W_SEMI));
+        head.addView(Ui.text(c, open ? "Close" : "Open the day", 14, Ui.BLUE, Ui.W_SEMI));
         card.addView(head);
 
         List<EventLog.Entry> key = new ArrayList<>(), rest = new ArrayList<>();

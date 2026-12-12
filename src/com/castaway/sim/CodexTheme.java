@@ -30,55 +30,55 @@ public final class CodexTheme {
     // 3.1 backgrounds
 
     /** App background (ink). */
-    public static final int BG_PAGE = 0xFF0B0B0D;
+    public static final int BG_PAGE = 0xFF0A0D12;
     /** Cards, sheets. */
-    public static final int BG_SURFACE = 0xFF17171A;
+    public static final int BG_SURFACE = 0xFF0F141B;
     /** Raised cards, modals. */
-    public static final int BG_RAISED = 0xFF222226;
+    public static final int BG_RAISED = 0xFF171D26;
     /** Chips, input fields. */
-    public static final int BG_CHIP = 0xFF222226;
+    public static final int BG_CHIP = 0xFF171D26;
     /** Dividers, card borders (1px). */
-    public static final int LINE_HAIRLINE = 0xFF2C2C31;
+    public static final int LINE_HAIRLINE = 0xFF1E2631;
 
     // 3.1 text
 
     /** Body text (warm paper white). */
-    public static final int TEXT_PRIMARY = 0xFFF4F4F5;
+    public static final int TEXT_PRIMARY = 0xFFF2F5F8;
     /** Supporting text. */
-    public static final int TEXT_SECONDARY = 0xFFA1A1AA;
+    public static final int TEXT_SECONDARY = 0xFF8B97A7;
     /** Captions, timestamps. */
-    public static final int TEXT_MUTED = 0xFF8E8E96;
+    public static final int TEXT_MUTED = 0xFF7D8A9B;
 
     // 3.1 accent
 
     /** Brand accent: primary buttons, active tab, links, the fire icon. */
-    public static final int ACCENT_EMBER = 0xFFFF7D54;
+    public static final int ACCENT_EMBER = 0xFF6EA8FF;
     /** Ember at 15% for selected backgrounds. */
-    public static final int ACCENT_EMBER_SOFT = 0x26FF7D54;
+    public static final int ACCENT_EMBER_SOFT = 0x266EA8FF;
 
     // 3.1 stat colours (data only, never decoration)
 
     /** Health, success, "alive". */
-    public static final int STAT_HEALTH = 0xFF34D399;
+    public static final int STAT_HEALTH = 0xFF2FBF8F;
     /** Hydration, rain, sea. */
-    public static final int STAT_WATER = 0xFF60A5FA;
+    public static final int STAT_WATER = 0xFF6EA8FF;
     /** Hunger, food stock. */
-    public static final int STAT_FOOD = 0xFFFBBF24;
+    public static final int STAT_FOOD = 0xFFE2B04A;
     /** Energy, rest, morale. */
     public static final int STAT_ENERGY = 0xFFA78BFA;
     /** Injury, threat, death, critical alerts. */
-    public static final int STAT_DANGER = 0xFFF87171;
+    public static final int STAT_DANGER = 0xFFFF8090;
 
     // 3.1 status colours (tokens: status.good / watch / critical / inactive)
 
     /** Status good (above the watch threshold). */
-    public static final int STATUS_GOOD = 0xFFA1A1AA;
+    public static final int STATUS_GOOD = 0xFF8B97A7;
     /** Status watch (between the critical and watch thresholds). */
-    public static final int STATUS_WATCH = 0xFFFBBF24;
+    public static final int STATUS_WATCH = 0xFFE2B04A;
     /** Status critical (below the critical threshold). */
-    public static final int STATUS_CRITICAL = 0xFFF87171;
+    public static final int STATUS_CRITICAL = 0xFFFF8090;
     /** Status inactive (no live value). */
-    public static final int STATUS_INACTIVE = 0xFF8E8E96;
+    public static final int STATUS_INACTIVE = 0xFF7D8A9B;
 
     // 9.3 reserve palette — categories only (factions, teams, biomes),
     // in this order. Never for single stats, always paired with a label.
@@ -247,10 +247,10 @@ public final class CodexTheme {
     private static final String FONT_FRAUNCES_SEMIBOLD = "fonts/Fraunces-SemiBold.ttf";
     private static final String FONT_FRAUNCES_REGULAR = "fonts/Fraunces-Regular.ttf";
     private static final String FONT_FRAUNCES_ITALIC = "fonts/Fraunces-Italic.ttf";
-    private static final String FONT_INTER_SEMIBOLD = "fonts/Inter-SemiBold.ttf";
-    private static final String FONT_INTER_REGULAR = "fonts/Inter-Regular.ttf";
+    private static final String FONT_INTER_SEMIBOLD = "fonts/Barlow-SemiBold.ttf";
+    private static final String FONT_INTER_REGULAR = "fonts/Barlow-Regular.ttf";
     private static final String FONT_MONO_SEMIBOLD = "fonts/JetBrainsMono-SemiBold.ttf";
-    private static final String FONT_MONO_MEDIUM = "fonts/JetBrainsMono-Medium.ttf";
+    private static final String FONT_MONO_MEDIUM = "fonts/Barlow-Medium.ttf";
     private static final String FONT_MONO_REGULAR = "fonts/JetBrainsMono-Regular.ttf";
     private static final String FONT_NOTO_SERIF = "fonts/NotoSerif-Regular.ttf";
     private static final String FONT_NOTO_SANS = "fonts/NotoSans-Regular.ttf";

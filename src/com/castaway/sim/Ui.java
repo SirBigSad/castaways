@@ -22,6 +22,8 @@ import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
+import java.util.List;
+
 /**
  * v2.0 look: clean, dark, built around pictures. One small kit of
  * colours, type and building blocks that every new screen uses, so the
@@ -30,15 +32,21 @@ import android.widget.TextView;
 public final class Ui {
     private Ui() {}
 
-    public static final int BG = 0xFF0B0B0D, CARD = 0xFF17171A, RAISED = 0xFF222226,
-            LINE = 0xFF2C2C31, TEXT = 0xFFF4F4F5, SUB = 0xFFA1A1AA,
-            CORAL = 0xFFFF7D54, CORAL_BG = 0xFF2A1A14, GREEN = 0xFF34D399, GREEN_BG = 0xFF10291F,
-            AMBER = 0xFFFBBF24, AMBER_BG = 0xFF2E2610, RED = 0xFFF87171, RED_BG = 0xFF2E1616,
+    // v2.0 look: a blue-black ground, one typeface, even figures, hairline rows.
+    // Green is good, amber is watch, red is bad, blue is the thing to press;
+    // coral is kept for the camp and its fire.
+    public static final int BG = 0xFF0A0D12, CARD = 0xFF0F141B, RAISED = 0xFF171D26,
+            LINE = 0xFF1E2631, TEXT = 0xFFF2F5F8, SUB = 0xFF8B97A7,
+            CORAL = 0xFFFF9A78, CORAL_BG = 0xFF2A1A14, GREEN = 0xFF2FBF8F, GREEN_BG = 0xFF0F3329,
+            AMBER = 0xFFE2B04A, AMBER_BG = 0xFF33290F, RED = 0xFFFF8090, RED_BG = 0xFF3A1820,
             VIOLET = 0xFFA78BFA, VIOLET_TEXT = 0xFFC4B5FD, VIOLET_BG = 0xFF2A2440,
-            BLUE = 0xFF60A5FA, BLUE_BG = 0xFF16233A;
+            BLUE = 0xFF6EA8FF, BLUE_BG = 0xFF16233B, GO = 0xFF2563EB;
 
     /** Side margin of every screen. */
-    public static final int EDGE = 20;
+    public static final int EDGE = 14;
+
+    /** Largest corner on anything: the look is square-shouldered. */
+    public static final float CORNER = 8f;
 
     public static final int W_REGULAR = 0, W_SEMI = 1, W_BOLD = 2;
 
@@ -51,9 +59,9 @@ public final class Ui {
 
     private static Typeface face(Context c, boolean semiBold) {
         if (regular == null) {
-            try { regular = Typeface.createFromAsset(c.getAssets(), "fonts/Inter-Regular.ttf"); }
+            try { regular = Typeface.createFromAsset(c.getAssets(), "fonts/Barlow-Regular.ttf"); }
             catch (Exception e) { regular = Typeface.SANS_SERIF; }
-            try { semi = Typeface.createFromAsset(c.getAssets(), "fonts/Inter-SemiBold.ttf"); }
+            try { semi = Typeface.createFromAsset(c.getAssets(), "fonts/Barlow-SemiBold.ttf"); }
             catch (Exception e) { semi = Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD); }
         }
         return semiBold ? semi : regular;
@@ -65,7 +73,7 @@ public final class Ui {
         t.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp);
         t.setTextColor(color);
         t.setTypeface(face(c, weight != W_REGULAR));
-        if (weight == W_BOLD) t.getPaint().setFakeBoldText(true);
+        t.setFontFeatureSettings("tnum");
         t.setIncludeFontPadding(false);
         t.setLineSpacing(0, 1.15f);
         return t;
@@ -80,7 +88,7 @@ public final class Ui {
     public static GradientDrawable round(int color, float radiusDp, Context c) {
         GradientDrawable g = new GradientDrawable();
         g.setColor(color);
-        g.setCornerRadius(dp(c, radiusDp));
+        g.setCornerRadius(dp(c, Math.min(radiusDp, CORNER)));
         return g;
     }
 
@@ -100,7 +108,9 @@ public final class Ui {
     /** A rounded card. Children are clipped to the corners. */
     public static LinearLayout card(Context c, float radiusDp, int padDp) {
         LinearLayout l = col(c);
-        l.setBackground(round(CARD, radiusDp, c));
+        GradientDrawable bg = round(CARD, radiusDp, c);
+        bg.setStroke(Math.max(1, dp(c, 1)), LINE);
+        l.setBackground(bg);
         l.setClipToOutline(true);
         int p = dp(c, padDp);
         l.setPadding(p, p, p, p);
@@ -141,9 +151,9 @@ public final class Ui {
     }
 
     public static TextView chip(Context c, String s, int fg, int bg) {
-        TextView t = text(c, s, 12, fg, W_SEMI);
-        t.setBackground(round(bg, 9, c));
-        t.setPadding(dp(c, 9), dp(c, 4), dp(c, 9), dp(c, 4));
+        TextView t = text(c, s, 13, fg, W_SEMI);
+        t.setBackground(round(bg, 4, c));
+        t.setPadding(dp(c, 8), dp(c, 2), dp(c, 8), dp(c, 3));
         t.setMaxLines(1);
         t.setEllipsize(TextUtils.TruncateAt.END);
         return t;
@@ -152,8 +162,7 @@ public final class Ui {
     /** Page title row: big title on the left, an optional quiet note on the right. */
     public static LinearLayout title(Context c, String title, String note) {
         LinearLayout r = row(c);
-        TextView t = text(c, title, 34, TEXT, W_BOLD);
-        t.setLetterSpacing(-0.02f);
+        TextView t = text(c, title, 26, TEXT, W_BOLD);
         r.addView(t, weight());
         if (note != null) r.addView(lines(text(c, note, 14, SUB, W_REGULAR), 1));
         return r;
@@ -162,9 +171,9 @@ public final class Ui {
     /** Section heading with an optional coral link on the right. */
     public static LinearLayout heading(Context c, String title, String link, View.OnClickListener go) {
         LinearLayout r = row(c);
-        r.addView(text(c, title, 20, TEXT, W_BOLD), weight());
+        r.addView(text(c, title, 18, TEXT, W_BOLD), weight());
         if (link != null) {
-            TextView l = text(c, link, 14, CORAL, W_SEMI);
+            TextView l = text(c, link, 15, BLUE, W_SEMI);
             l.setPadding(dp(c, 12), dp(c, 8), 0, dp(c, 8));
             l.setOnClickListener(go);
             r.addView(l);
@@ -175,8 +184,10 @@ public final class Ui {
     public static TextView button(Context c, String label, View.OnClickListener go) {
         TextView b = text(c, label, 15, TEXT, W_SEMI);
         b.setGravity(Gravity.CENTER);
-        b.setBackground(round(RAISED, 16, c));
-        b.setMinHeight(dp(c, 48));
+        GradientDrawable bg = round(CARD, CORNER, c);
+        bg.setStroke(Math.max(1, dp(c, 1)), LINE);
+        b.setBackground(bg);
+        b.setMinHeight(dp(c, 46));
         b.setOnClickListener(go);
         return b;
     }
@@ -188,10 +199,10 @@ public final class Ui {
             @Override protected void onDraw(Canvas cv) {
                 float w = getWidth(), u = w / 44f;
                 p.setStyle(Paint.Style.STROKE);
-                p.setStrokeWidth(2f * u);
+                p.setStrokeWidth(1.7f * u);
                 p.setStrokeCap(Paint.Cap.ROUND);
                 p.setStrokeJoin(Paint.Join.ROUND);
-                p.setColor(TEXT);
+                p.setColor(SUB);
                 if (glyph == '<') {
                     Path path = new Path();
                     path.moveTo(25 * u, 14 * u); path.lineTo(17 * u, 22 * u); path.lineTo(25 * u, 30 * u);
@@ -226,7 +237,7 @@ public final class Ui {
     }
 
     public static void clip(View v, final float radiusDp) {
-        final int r = dp(v.getContext(), radiusDp);
+        final int r = dp(v.getContext(), Math.min(radiusDp, CORNER));
         v.setOutlineProvider(new ViewOutlineProvider() {
             @Override public void getOutline(View view, Outline o) {
                 o.setRoundRect(0, 0, view.getWidth(), view.getHeight(),
@@ -250,10 +261,7 @@ public final class Ui {
         f.setLayoutParams(new LinearLayout.LayoutParams(size, size));
         int inset = ring != 0 ? dp(c, 3) : 0;
         if (ring != 0) {
-            GradientDrawable g = new GradientDrawable();
-            g.setShape(GradientDrawable.OVAL);
-            g.setColor(ring);
-            f.setBackground(g);
+            f.setBackground(round(ring, CORNER + 2, c));
         }
         View inner = portrait != null ? picture(c, portrait, 999, grey) : initial(c, name, sizeDp * 0.36f, 999);
         FrameLayout.LayoutParams p = new FrameLayout.LayoutParams(size - 2 * inset, size - 2 * inset);
@@ -404,22 +412,74 @@ public final class Ui {
         }
     }
 
-    /** One gauge with its name and an optional coloured word under it. */
+    /**
+     * One figure in a strip: a quiet name, then the figure in its colour.
+     * With no figure the word is the figure ("Steady"); with both, the word
+     * sits small beside it ("19 Tight").
+     */
     public static LinearLayout gauge(Context c, float fraction, int color, String centre, int icon,
             String name, String word) {
         LinearLayout l = col(c);
-        l.setGravity(Gravity.CENTER_HORIZONTAL);
-        l.addView(new Ring(c, fraction, color, centre, icon), lp(dp(c, 56), dp(c, 56)));
-        TextView n = text(c, name, 13, TEXT, W_SEMI);
-        LinearLayout.LayoutParams p = wrap();
-        p.topMargin = dp(c, 6);
-        l.addView(n, p);
-        if (word != null) {
-            LinearLayout.LayoutParams p2 = wrap();
-            p2.topMargin = dp(c, 2);
-            l.addView(text(c, word, 12, color, W_REGULAR), p2);
+        l.setPadding(dp(c, 12), dp(c, 10), dp(c, 6), dp(c, 10));
+        l.addView(lines(text(c, name, 13, SUB, W_REGULAR), 1));
+        LinearLayout r = row(c);
+        r.setGravity(Gravity.BOTTOM);
+        String big = centre != null ? centre : word != null ? word : "";
+        r.addView(lines(text(c, big, 20, centre != null && word == null ? color : centre != null ? TEXT : color, W_SEMI), 1));
+        if (centre != null && word != null) {
+            LinearLayout.LayoutParams wp = wrap();
+            wp.leftMargin = dp(c, 5);
+            wp.bottomMargin = dp(c, 2);
+            r.addView(lines(text(c, word, 12, color, W_SEMI), 1), wp);
         }
+        LinearLayout.LayoutParams p = wrap();
+        p.topMargin = dp(c, 2);
+        l.addView(r, p);
         return l;
+    }
+
+    /** A hairline, across or down. */
+    public static View rule(Context c, boolean down) {
+        View v = new View(c);
+        v.setBackgroundColor(LINE);
+        int t = Math.max(1, dp(c, 1));
+        v.setLayoutParams(down ? new LinearLayout.LayoutParams(t, ViewGroup.LayoutParams.MATCH_PARENT)
+                : new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, t));
+        return v;
+    }
+
+    /** A strip of figures side by side with hairlines between them. */
+    public static LinearLayout strip(Context c, List<View> cells) {
+        LinearLayout card = card(c, CORNER, 0);
+        card.setOrientation(LinearLayout.HORIZONTAL);
+        for (int i = 0; i < cells.size(); i++) {
+            if (i > 0) card.addView(rule(c, true));
+            card.addView(cells.get(i), new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        }
+        return card;
+    }
+
+    /**
+     * One row of a table of people or things: a picture or mark, a name with
+     * a quiet line under it, and something on the right. Any part may be null.
+     */
+    public static LinearLayout tableRow(Context c, View lead, String name, String sub, View right, boolean ruleAbove) {
+        LinearLayout wrap = col(c);
+        if (ruleAbove) wrap.addView(rule(c, false));
+        LinearLayout r = row(c);
+        r.setMinimumHeight(dp(c, 54));
+        r.setPadding(dp(c, EDGE), dp(c, 7), dp(c, EDGE), dp(c, 7));
+        if (lead != null) r.addView(lead);
+        LinearLayout mid = col(c);
+        mid.addView(lines(text(c, name, 16, TEXT, W_SEMI), 1));
+        if (sub != null && !sub.isEmpty()) mid.addView(lines(text(c, sub, 14, SUB, W_REGULAR), 1));
+        LinearLayout.LayoutParams mp = weight();
+        mp.leftMargin = dp(c, lead != null ? 12 : 0);
+        mp.rightMargin = dp(c, 10);
+        r.addView(mid, mp);
+        if (right != null) r.addView(right);
+        wrap.addView(r);
+        return wrap;
     }
 
     public static int level(double v) {
@@ -430,7 +490,7 @@ public final class Ui {
     public static LinearLayout bar(Context c, String label, double value, int color) {
         LinearLayout r = row(c);
         r.setPadding(0, dp(c, 7), 0, dp(c, 7));
-        r.addView(lines(text(c, label, 14, TEXT, W_REGULAR), 1), lp(dp(c, 104), ViewGroup.LayoutParams.WRAP_CONTENT));
+        r.addView(lines(text(c, label, 15, SUB, W_REGULAR), 1), lp(dp(c, 104), ViewGroup.LayoutParams.WRAP_CONTENT));
         final float f = (float) Math.max(0, Math.min(1, value / 100.0));
         final int col = color;
         View track = new View(c) {
@@ -447,7 +507,7 @@ public final class Ui {
         };
         LinearLayout.LayoutParams tp = new LinearLayout.LayoutParams(0, dp(c, 6), 1f);
         r.addView(track, tp);
-        TextView n = text(c, String.valueOf((int) Math.round(value)), 13, SUB, W_SEMI);
+        TextView n = text(c, String.valueOf((int) Math.round(value)), 15, color, W_SEMI);
         n.setGravity(Gravity.END);
         r.addView(n, lp(dp(c, 36), ViewGroup.LayoutParams.WRAP_CONTENT));
         return r;
@@ -459,7 +519,7 @@ public final class Ui {
         head.addView(iconButton(c, '<', CARD, back), lp(dp(c, 44), dp(c, 44)));
         LinearLayout.LayoutParams tp = weight();
         tp.leftMargin = dp(c, 12);
-        head.addView(lines(text(c, title, 26, TEXT, W_BOLD), 1), tp);
+        head.addView(lines(text(c, title, 24, TEXT, W_BOLD), 1), tp);
         return head;
     }
 
@@ -467,30 +527,31 @@ public final class Ui {
 
     public interface TabGo { void go(int index); }
 
-    /** The floating four-tab bar. {@code active} is 0..3, or -1 for none. */
+    /** The four tabs along the bottom: a bar of the surface colour, the open tab marked on top. {@code active} is 0..3, or -1 for none. */
     public static LinearLayout tabBar(Context c, int active, final TabGo go) {
         LinearLayout outer = col(c);
-        outer.setBackgroundColor(BG);
-        LinearLayout pill = row(c);
-        pill.setBackground(round(CARD, 28, c));
-        int p = dp(c, 6);
-        pill.setPadding(p, p, p, p);
+        outer.setBackgroundColor(CARD);
+        outer.addView(rule(c, false));
+        LinearLayout bar = row(c);
         String[] names = {"Today", "People", "Island", "History"};
         for (int i = 0; i < names.length; i++) {
             final int index = i;
-            TextView t = text(c, names[i], 12, i == active ? CORAL : SUB, i == active ? W_BOLD : W_SEMI);
+            LinearLayout cell = col(c);
+            View mark = new View(c);
+            mark.setBackgroundColor(i == active ? GO : 0x00000000);
+            LinearLayout.LayoutParams mk = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(c, 3));
+            mk.leftMargin = dp(c, 20); mk.rightMargin = dp(c, 20);
+            cell.addView(mark, mk);
+            TextView t = text(c, names[i], 14, i == active ? TEXT : SUB, i == active ? W_SEMI : W_REGULAR);
             t.setGravity(Gravity.CENTER);
-            t.setMinHeight(dp(c, 48));
-            if (i == active) t.setBackground(round(CORAL_BG, 22, c));
-            t.setOnClickListener(new View.OnClickListener() {
+            t.setMinHeight(dp(c, 52));
+            cell.addView(t, fill());
+            cell.setOnClickListener(new View.OnClickListener() {
                 @Override public void onClick(View v) { go.go(index); }
             });
-            pill.addView(t, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+            bar.addView(cell, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         }
-        LinearLayout.LayoutParams lp = fill();
-        lp.leftMargin = dp(c, EDGE); lp.rightMargin = dp(c, EDGE);
-        lp.topMargin = dp(c, 6); lp.bottomMargin = dp(c, 10);
-        outer.addView(pill, lp);
+        outer.addView(bar, fill());
         return outer;
     }
 }

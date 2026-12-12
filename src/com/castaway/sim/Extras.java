@@ -122,7 +122,7 @@ final class Extras {
         }));
         set.addView(rule(c));
         set.addView(menuRow(c, "Start a new island", "Day " + (Facts.today(sim) + 1) + " of this one. "
-                + "Its story is kept under Past islands.", "Start", Ui.CORAL, new View.OnClickListener() {
+                + "Its story is kept under Past islands.", "Start", Ui.BLUE, new View.OnClickListener() {
             @Override public void onClick(View v) {
                 new AlertDialog.Builder(c)
                         .setTitle("Start a new island?")
@@ -162,7 +162,7 @@ final class Extras {
         list.setPadding(Ui.dp(c, 16), Ui.dp(c, 6), Ui.dp(c, 16), Ui.dp(c, 6));
         for (int i = 0; i < refs.length; i++) {
             final int kind = (Integer) refs[i][2];
-            list.addView(menuRow(c, (String) refs[i][0], (String) refs[i][1], "Open", Ui.CORAL, new View.OnClickListener() {
+            list.addView(menuRow(c, (String) refs[i][0], (String) refs[i][1], "Open", Ui.BLUE, new View.OnClickListener() {
                 @Override public void onClick(View v) { nav.go(kind, 0); }
             }));
             if (i < refs.length - 1) list.addView(rule(c));

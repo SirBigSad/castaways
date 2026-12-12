@@ -4,6 +4,7 @@ import android.content.Context;
 import android.graphics.Bitmap;
 import android.view.Gravity;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
@@ -281,16 +282,16 @@ final class Facts {
         if (EventLog.BIRTH.equals(c)) return new Object[]{"BORN", Ui.GREEN, Ui.GREEN_BG};
         if (EventLog.HEALTH.equals(c)) return new Object[]{"HEALTH", Ui.GREEN, Ui.GREEN_BG};
         if (EventLog.FIRE.equals(c)) return new Object[]{"FIRE", Ui.AMBER, Ui.AMBER_BG};
-        if (EventLog.FOOD.equals(c)) return new Object[]{"FOOD", Ui.CORAL, Ui.CORAL_BG};
+        if (EventLog.FOOD.equals(c)) return new Object[]{"FOOD", Ui.GREEN, Ui.GREEN_BG};
         if (EventLog.WATER.equals(c)) return new Object[]{"WATER", Ui.BLUE, Ui.BLUE_BG};
         if (EventLog.WEATHER.equals(c)) return new Object[]{"SKY", Ui.BLUE, Ui.BLUE_BG};
         if (EventLog.DISCOVERY.equals(c)) return new Object[]{"FIND", Ui.BLUE, Ui.BLUE_BG};
         if (EventLog.SOCIAL.equals(c) || EventLog.FACTION.equals(c) || EventLog.MORAL.equals(c))
             return new Object[]{"CAMP", Ui.VIOLET_TEXT, Ui.VIOLET_BG};
         if (EventLog.SHELTER.equals(c)) return new Object[]{"HOME", Ui.GREEN, Ui.GREEN_BG};
-        if (EventLog.MILESTONE.equals(c)) return new Object[]{"MARK", Ui.CORAL, Ui.CORAL_BG};
+        if (EventLog.MILESTONE.equals(c)) return new Object[]{"MARK", Ui.AMBER, Ui.AMBER_BG};
         if (EventLog.DEPARTURE.equals(c)) return new Object[]{"SEA", Ui.BLUE, Ui.BLUE_BG};
-        if (EventLog.DIALOGUE.equals(c)) return new Object[]{"TALK", Ui.CORAL, Ui.CORAL_BG};
+        if (EventLog.DIALOGUE.equals(c)) return new Object[]{"TALK", Ui.SUB, Ui.RAISED};
         if (EventLog.THOUGHT.equals(c) || EventLog.DREAM.equals(c)) return new Object[]{"MIND", Ui.VIOLET_TEXT, Ui.VIOLET_BG};
         if (EventLog.CRAFT.equals(c) || EventLog.SKILL.equals(c)) return new Object[]{"WORK", Ui.SUB, Ui.RAISED};
         return new Object[]{"LIFE", Ui.SUB, Ui.RAISED};
@@ -372,40 +373,41 @@ final class Facts {
         return feedRow(c, sim, e, last, 1, null);
     }
 
+    /** One line of the ledger: the time, what happened, and a tag for its kind. */
     static View feedRow(Context c, Sim sim, EventLog.Entry e, boolean last, int count, List<String> also) {
         LinearLayout wrap = Ui.col(c);
         LinearLayout r = Ui.row(c);
-        r.setPadding(0, Ui.dp(c, 12), 0, Ui.dp(c, 12));
-        Object[] b = badge(e.category);
-        String mark = (String) b[0];
-        TextView badge = Ui.text(c, mark, mark.length() > 4 ? 9 : 11, (Integer) b[1], Ui.W_BOLD);
-        badge.setGravity(Gravity.CENTER);
-        badge.setBackground(Ui.round((Integer) b[2], 12, c));
-        r.addView(badge, Ui.lp(Ui.dp(c, 40), Ui.dp(c, 40)));
+        r.setGravity(Gravity.TOP);
+        r.setPadding(0, Ui.dp(c, 10), 0, Ui.dp(c, 10));
+        TextView time = Ui.text(c, count > 1 ? "\u00d7" + count : clock24(sim, e.minute), 15,
+                count > 1 ? Ui.BLUE : Ui.SUB, Ui.W_SEMI);
+        r.addView(time, Ui.lp(Ui.dp(c, 48), ViewGroup.LayoutParams.WRAP_CONTENT));
         LinearLayout mid = Ui.col(c);
         String[] parts = split(e.text);
         if (count > 1) {
             parts[1] = also != null && !also.isEmpty()
                     ? "Also " + join(also) + "." : "Happened " + count + " times that day.";
         }
-        mid.addView(Ui.lines(Ui.text(c, parts[0], 15, Ui.TEXT, Ui.W_SEMI), 4));
+        mid.addView(Ui.lines(Ui.text(c, parts[0], 15, Ui.TEXT, Ui.W_REGULAR), 4));
         if (parts[1] != null) {
             LinearLayout.LayoutParams p = Ui.fill();
             p.topMargin = Ui.dp(c, 2);
-            mid.addView(Ui.lines(Ui.text(c, parts[1], 13, Ui.SUB, Ui.W_REGULAR), 2), p);
+            mid.addView(Ui.lines(Ui.text(c, parts[1], 14, Ui.SUB, Ui.W_REGULAR), 2), p);
         }
         LinearLayout.LayoutParams mp = Ui.weight();
-        mp.leftMargin = Ui.dp(c, 12); mp.rightMargin = Ui.dp(c, 10);
+        mp.rightMargin = Ui.dp(c, 10);
         r.addView(mid, mp);
-        r.addView(Ui.text(c, count > 1 ? "\u00d7" + count : clock(sim, e.minute), 12,
-                count > 1 ? Ui.CORAL : Ui.SUB, count > 1 ? Ui.W_BOLD : Ui.W_REGULAR));
+        Object[] b = badge(e.category);
+        String mark = (String) b[0];
+        r.addView(Ui.chip(c, mark.charAt(0) + mark.substring(1).toLowerCase(java.util.Locale.US), (Integer) b[1], (Integer) b[2]));
         wrap.addView(r);
-        if (!last) {
-            View line = new View(c);
-            line.setBackgroundColor(Ui.LINE);
-            wrap.addView(line, Ui.lp(LinearLayout.LayoutParams.MATCH_PARENT, Math.max(1, Ui.dp(c, 1) / 2 + 1)));
-        }
+        if (!last) wrap.addView(Ui.rule(c, false));
         return wrap;
+    }
+
+    /** "09:15": the ledger's clock, always five characters wide. */
+    static String clock24(Sim sim, long minute) {
+        return String.format(java.util.Locale.US, "%02d:%02d", sim.hourOfMinute(minute), sim.minuteOfMinute(minute));
     }
 
     static String join(List<String> names) {
@@ -463,8 +465,8 @@ final class Facts {
             LinearLayout r = Ui.row(c);
             r.setGravity(Gravity.BOTTOM | (mine ? Gravity.END : Gravity.START));
             View face = Ui.face(c, portrait(nav, sim, s[0]), s[0], 28, 0, false);
-            TextView bubble = Ui.text(c, s[1], 15, mine ? Ui.BG : Ui.TEXT, mine ? Ui.W_SEMI : Ui.W_REGULAR);
-            bubble.setBackground(Ui.round(mine ? Ui.CORAL : Ui.RAISED, 18, c));
+            TextView bubble = Ui.text(c, s[1], 15, Ui.TEXT, Ui.W_REGULAR);
+            bubble.setBackground(Ui.round(mine ? Ui.BLUE_BG : Ui.RAISED, 18, c));
             bubble.setPadding(Ui.dp(c, 13), Ui.dp(c, 9), Ui.dp(c, 13), Ui.dp(c, 9));
             bubble.setMaxWidth(Ui.dp(c, 250));
             LinearLayout.LayoutParams bp = Ui.wrap();
